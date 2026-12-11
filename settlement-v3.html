@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>物流外包合約服務費結算單 - Ming Yeung Logistics</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
+body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
+.box{max-width:720px;margin:auto;background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.hd{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:14px}
+.co{font-size:19px;font-weight:800;color:#1e3a8a}
+.ti{font-size:17px;font-weight:700;margin-top:4px;letter-spacing:1.5px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:10px}
+.dt{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:4px}
+.f{display:flex;flex-direction:column}
+.f label{font-size:12px;font-weight:600;color:#475569;margin-bottom:3px;display:flex;justify-content:space-between;align-items:center}
+.bdg-wrap{display:flex;align-items:center;gap:4px;color:#1e3a8a;font-weight:700}
+.bdg-input{width:52px;padding:2px 4px;border:1px solid #93c5fd;border-radius:4px;text-align:center;font-weight:700;color:#1e3a8a;background:#eff6ff;font-size:13px}
+input,select{padding:7px 6px;border:1px solid #cbd5e1;border-radius:5px;font-size:14px;background:#fff;width:100%}
+input[readonly]{background:#f8fafc;font-weight:700;color:#0f172a}
+.sec{font-size:13px;font-weight:700;background:#e2e8f0;padding:5px 8px;border-radius:4px;margin:14px 0 8px;color:#0f172a;display:flex;justify-content:space-between;align-items:center}
+.sec-tools{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:normal}
+.sec-tools input{width:70px;padding:3px 6px;font-size:12px;text-align:right}
+table{width:100%;border-collapse:collapse;margin-bottom:10px}
+th,td{border:1px solid #cbd5e1;padding:5px 4px;text-align:left}
+th{background:#f8fafc;font-size:12px;color:#334155}
+.num{text-align:right}
+.date-cell{font-size:13px;font-weight:600;color:#334155;text-align:center;background:#f8fafc}
+.sum{background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:12px;margin-top:12px}
+.row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #cbd5e1}
+.row:last-child{border:none}
+.tot{font-size:17px;font-weight:800;color:#b91c1c;padding-top:8px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.sb{border:1px solid #cbd5e1;border-radius:6px;padding:8px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:11px;font-weight:600;gap:4px}
+canvas{width:100%;height:105px;border:1px dashed #94a3b8;border-radius:4px;touch-action:none;background:#fafafa;display:block}
+.b1{font-size:11px;padding:2px 6px;background:#e2e8f0;border:none;border-radius:3px;cursor:pointer}
+.b2{font-size:11px;padding:2px 6px;background:#dbeafe;color:#1e3a8a;border:none;border-radius:3px;cursor:pointer}
+.act{display:flex;gap:8px;margin-top:16px}
+.btn{flex:1;padding:11px;border:none;border-radius:6px;font-size:14px;font-weight:700;color:#fff;background:#1e3a8a;cursor:pointer}
+.btn2{background:#059669}
+body.pv{background:#fff;padding:0}
+body.pv .box{box-shadow:none;border:1px solid #000;border-radius:0}
+body.pv input,body.pv select{border:none;padding:2px 0;background:transparent;-webkit-appearance:none;font-weight:600;color:#000}
+body.pv .bdg-input{width:28px;text-align:center;color:#000}
+body.pv .b1,body.pv .b2,body.pv .np,body.pv .sec-tools{display:none!important}
+body.pv canvas{border:none;border-bottom:1px solid #000;background:transparent}
+@media print{.b1,.b2,.act,.np,.sec-tools{display:none!important}body{background:#fff;padding:0}.box{box-shadow:none}}
+@media(max-width:480px){.g2,.g3,.g4,.sg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="hd">
+    <div class="co">Ming Yeung logistics Company Limited</div>
+    <div class="ti">物流外包合約服務費結算單</div>
+  </div>
+  <div class="g2">
+    <div class="f"><label>結算開始日期</label><div class="dt">
+      <select id="y1" onchange="syncDates()"><option value="2025">2025年</option><option value="2026" selected>2026年</option><option value="2027">2027年</option></select>
+      <select id="m1" onchange="syncDates()"><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12" selected>12月</option></select>
+      <select id="d1" onchange="syncDates()"><option value="1">1日</option><option value="2">2日</option><option value="3">3日</option><option value="4">4日</option><option value="5">5日</option><option value="6">6日</option><option value="7">7日</option><option value="8">8日</option><option value="9">9日</option><option value="10">10日</option><option value="11">11日</option><option value="12" selected>12日</option><option value="13">13日</option><option value="14">14日</option><option value="15">15日</option><option value="16">16日</option><option value="17">17日</option><option value="18">18日</option><option value="19">19日</option><option value="20">20日</option><option value="21">21日</option><option value="22">22日</option><option value="23">23日</option><option value="24">24日</option><option value="25">25日</option><option value="26">26日</option><option value="27">27日</option><option value="28">28日</option><option value="29">29日</option><option value="30">30日</option><option value="31">31日</option></select>
+    </div></div>
+    <div class="f"><label><span>結算結束日期</span><span class="bdg-wrap">共 <input type="number" id="days" class="bdg-input" value="1" min="1" max="31" oninput="buildRowsByCount()"> 日</span></label><div class="dt">
+      <select id="y2" onchange="syncDates()"><option value="2025">2025年</option><option value="2026" selected>2026年</option><option value="2027">2027年</option></select>
+      <select id="m2" onchange="syncDates()"><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12" selected>12月</option></select>
+      <select id="d2" onchange="syncDates()"><option value="1">1日</option><option value="2">2日</option><option value="3">3日</option><option value="4">4日</option><option value="5">5日</option><option value="6">6日</option><option value="7">7日</option><option value="8">8日</option><option value="9">9日</option><option value="10">10日</option><option value="11">11日</option><option value="12" selected>12日</option><option value="13">13日</option><option value="14">14日</option><option value="15">15日</option><option value="16">16日</option><option value="17">17日</option><option value="18">18日</option><option value="19">19日</option><option value="20">20日</option><option value="21">21日</option><option value="22">22日</option><option value="23">23日</option><option value="24">24日</option><option value="25">25日</option><option value="26">26日</option><option value="27">27日</option><option value="28">28日</option><option value="29">29日</option><option value="30">30日</option><option value="31">31日</option></select>
+    </div></div>
+  </div>
+  <div class="g3">
+    <div class="f"><label>步兵 / 收款人姓名</label><input type="text" id="wn" placeholder="輸入姓名"></div>
+    <div class="f"><label>工作區域</label><select id="wa"><option>PDD</option><option>SF</option></select></div>
+    <div class="f"><label>支付方式</label><select id="pm"><option>銀行轉賬</option><option>FPS</option><option>Alipay</option><option>Cash</option></select></div>
+  </div>
+  <div class="f" style="margin-bottom:10px"><label>備註</label><input type="text" value="物流外包合約服務費結算單"></div>
+
+  <div class="sec">
+    <span>一、每日基本服務費計算</span>
+    <span class="sec-tools">
+      <span>統一票價($):</span>
+      <input type="number" id="defPrice" value="0" step="0.5" oninput="applyAllPrice()">
+      <button type="button" class="b2" onclick="addOneRow()">+加1行</button>
+    </span>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:22%;text-align:center">日期</th>
+        <th style="width:20%">單位</th>
+        <th style="width:19%">票價($)</th>
+        <th style="width:19%">派件數量</th>
+        <th style="width:20%;text-align:right">小計($)</th>
+      </tr>
+    </thead>
+    <tbody id="dailyRows"></tbody>
+    <tfoot>
+      <tr style="background:#f8fafc;font-weight:700">
+        <td colspan="3" style="text-align:right">合計派件數量 / 基本服務費：</td>
+        <td id="totQty" style="text-align:right;color:#1e3a8a">0</td>
+        <td id="totBase" style="text-align:right;color:#1e3a8a">$0.00</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="sec">二、津貼與獎金（加項）</div>
+  <div class="g2">
+    <div class="f"><label>1. 車津 ($)</label><input type="number" id="tr" class="num" value="0" oninput="ct()"></div>
+    <div class="f"><label>2. Bonus ($)</label><input type="number" id="bn" class="num" value="0" oninput="ct()"></div>
+  </div>
+
+  <div class="sec">三、罰款及其他扣數（減項）</div>
+  <div class="g4">
+    <div class="f"><label>3. 罰款類別</label><select><option>無</option><option>違規</option><option>工單</option><option>賠付</option></select></div>
+    <div class="f"><label>罰款金額 ($)</label><input type="number" id="fa" class="num" value="0" oninput="ct()"></div>
+    <div class="f"><label>違規原因備註</label><input type="text" placeholder="如違規請填原因"></div>
+    <div class="f"><label>4. 其他扣數 ($)</label><input type="number" id="od" class="num" value="0" oninput="ct()"></div>
+  </div>
+
+  <div class="sec">四、借糧紀錄及剩餘額度</div>
+  <div class="g4">
+    <div class="f"><label>原有借糧 ($)</label><input type="number" id="lp" class="num" value="0" oninput="ct()"></div>
+    <div class="f"><label>5. 新增借糧 ($)</label><input type="number" id="la" class="num" value="0" oninput="ct()"></div>
+    <div class="f"><label>是次扣減 ($)</label><input type="number" id="ld" class="num" value="0" oninput="ct()"></div>
+    <div class="f"><label>剩餘額度 ($)</label><input type="text" id="lr" class="num" value="0.00" readonly></div>
+  </div>
+
+  <div class="sum">
+    <div class="row"><span>基本服務費總額：</span><span id="sb">$0.00</span></div>
+    <div class="row"><span>津貼及 Bonus 總額：</span><span id="sa">+$0.00</span></div>
+    <div class="row"><span>罰款、扣數及借糧扣除總額：</span><span id="ss" style="color:#dc2626">-$0.00</span></div>
+    <div class="row tot"><span>6. 實發總工資：</span><span id="ft">$0.00</span></div>
+  </div>
+
+  <div class="sg">
+    <div class="sb">
+      <div class="sh"><span style="flex:1">公司授權簽署 (Ming Yeung Logistics)</span><button type="button" class="b2" onclick="dsig()">預設</button><button type="button" class="b1" onclick="clr('c1')">清除</button></div>
+      <canvas id="c1"></canvas>
+    </div>
+    <div class="sb">
+      <div class="sh"><span style="flex:1">步兵 / 收款人確認簽署</span><button type="button" class="b1" onclick="clr('c2')">清除</button></div>
+      <canvas id="c2"></canvas>
+    </div>
+  </div>
+
+  <div class="act np">
+    <button type="button" class="btn" onclick="pv()">生成單據 / 預覽截圖</button>
+    <button type="button" class="btn btn2" onclick="window.print()">列印 / PDF</button>
+  </div>
+  <div class="np" id="eb" style="display:none;margin-top:8px"><button type="button" class="btn" style="background:#64748b;width:100%" onclick="pv()">返回編輯</button></div>
+</div>
+
+<script>
+function getStartDate(){
+  return new Date(+document.getElementById('y1').value,+document.getElementById('m1').value-1,+document.getElementById('d1').value);
+}
+function getEndDate(){
+  return new Date(+document.getElementById('y2').value,+document.getElementById('m2').value-1,+document.getElementById('d2').value);
+}
+function fmtDate(dt){
+  return (dt.getMonth()+1)+'/'+dt.getDate();
+}
+function makeRowHTML(dateLabel, defP){
+  return `<tr>
+    <td class="date-cell">${dateLabel}</td>
+    <td><select class="r-unit"><option>件</option><option>日薪</option><option>實習</option><option>試工</option></select></td>
+    <td><input type="number" class="num r-price" value="${defP}" step="0.5" oninput="ct()"></td>
+    <td><input type="number" class="num r-qty" value="0" step="0.5" oninput="ct()"></td>
+    <td><input type="text" class="num r-sub" value="0.00" readonly></td>
+  </tr>`;
+}
+function renderRows(count){
+  const tbody=document.getElementById('dailyRows');
+  const oldRows=Array.from(tbody.querySelectorAll('tr'));
+  const saved=oldRows.map(tr=>({
+    unit:tr.querySelector('.r-unit').value,
+    price:tr.querySelector('.r-price').value,
+    qty:tr.querySelector('.r-qty').value
+  }));
+  const start=getStartDate();
+  const defP=+document.getElementById('defPrice').value||0;
+  let html='';
+  for(let i=0;i<count;i++){
+    const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);
+    html+=makeRowHTML(fmtDate(d), defP);
+  }
+  tbody.innerHTML=html;
+  const newRows=Array.from(tbody.querySelectorAll('tr'));
+  newRows.forEach((tr,idx)=>{
+    if(saved[idx]){
+      tr.querySelector('.r-unit').value=saved[idx].unit;
+      tr.querySelector('.r-price').value=saved[idx].price;
+      tr.querySelector('.r-qty').value=saved[idx].qty;
+    }
+  });
+  ct();
+}
+function syncDates(){
+  const s=getStartDate(),e=getEndDate();
+  const diff=Math.round((e-s)/864e5)+1;
+  const count=diff>=1?Math.min(diff,31):1;
+  document.getElementById('days').value=count;
+  renderRows(count);
+}
+function buildRowsByCount(){
+  let count=parseInt(document.getElementById('days').value)||1;
+  if(count<1)count=1;
+  if(count>31)count=31;
+  renderRows(count);
+}
+function addOneRow(){
+  const dInput=document.getElementById('days');
+  const next=(parseInt(dInput.value)||1)+1;
+  if(next<=31){
+    dInput.value=next;
+    renderRows(next);
+  }
+}
+function applyAllPrice(){
+  const defP=+document.getElementById('defPrice').value||0;
+  document.querySelectorAll('.r-price').forEach(inp=>inp.value=defP);
+  ct();
+}
+function ct(){
+  let baseTotal=0, qtyTotal=0;
+  document.querySelectorAll('#dailyRows tr').forEach(tr=>{
+    const p=+tr.querySelector('.r-price').value||0;
+    const q=+tr.querySelector('.r-qty').value||0;
+    const sub=p*q;
+    tr.querySelector('.r-sub').value=sub.toFixed(2);
+    baseTotal+=sub;
+    qtyTotal+=q;
+  });
+  document.getElementById('totQty').innerText=qtyTotal;
+  document.getElementById('totBase').innerText='$'+baseTotal.toFixed(2);
+
+  const a=(+document.getElementById('tr').value||0)+(+document.getElementById('bn').value||0);
+  const f=+document.getElementById('fa').value||0,o=+document.getElementById('od').value||0;
+  const lpV=+document.getElementById('lp').value||0,laV=+document.getElementById('la').value||0,ldV=+document.getElementById('ld').value||0;
+  document.getElementById('lr').value=(lpV+laV-ldV).toFixed(2);
+  const sub=f+o+ldV;
+  document.getElementById('sb').innerText='$'+baseTotal.toFixed(2);
+  document.getElementById('sa').innerText='+$'+a.toFixed(2);
+  document.getElementById('ss').innerText='-$'+sub.toFixed(2);
+  document.getElementById('ft').innerText='$'+(baseTotal+a-sub).toFixed(2);
+}
+function pv(){ct();document.body.classList.toggle('pv');document.getElementById('eb').style.display=document.body.classList.contains('pv')?'block':'none';}
+function dsig(){
+  const c=document.getElementById('c1'),x=c.getContext('2d'),r=window.devicePixelRatio||1,w=c.width/r,h=c.height/r;
+  x.clearRect(0,0,c.width,c.height);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180"><g fill="none" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round"><path d="M142 92C148 78,154 78,157 93C162 82,180 58,198 46C178 72,162 110,165 135C168 152,192 142,224 114C254 88,290 66,336 74C362 79,366 96,344 108"/><path d="M196 86C188 100,186 114,194 115C204 115,228 74,250 48C234 78,228 112,246 116C266 120,296 92,304 64C312 34,274 20,224 24C178 28,162 46,174 60C188 74,232 82,268 96C284 102,274 114,246 114C190 112,110 116,48 158C28 172,42 178,72 162C106 144,134 114,142 92"/></g><path d="M200 71C197 67,192 69,193 74C194 78,200 82,200 82C200 82,206 78,207 74C208 69,203 67,200 71Z" fill="#0f172a"/></svg>';
+  const img=new Image(),u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+  img.onload=function(){const th=h*.92,tw=th*(400/180);x.drawImage(img,(w-tw)/2,(h-th)/2,tw,th);URL.revokeObjectURL(u);};img.src=u;
+}
+function pad(id,co){
+  const c=document.getElementById(id),x=c.getContext('2d'),r=window.devicePixelRatio||1,rc=c.getBoundingClientRect();
+  c.width=rc.width*r;c.height=rc.height*r;x.scale(r,r);x.lineWidth=2.2;x.lineCap='round';x.strokeStyle='#0f172a';
+  if(co)dsig();
+  let dr=0;const gp=function(e){const b=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:t.clientX-b.left,y:t.clientY-b.top}};
+  const st=function(e){dr=1;const p=gp(e);x.beginPath();x.moveTo(p.x,p.y);e.preventDefault()};
+  const mv=function(e){if(!dr)return;const p=gp(e);x.lineTo(p.x,p.y);x.stroke();e.preventDefault()};
+  const en=function(){dr=0};
+  c.onmousedown=st;c.onmousemove=mv;c.onmouseup=en;c.onmouseleave=en;
+  c.ontouchstart=st;c.ontouchmove=mv;c.ontouchend=en;
+}
+function clr(id){const c=document.getElementById(id);c.getContext('2d').clearRect(0,0,c.width,c.height)}
+window.onload=function(){pad('c1',1);pad('c2',0);syncDates();};
+</script>
+</body>
+</html>
