@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>物流外包合約服務費結算單 - Ming Yeung Logistics</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
+body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
+.box{max-width:760px;margin:auto;background:#fff;padding:20px;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.hd{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:14px}
+.co{font-size:19px;font-weight:800;color:#1e3a8a}
+.ti{font-size:17px;font-weight:700;margin-top:4px;letter-spacing:1.5px}
+
+/* 多人檔案庫管理列 */
+.profile-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:10px;margin-bottom:14px}
+.profile-top{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.profile-top select{flex:1;min-width:140px;font-weight:700;color:#1e3a8a;border-color:#93c5fd}
+.p-btn{padding:6px 10px;border:none;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.p-new{background:#1e3a8a;color:#fff}
+.p-next{background:#059669;color:#fff}
+.p-del{background:#fee2e2;color:#b91c1c}
+.p-bak{background:#e2e8f0;color:#334155}
+.save-status{font-size:11px;color:#059669;margin-top:6px;display:flex;justify-content:space-between;align-items:center}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:10px}
+.dt{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:4px}
+.f{display:flex;flex-direction:column}
+.f label{font-size:12px;font-weight:600;color:#475569;margin-bottom:3px;display:flex;justify-content:space-between;align-items:center}
+.bdg-wrap{display:flex;align-items:center;gap:4px;color:#1e3a8a;font-weight:700}
+.bdg-input{width:52px;padding:2px 4px;border:1px solid #93c5fd;border-radius:4px;text-align:center;font-weight:700;color:#1e3a8a;background:#eff6ff;font-size:13px}
+input,select{padding:7px 5px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff;width:100%}
+input[readonly]{background:#f8fafc;font-weight:700;color:#0f172a}
+.sec{font-size:13px;font-weight:700;background:#e2e8f0;padding:6px 8px;border-radius:4px;margin:14px 0 8px;color:#0f172a;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.sec-tools{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:normal}
+.sec-tools input{width:64px;padding:3px 6px;font-size:12px;text-align:right}
+table{width:100%;border-collapse:collapse;margin-bottom:10px}
+th,td{border:1px solid #cbd5e1;padding:5px 4px;text-align:left;vertical-align:middle}
+th{background:#f8fafc;font-size:12px;color:#334155}
+.num{text-align:right}
+.date-cell{font-size:13px;font-weight:600;color:#334155;text-align:center;background:#f8fafc}
+tr.rest-row{background:#f1f5f9;color:#64748b}
+tr.rest-row input{background:#e2e8f0;color:#94a3b8}
+.rest-badge{text-align:center;font-weight:700;color:#64748b;font-size:13px;letter-spacing:2px}
+.sf-panel{background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:8px;margin-bottom:10px}
+.sf-panel-title{font-size:12px;font-weight:700;color:#1e3a8a;margin-bottom:6px}
+.sum{background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;padding:12px;margin-top:12px}
+.row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed #cbd5e1}
+.row:last-child{border:none}
+.tot{font-size:17px;font-weight:800;color:#b91c1c;padding-top:8px}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.sb{border:1px solid #cbd5e1;border-radius:6px;padding:8px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:11px;font-weight:600;gap:4px}
+canvas{width:100%;height:105px;border:1px dashed #94a3b8;border-radius:4px;touch-action:none;background:#fafafa;display:block}
+.b1{font-size:11px;padding:2px 6px;background:#e2e8f0;border:none;border-radius:3px;cursor:pointer}
+.b2{font-size:11px;padding:2px 6px;background:#dbeafe;color:#1e3a8a;border:none;border-radius:3px;cursor:pointer}
+.act{display:flex;gap:8px;margin-top:16px}
+.btn{flex:1;padding:11px;border:none;border-radius:6px;font-size:14px;font-weight:700;color:#fff;background:#1e3a8a;cursor:pointer}
+.btn2{background:#059669}
+
+body.pv{background:#fff;padding:0}
+body.pv .box{box-shadow:none;border:1px solid #000;border-radius:0}
+body.pv input,body.pv select{border:none;padding:2px 0;background:transparent;-webkit-appearance:none;font-weight:600;color:#000}
+body.pv .bdg-input{width:28px;text-align:center;color:#000}
+body.pv .b1,body.pv .b2,body.pv .np,body.pv .sec-tools,body.pv .profile-bar{display:none!important}
+body.pv canvas{border:none;border-bottom:1px solid #000;background:transparent}
+@media print{.b1,.b2,.act,.np,.sec-tools,.profile-bar{display:none!important}body{background:#fff;padding:0}.box{box-shadow:none}}
+@media(max-width:520px){.g2,.g3,.g4,.sg{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="hd">
+    <div class="co">Ming Yeung logistics Company Limited</div>
+    <div class="ti">物流外包合約服務費結算單</div>
+  </div>
+
+  <!-- 步兵獨立檔案庫與自動儲存列（正式列印/預覽時自動隱藏） -->
+  <div class="profile-bar np">
+    <div class="profile-top">
+      <select id="profileSelect" onchange="switchProfile(this.value)"></select>
+      <button type="button" class="p-btn p-new" onclick="createNewProfile()">+ 新增步兵</button>
+      <button type="button" class="p-btn p-next" onclick="startNextCycle()">結算開下期</button>
+      <button type="button" class="p-btn p-del" onclick="deleteProfile()">刪除</button>
+    </div>
+    <div class="save-status">
+      <span id="saveMsg">✓ 已開啟自動記憶（逐日輸入自動儲存）</span>
+      <span>
+        <button type="button" class="p-btn p-bak" onclick="exportBackup()">匯出備份</button>
+        <button type="button" class="p-btn p-bak" onclick="document.getElementById('importFile').click()">還原</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+      </span>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="f"><label>結算開始日期</label><div class="dt">
+      <select id="y1" onchange="syncDates()"><option value="2025">2025年</option><option value="2026" selected>2026年</option><option value="2027">2027年</option></select>
+      <select id="m1" onchange="syncDates()"><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12" selected>12月</option></select>
+      <select id="d1" onchange="syncDates()"><option value="1">1日</option><option value="2">2日</option><option value="3">3日</option><option value="4">4日</option><option value="5">5日</option><option value="6">6日</option><option value="7">7日</option><option value="8">8日</option><option value="9">9日</option><option value="10">10日</option><option value="11">11日</option><option value="12" selected>12日</option><option value="13">13日</option><option value="14">14日</option><option value="15">15日</option><option value="16">16日</option><option value="17">17日</option><option value="18">18日</option><option value="19">19日</option><option value="20">20日</option><option value="21">21日</option><option value="22">22日</option><option value="23">23日</option><option value="24">24日</option><option value="25">25日</option><option value="26">26日</option><option value="27">27日</option><option value="28">28日</option><option value="29">29日</option><option value="30">30日</option><option value="31">31日</option></select>
+    </div></div>
+    <div class="f"><label><span>結算結束日期</span><span class="bdg-wrap">共 <input type="number" id="days" class="bdg-input" value="1" min="1" max="31" oninput="buildRowsByCount()"> 日</span></label><div class="dt">
+      <select id="y2" onchange="syncDates()"><option value="2025">2025年</option><option value="2026" selected>2026年</option><option value="2027">2027年</option></select>
+      <select id="m2" onchange="syncDates()"><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12" selected>12月</option></select>
+      <select id="d2" onchange="syncDates()"><option value="1">1日</option><option value="2">2日</option><option value="3">3日</option><option value="4">4日</option><option value="5">5日</option><option value="6">6日</option><option value="7">7日</option><option value="8">8日</option><option value="9">9日</option><option value="10">10日</option><option value="11">11日</option><option value="12" selected>12日</option><option value="13">13日</option><option value="14">14日</option><option value="15">15日</option><option value="16">16日</option><option value="17">17日</option><option value="18">18日</option><option value="19">19日</option><option value="20">20日</option><option value="21">21日</option><option value="22">22日</option><option value="23">23日</option><option value="24">24日</option><option value="25">25日</option><option value="26">26日</option><option value="27">27日</option><option value="28">28日</option><option value="29">29日</option><option value="30">30日</option><option value="31">31日</option></select>
+    </div></div>
+  </div>
+  <div class="g3">
+    <div class="f"><label>步兵 / 收款人姓名</label><input type="text" id="wn" placeholder="輸入姓名" oninput="onNameInput()"></div>
+    <div class="f"><label>工作區域</label><select id="wa" onchange="toggleArea()"><option value="PDD">PDD</option><option value="SF">SF</option></select></div>
+    <div class="f"><label>支付方式</label><select id="pm" onchange="autoSave()"><option>銀行轉賬</option><option>FPS</option><option>Alipay</option><option>Cash</option></select></div>
+  </div>
+  <div class="f" style="margin-bottom:10px"><label>備註</label><input type="text" id="remark" value="物流外包合約服務費結算單" oninput="autoSave()"></div>
+
+  <div class="sec">
+    <span>一、每日基本服務費計算</span>
+    <span class="sec-tools">
+      <span id="defPriceLabel">統一票價($):</span>
+      <input type="number" id="defPrice" value="0" step="0.5" oninput="applyAllPrice()">
+      <button type="button" class="b2" onclick="addOneRow()">+加1行</button>
+    </span>
+  </div>
+
+  <!-- SF 專屬四項單價設定區 -->
+  <div class="sf-panel" id="sfPricePanel" style="display:none">
+    <div class="sf-panel-title">SF 服務項目單價設定（輸入後自動套用至下方每日計算）：</div>
+    <div class="g4" style="margin-bottom:0">
+      <div class="f"><label>派件單價 ($)</label><input type="number" id="sfP_del" class="num" value="0" step="0.5" oninput="ct()"></div>
+      <div class="f"><label>收件單價 ($)</label><input type="number" id="sfP_pic" class="num" value="0" step="0.5" oninput="ct()"></div>
+      <div class="f"><label>智能櫃單價 ($)</label><input type="number" id="sfP_loc" class="num" value="0" step="0.5" oninput="ct()"></div>
+      <div class="f"><label>簽單發還單價 ($)</label><input type="number" id="sfP_pod" class="num" value="0" step="0.5" oninput="ct()"></div>
+    </div>
+  </div>
+
+  <div id="tableWrapper"></div>
+
+  <div class="sec">二、津貼與獎金（加項）</div>
+  <div class="g2">
+    <div class="f"><label>1. 車津 ($)</label><input type="number" id="tr" class="num" value="0" oninput="ct()"></div>
+    <div class="f"><label>2. Bonus ($)</label><input type="number" id="bn" class="num" value="0" oninput="ct()"></div>
+  </div>
+
+  <div class="sec">三、罰款及其他扣數（減項）</div>
+  <div class="g4">
+    <div class="f"><label>3. 罰款類別</label><select id="fineType" onchange="autoSave()"><option>無</option><option>違規</option><option>工單</option><option>賠付</option></select></div>
+    <div class="f"><label>罰款金額 ($)</label><input type="number" id="fa" class="num" value="0" oninput="ct()"></div>
+    <div class="f"><label>違規原因備註</label><input type="text" id="fineReason" placeholder="如違規請填原因" oninput="autoSave()"></div>
+    <div class="f"><label>4. 其他扣數 ($)</label><input type="number" id="od" class="num" value="0" oninput="ct()"></div>
+  </div>
+
+  <div class="sec">四、借糧紀錄及剩餘額度</div>
+  <div class="g4">
+    <div class="f"><label>原有借糧 ($)</label><input type="number" id="lp" class="num" value="0" oninput="ct()"></div>
+    <div class="f"><label>5. 新增借糧 ($)</label><input type="number" id="la" class="num" value="0" oninput="ct()"></div>
+    <div class="f"><label>是次扣減 ($)</label><input type="number" id="ld" class="num" value="0" oninput="ct()"></div>
+    <div class="f"><label>剩餘額度 ($)</label><input type="text" id="lr" class="num" value="0.00" readonly></div>
+  </div>
+
+  <div class="sum">
+    <div class="row"><span>基本服務費總額（工作日數 <strong id="workDaysCount">0</strong> 日 / 休息 <strong id="restDaysCount">0</strong> 日）：</span><span id="sb">$0.00</span></div>
+    <div class="row"><span>津貼及 Bonus 總額：</span><span id="sa">+$0.00</span></div>
+    <div class="row"><span>罰款、扣數及借糧扣除總額：</span><span id="ss" style="color:#dc2626">-$0.00</span></div>
+    <div class="row tot"><span>6. 實發總工資：</span><span id="ft">$0.00</span></div>
+  </div>
+
+  <div class="sg">
+    <div class="sb">
+      <div class="sh"><span style="flex:1">公司授權簽署 (Ming Yeung Logistics)</span><button type="button" class="b2" onclick="dsig()">預設</button><button type="button" class="b1" onclick="clr('c1')">清除</button></div>
+      <canvas id="c1"></canvas>
+    </div>
+    <div class="sb">
+      <div class="sh"><span style="flex:1">步兵 / 收款人確認簽署</span><button type="button" class="b1" onclick="clr('c2')">清除</button></div>
+      <canvas id="c2"></canvas>
+    </div>
+  </div>
+
+  <div class="act np">
+    <button type="button" class="btn" onclick="pv()">生成單據 / 預覽截圖</button>
+    <button type="button" class="btn btn2" onclick="window.print()">列印 / PDF</button>
+  </div>
+  <div class="np" id="eb" style="display:none;margin-top:8px"><button type="button" class="btn" style="background:#64748b;width:100%" onclick="pv()">返回編輯</button></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'mingyeung_logistics_profiles_v5';
+let store = { currentId: 'p1', profiles: {} };
+let rowState = [];
+let isRestoring = false;
+
+function getDefaultProfileData(name){
+  const now = new Date();
+  return {
+    name: name || '預設步兵 1',
+    y1: String(now.getFullYear()), m1: String(now.getMonth()+1), d1: String(now.getDate()),
+    y2: String(now.getFullYear()), m2: String(now.getMonth()+1), d2: String(now.getDate()),
+    days: 1,
+    wn: name && name !== '預設步兵 1' ? name : '',
+    wa: 'PDD',
+    pm: '銀行轉賬',
+    remark: '物流外包合約服務費結算單',
+    defPrice: 0,
+    sfP_del: 0, sfP_pic: 0, sfP_loc: 0, sfP_pod: 0,
+    tr: 0, bn: 0,
+    fineType: '無', fa: 0, fineReason: '', od: 0,
+    lp: 0, la: 0, ld: 0,
+    rows: [],
+    workerSig: ''
+  };
+}
+
+function loadStore(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && parsed.profiles && Object.keys(parsed.profiles).length > 0){
+        store = parsed;
+        if(!store.profiles[store.currentId]){
+          store.currentId = Object.keys(store.profiles)[0];
+        }
+        return;
+      }
+    }
+  } catch(e){}
+  store = {
+    currentId: 'p1',
+    profiles: { 'p1': getDefaultProfileData('預設步兵 1') }
+  };
+}
+
+function saveStoreToLocal(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2,'0');
+    const mm = String(now.getMinutes()).padStart(2,'0');
+    const ss = String(now.getSeconds()).padStart(2,'0');
+    document.getElementById('saveMsg').innerText = `✓ 已自動儲存 (${hh}:${mm}:${ss})`;
+  } catch(e){
+    document.getElementById('saveMsg').innerText = '⚠ 瀏覽器限制儲存（請勿用無痕模式）';
+  }
+}
+
+function refreshProfileDropdown(){
+  const sel = document.getElementById('profileSelect');
+  sel.innerHTML = '';
+  Object.keys(store.profiles).forEach(id => {
+    const p = store.profiles[id];
+    const label = (p.wn && p.wn.trim()) ? `${p.wn.trim()} (${p.wa})` : `${p.name} (${p.wa})`;
+    const opt = new Option(label, id, id === store.currentId, id === store.currentId);
+    sel.add(opt);
+  });
+}
+
+function autoSave(){
+  if(isRestoring) return;
+  saveCurrentState();
+  const p = store.profiles[store.currentId];
+  if(!p) return;
+  p.y1 = document.getElementById('y1').value;
+  p.m1 = document.getElementById('m1').value;
+  p.d1 = document.getElementById('d1').value;
+  p.y2 = document.getElementById('y2').value;
+  p.m2 = document.getElementById('m2').value;
+  p.d2 = document.getElementById('d2').value;
+  p.days = parseInt(document.getElementById('days').value) || 1;
+  p.wn = document.getElementById('wn').value;
+  if(p.wn.trim()) p.name = p.wn.trim();
+  p.wa = document.getElementById('wa').value;
+  p.pm = document.getElementById('pm').value;
+  p.remark = document.getElementById('remark').value;
+  p.defPrice = +document.getElementById('defPrice').value || 0;
+  p.sfP_del = +document.getElementById('sfP_del').value || 0;
+  p.sfP_pic = +document.getElementById('sfP_pic').value || 0;
+  p.sfP_loc = +document.getElementById('sfP_loc').value || 0;
+  p.sfP_pod = +document.getElementById('sfP_pod').value || 0;
+  p.tr = +document.getElementById('tr').value || 0;
+  p.bn = +document.getElementById('bn').value || 0;
+  p.fineType = document.getElementById('fineType').value;
+  p.fa = +document.getElementById('fa').value || 0;
+  p.fineReason = document.getElementById('fineReason').value;
+  p.od = +document.getElementById('od').value || 0;
+  p.lp = +document.getElementById('lp').value || 0;
+  p.la = +document.getElementById('la').value || 0;
+  p.ld = +document.getElementById('ld').value || 0;
+  p.rows = JSON.parse(JSON.stringify(rowState.slice(0, p.days)));
+  saveStoreToLocal();
+}
+
+function saveWorkerSig(){
+  if(isRestoring) return;
+  const p = store.profiles[store.currentId];
+  if(!p) return;
+  try {
+    p.workerSig = document.getElementById('c2').toDataURL('image/png');
+    saveStoreToLocal();
+  } catch(e){}
+}
+
+function onNameInput(){
+  autoSave();
+  refreshProfileDropdown();
+}
+
+function applyProfileToUI(id){
+  isRestoring = true;
+  store.currentId = id;
+  const p = store.profiles[id];
+  document.getElementById('y1').value = p.y1 || '2026';
+  document.getElementById('m1').value = p.m1 || '12';
+  document.getElementById('d1').value = p.d1 || '12';
+  document.getElementById('y2').value = p.y2 || '2026';
+  document.getElementById('m2').value = p.m2 || '12';
+  document.getElementById('d2').value = p.d2 || '12';
+  document.getElementById('days').value = p.days || 1;
+  document.getElementById('wn').value = p.wn || '';
+  document.getElementById('wa').value = p.wa || 'PDD';
+  document.getElementById('pm').value = p.pm || '銀行轉賬';
+  document.getElementById('remark').value = p.remark || '物流外包合約服務費結算單';
+  document.getElementById('defPrice').value = p.defPrice || 0;
+  document.getElementById('sfP_del').value = p.sfP_del || 0;
+  document.getElementById('sfP_pic').value = p.sfP_pic || 0;
+  document.getElementById('sfP_loc').value = p.sfP_loc || 0;
+  document.getElementById('sfP_pod').value = p.sfP_pod || 0;
+  document.getElementById('tr').value = p.tr || 0;
+  document.getElementById('bn').value = p.bn || 0;
+  document.getElementById('fineType').value = p.fineType || '無';
+  document.getElementById('fa').value = p.fa || 0;
+  document.getElementById('fineReason').value = p.fineReason || '';
+  document.getElementById('od').value = p.od || 0;
+  document.getElementById('lp').value = p.lp || 0;
+  document.getElementById('la').value = p.la || 0;
+  document.getElementById('ld').value = p.ld || 0;
+
+  rowState = JSON.parse(JSON.stringify(p.rows || []));
+
+  const isSF = (p.wa === 'SF');
+  document.getElementById('sfPricePanel').style.display = isSF ? 'block' : 'none';
+  document.getElementById('defPriceLabel').style.display = isSF ? 'none' : 'inline';
+  document.getElementById('defPrice').style.display = isSF ? 'none' : 'inline-block';
+
+  renderRows(p.days || 1, true);
+
+  // 還原收款人簽名
+  const c2 = document.getElementById('c2');
+  const ctx2 = c2.getContext('2d');
+  ctx2.clearRect(0, 0, c2.width, c2.height);
+  if(p.workerSig){
+    const img = new Image();
+    img.onload = function(){
+      const r = window.devicePixelRatio || 1;
+      ctx2.drawImage(img, 0, 0, c2.width/r, c2.height/r);
+    };
+    img.src = p.workerSig;
+  }
+
+  refreshProfileDropdown();
+  isRestoring = false;
+  saveStoreToLocal();
+}
+
+function switchProfile(id){
+  autoSave();
+  applyProfileToUI(id);
+}
+
+function createNewProfile(){
+  autoSave();
+  const count = Object.keys(store.profiles).length + 1;
+  const name = prompt('請輸入新步兵姓名（例如：阿明）：', `步兵 ${count}`);
+  if(name === null) return;
+  const id = 'p_' + Date.now();
+  store.profiles[id] = getDefaultProfileData(name.trim() || `步兵 ${count}`);
+  applyProfileToUI(id);
+}
+
+function deleteProfile(){
+  const keys = Object.keys(store.profiles);
+  if(keys.length <= 1){
+    if(confirm('只剩最後一個檔案，要清空全部數字重新開始嗎？')){
+      const id = keys[0];
+      store.profiles[id] = getDefaultProfileData('預設步兵 1');
+      applyProfileToUI(id);
+    }
+    return;
+  }
+  const curName = store.profiles[store.currentId].name;
+  if(confirm(`確定要刪除「${curName}」的紀錄嗎？`)){
+    delete store.profiles[store.currentId];
+    const nextId = Object.keys(store.profiles)[0];
+    applyProfileToUI(nextId);
+  }
+}
+
+function startNextCycle(){
+  const p = store.profiles[store.currentId];
+  if(!confirm(`確定為「${p.name}」結算並開啟下期新單？
+（系統會保留單價設定及剩餘借糧額度，清空派件數量及簽名）`)) return;
+  const remLoan = parseFloat(document.getElementById('lr').value) || 0;
+  const endDt = getEndDate();
+  const nextStart = new Date(endDt.getFullYear(), endDt.getMonth(), endDt.getDate() + 1);
+
+  p.y1 = String(nextStart.getFullYear());
+  p.m1 = String(nextStart.getMonth() + 1);
+  p.d1 = String(nextStart.getDate());
+  p.y2 = p.y1; p.m2 = p.m1; p.d2 = p.d1;
+  p.days = 1;
+  p.tr = 0; p.bn = 0;
+  p.fineType = '無'; p.fa = 0; p.fineReason = ''; p.od = 0;
+  p.lp = remLoan; p.la = 0; p.ld = 0;
+  p.rows = [];
+  p.workerSig = '';
+  applyProfileToUI(store.currentId);
+}
+
+function exportBackup(){
+  autoSave();
+  const dataStr = JSON.stringify(store, null, 2);
+  const blob = new Blob([dataStr], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const today = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `MingYeung_糧單備份_${today}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importBackup(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if(imported && imported.profiles){
+        store = imported;
+        applyProfileToUI(store.currentId || Object.keys(store.profiles)[0]);
+        alert('備份資料還原成功！');
+      } else {
+        alert('檔案格式不正確');
+      }
+    } catch(err){
+      alert('讀取備份失敗');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function getStartDate(){
+  return new Date(+document.getElementById('y1').value,+document.getElementById('m1').value-1,+document.getElementById('d1').value);
+}
+function getEndDate(){
+  return new Date(+document.getElementById('y2').value,+document.getElementById('m2').value-1,+document.getElementById('d2').value);
+}
+function fmtDate(dt){
+  return (dt.getMonth()+1)+'/'+dt.getDate();
+}
+
+function saveCurrentState(){
+  const trs = document.querySelectorAll('#dailyRows tr');
+  trs.forEach((tr, i) => {
+    if(!rowState[i]) rowState[i] = {};
+    const unitSel = tr.querySelector('.r-unit');
+    if(unitSel) rowState[i].unit = unitSel.value;
+    const pInp = tr.querySelector('.r-price');
+    if(pInp) rowState[i].price = +pInp.value || 0;
+    const qInp = tr.querySelector('.r-qty');
+    if(qInp) rowState[i].qty = +qInp.value || 0;
+
+    const sfDel = tr.querySelector('.sf-del');
+    if(sfDel) rowState[i].sfDel = +sfDel.value || 0;
+    const sfPic = tr.querySelector('.sf-pic');
+    if(sfPic) rowState[i].sfPic = +sfPic.value || 0;
+    const sfLoc = tr.querySelector('.sf-loc');
+    if(sfLoc) rowState[i].sfLoc = +sfLoc.value || 0;
+    const sfPod = tr.querySelector('.sf-pod');
+    if(sfPod) rowState[i].sfPod = +sfPod.value || 0;
+  });
+}
+
+function toggleArea(){
+  saveCurrentState();
+  const area = document.getElementById('wa').value;
+  const isSF = (area === 'SF');
+  document.getElementById('sfPricePanel').style.display = isSF ? 'block' : 'none';
+  document.getElementById('defPriceLabel').style.display = isSF ? 'none' : 'inline';
+  document.getElementById('defPrice').style.display = isSF ? 'none' : 'inline-block';
+  renderRows(+document.getElementById('days').value || 1);
+  refreshProfileDropdown();
+}
+
+function renderRows(count, skipSave){
+  if(!skipSave) saveCurrentState();
+  const area = document.getElementById('wa').value;
+  const isSF = (area === 'SF');
+  const start = getStartDate();
+  const defP = +document.getElementById('defPrice').value || 0;
+
+  let html = '<table><thead>';
+  if(!isSF){
+    html += `<tr>
+      <th style="width:18%;text-align:center">日期</th>
+      <th style="width:22%">狀態 / 單位</th>
+      <th style="width:19%">票價($)</th>
+      <th style="width:20%">派件數量</th>
+      <th style="width:21%;text-align:right">小計($)</th>
+    </tr></thead><tbody id="dailyRows">`;
+    for(let i=0;i<count;i++){
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate()+i);
+      const st = rowState[i] || { unit: '件', price: defP, qty: 0 };
+      if(st.price === undefined) st.price = defP;
+      const isRest = (st.unit === '休息');
+      html += `<tr class="${isRest ? 'rest-row' : ''}">
+        <td class="date-cell">${fmtDate(d)}</td>
+        <td>
+          <select class="r-unit" onchange="onUnitChange(${i}, this.value)">
+            <option value="件" ${st.unit==='件'?'selected':''}>件</option>
+            <option value="日薪" ${st.unit==='日薪'?'selected':''}>日薪</option>
+            <option value="實習" ${st.unit==='實習'?'selected':''}>實習</option>
+            <option value="試工" ${st.unit==='試工'?'selected':''}>試工</option>
+            <option value="休息" ${st.unit==='休息'?'selected':''}>休息</option>
+          </select>
+        </td>
+        ${isRest ? `
+          <td colspan="2" class="rest-badge">── 當日休息 ──</td>
+          <td><input type="text" class="num r-sub" value="0.00" readonly></td>
+        ` : `
+          <td><input type="number" class="num r-price" value="${st.price}" step="0.5" oninput="ct()"></td>
+          <td><input type="number" class="num r-qty" value="${st.qty||0}" step="0.5" oninput="ct()"></td>
+          <td><input type="text" class="num r-sub" value="0.00" readonly></td>
+        `}
+      </tr>`;
+    }
+    html += `</tbody><tfoot>
+      <tr style="background:#f8fafc;font-weight:700">
+        <td colspan="3" style="text-align:right">合計派件數量 / 基本服務費：</td>
+        <td id="totQty" style="text-align:right;color:#1e3a8a">0</td>
+        <td id="totBase" style="text-align:right;color:#1e3a8a">$0.00</td>
+      </tr>
+    </tfoot></table>`;
+  } else {
+    html += `<tr>
+      <th style="width:13%;text-align:center">日期</th>
+      <th style="width:17%">狀態 / 單位</th>
+      <th style="width:13%">派件</th>
+      <th style="width:13%">收件</th>
+      <th style="width:13%">智能櫃</th>
+      <th style="width:13%">簽單發還</th>
+      <th style="width:18%;text-align:right">小計($)</th>
+    </tr></thead><tbody id="dailyRows">`;
+    for(let i=0;i<count;i++){
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate()+i);
+      const st = rowState[i] || { unit: '計件', sfDel: 0, sfPic: 0, sfLoc: 0, sfPod: 0, price: 0, qty: 0 };
+      const isRest = (st.unit === '休息');
+      const isFixedDay = (st.unit === '日薪' || st.unit === '實習' || st.unit === '試工');
+      html += `<tr class="${isRest ? 'rest-row' : ''}">
+        <td class="date-cell">${fmtDate(d)}</td>
+        <td>
+          <select class="r-unit" onchange="onUnitChange(${i}, this.value)">
+            <option value="計件" ${(!st.unit || st.unit==='件' || st.unit==='計件')?'selected':''}>計件</option>
+            <option value="日薪" ${st.unit==='日薪'?'selected':''}>日薪</option>
+            <option value="實習" ${st.unit==='實習'?'selected':''}>實習</option>
+            <option value="試工" ${st.unit==='試工'?'selected':''}>試工</option>
+            <option value="休息" ${st.unit==='休息'?'selected':''}>休息</option>
+          </select>
+        </td>
+        ${isRest ? `
+          <td colspan="4" class="rest-badge">── 當日休息 ──</td>
+          <td><input type="text" class="num r-sub" value="0.00" readonly></td>
+        ` : (isFixedDay ? `
+          <td colspan="2"><input type="number" class="num r-price" placeholder="日薪金額($)" value="${st.price||0}" step="1" oninput="ct()"></td>
+          <td colspan="2"><input type="number" class="num r-qty" placeholder="日數(預設1)" value="${st.qty||1}" step="0.5" oninput="ct()"></td>
+          <td><input type="text" class="num r-sub" value="0.00" readonly></td>
+        ` : `
+          <td><input type="number" class="num sf-del" value="${st.sfDel||0}" oninput="ct()"></td>
+          <td><input type="number" class="num sf-pic" value="${st.sfPic||0}" oninput="ct()"></td>
+          <td><input type="number" class="num sf-loc" value="${st.sfLoc||0}" oninput="ct()"></td>
+          <td><input type="number" class="num sf-pod" value="${st.sfPod||0}" oninput="ct()"></td>
+          <td><input type="text" class="num r-sub" value="0.00" readonly></td>
+        `)}
+      </tr>`;
+    }
+    html += `</tbody><tfoot>
+      <tr style="background:#f8fafc;font-weight:700;font-size:12px">
+        <td colspan="2" style="text-align:right">合計數量：</td>
+        <td id="totSfDel" style="text-align:right;color:#1e3a8a">0</td>
+        <td id="totSfPic" style="text-align:right;color:#1e3a8a">0</td>
+        <td id="totSfLoc" style="text-align:right;color:#1e3a8a">0</td>
+        <td id="totSfPod" style="text-align:right;color:#1e3a8a">0</td>
+        <td id="totBase" style="text-align:right;color:#1e3a8a;font-size:13px">$0.00</td>
+      </tr>
+    </tfoot></table>`;
+  }
+
+  document.getElementById('tableWrapper').innerHTML = html;
+  ct(skipSave);
+}
+
+function onUnitChange(idx, val){
+  saveCurrentState();
+  if(!rowState[idx]) rowState[idx] = {};
+  rowState[idx].unit = val;
+  if((val === '日薪' || val === '實習' || val === '試工') && !rowState[idx].qty){
+    rowState[idx].qty = 1;
+  }
+  renderRows(+document.getElementById('days').value || 1);
+}
+
+function syncDates(){
+  const s=getStartDate(),e=getEndDate();
+  const diff=Math.round((e-s)/864e5)+1;
+  const count=diff>=1?Math.min(diff,31):1;
+  document.getElementById('days').value=count;
+  renderRows(count);
+}
+function buildRowsByCount(){
+  let count=parseInt(document.getElementById('days').value)||1;
+  if(count<1)count=1;
+  if(count>31)count=31;
+  renderRows(count);
+}
+function addOneRow(){
+  const dInput=document.getElementById('days');
+  const next=(parseInt(dInput.value)||1)+1;
+  if(next<=31){
+    dInput.value=next;
+    renderRows(next);
+  }
+}
+function applyAllPrice(){
+  const defP=+document.getElementById('defPrice').value||0;
+  rowState.forEach(st => { if(st) st.price = defP; });
+  document.querySelectorAll('.r-price').forEach(inp=>inp.value=defP);
+  ct();
+}
+
+function ct(skipSave){
+  const area = document.getElementById('wa').value;
+  const isSF = (area === 'SF');
+  let baseTotal = 0, workDays = 0, restDays = 0;
+
+  if(!isSF){
+    let qtyTotal = 0;
+    document.querySelectorAll('#dailyRows tr').forEach(tr=>{
+      const unit = tr.querySelector('.r-unit').value;
+      if(unit === '休息'){
+        restDays++;
+        tr.querySelector('.r-sub').value = '0.00';
+      } else {
+        workDays++;
+        const p = +tr.querySelector('.r-price').value || 0;
+        const q = +tr.querySelector('.r-qty').value || 0;
+        const sub = p * q;
+        tr.querySelector('.r-sub').value = sub.toFixed(2);
+        baseTotal += sub;
+        qtyTotal += q;
+      }
+    });
+    const tqEl = document.getElementById('totQty');
+    if(tqEl) tqEl.innerText = qtyTotal;
+  } else {
+    const pDel = +document.getElementById('sfP_del').value || 0;
+    const pPic = +document.getElementById('sfP_pic').value || 0;
+    const pLoc = +document.getElementById('sfP_loc').value || 0;
+    const pPod = +document.getElementById('sfP_pod').value || 0;
+    let sumDel = 0, sumPic = 0, sumLoc = 0, sumPod = 0;
+
+    document.querySelectorAll('#dailyRows tr').forEach(tr=>{
+      const unit = tr.querySelector('.r-unit').value;
+      if(unit === '休息'){
+        restDays++;
+        tr.querySelector('.r-sub').value = '0.00';
+      } else if(unit === '日薪' || unit === '實習' || unit === '試工'){
+        workDays++;
+        const p = +tr.querySelector('.r-price').value || 0;
+        const q = +tr.querySelector('.r-qty').value || 0;
+        const sub = p * q;
+        tr.querySelector('.r-sub').value = sub.toFixed(2);
+        baseTotal += sub;
+      } else {
+        workDays++;
+        const qDel = +tr.querySelector('.sf-del').value || 0;
+        const qPic = +tr.querySelector('.sf-pic').value || 0;
+        const qLoc = +tr.querySelector('.sf-loc').value || 0;
+        const qPod = +tr.querySelector('.sf-pod').value || 0;
+        const sub = (qDel * pDel) + (qPic * pPic) + (qLoc * pLoc) + (qPod * pPod);
+        tr.querySelector('.r-sub').value = sub.toFixed(2);
+        baseTotal += sub;
+        sumDel += qDel; sumPic += qPic; sumLoc += qLoc; sumPod += qPod;
+      }
+    });
+    if(document.getElementById('totSfDel')){
+      document.getElementById('totSfDel').innerText = sumDel;
+      document.getElementById('totSfPic').innerText = sumPic;
+      document.getElementById('totSfLoc').innerText = sumLoc;
+      document.getElementById('totSfPod').innerText = sumPod;
+    }
+  }
+
+  document.getElementById('totBase').innerText = '$' + baseTotal.toFixed(2);
+  document.getElementById('workDaysCount').innerText = workDays;
+  document.getElementById('restDaysCount').innerText = restDays;
+
+  const a=(+document.getElementById('tr').value||0)+(+document.getElementById('bn').value||0);
+  const f=+document.getElementById('fa').value||0,o=+document.getElementById('od').value||0;
+  const lpV=+document.getElementById('lp').value||0,laV=+document.getElementById('la').value||0,ldV=+document.getElementById('ld').value||0;
+  document.getElementById('lr').value=(lpV+laV-ldV).toFixed(2);
+  const sub=f+o+ldV;
+  document.getElementById('sb').innerText='$'+baseTotal.toFixed(2);
+  document.getElementById('sa').innerText='+$'+a.toFixed(2);
+  document.getElementById('ss').innerText='-$'+sub.toFixed(2);
+  document.getElementById('ft').innerText='$'+(baseTotal+a-sub).toFixed(2);
+
+  if(!skipSave) autoSave();
+}
+
+function pv(){ct(true);document.body.classList.toggle('pv');document.getElementById('eb').style.display=document.body.classList.contains('pv')?'block':'none';}
+function dsig(){
+  const c=document.getElementById('c1'),x=c.getContext('2d'),r=window.devicePixelRatio||1,w=c.width/r,h=c.height/r;
+  x.clearRect(0,0,c.width,c.height);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180"><g fill="none" stroke="#0f172a" stroke-width="3.6" stroke-linecap="round"><path d="M142 92C148 78,154 78,157 93C162 82,180 58,198 46C178 72,162 110,165 135C168 152,192 142,224 114C254 88,290 66,336 74C362 79,366 96,344 108"/><path d="M196 86C188 100,186 114,194 115C204 115,228 74,250 48C234 78,228 112,246 116C266 120,296 92,304 64C312 34,274 20,224 24C178 28,162 46,174 60C188 74,232 82,268 96C284 102,274 114,246 114C190 112,110 116,48 158C28 172,42 178,72 162C106 144,134 114,142 92"/></g><path d="M200 71C197 67,192 69,193 74C194 78,200 82,200 82C200 82,206 78,207 74C208 69,203 67,200 71Z" fill="#0f172a"/></svg>';
+  const img=new Image(),u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+  img.onload=function(){const th=h*.92,tw=th*(400/180);x.drawImage(img,(w-tw)/2,(h-th)/2,tw,th);URL.revokeObjectURL(u);};img.src=u;
+}
+function pad(id,co){
+  const c=document.getElementById(id),x=c.getContext('2d'),r=window.devicePixelRatio||1,rc=c.getBoundingClientRect();
+  c.width=rc.width*r;c.height=rc.height*r;x.scale(r,r);x.lineWidth=2.2;x.lineCap='round';x.strokeStyle='#0f172a';
+  if(co)dsig();
+  let dr=0;const gp=function(e){const b=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:t.clientX-b.left,y:t.clientY-b.top}};
+  const st=function(e){dr=1;const p=gp(e);x.beginPath();x.moveTo(p.x,p.y);e.preventDefault()};
+  const mv=function(e){if(!dr)return;const p=gp(e);x.lineTo(p.x,p.y);x.stroke();e.preventDefault()};
+  const en=function(){if(dr){dr=0; if(!co) saveWorkerSig();}};
+  c.onmousedown=st;c.onmousemove=mv;c.onmouseup=en;c.onmouseleave=en;
+  c.ontouchstart=st;c.ontouchmove=mv;c.ontouchend=en;
+}
+function clr(id){
+  const c=document.getElementById(id);
+  c.getContext('2d').clearRect(0,0,c.width,c.height);
+  if(id === 'c2') saveWorkerSig();
+}
+window.onload=function(){
+  pad('c1',1);
+  pad('c2',0);
+  loadStore();
+  applyProfileToUI(store.currentId);
+};
+</script>
+</body>
+</html>
