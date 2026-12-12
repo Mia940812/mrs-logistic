@@ -3,167 +3,281 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>報銷／Claim 錢申請 - Ming Yeung Logistics</title>
+<title>報銷 / Claim 錢申請 - Ming Yeung Logistics</title>
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
 body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
-.box{max-width:920px;margin:auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-
-.login-overlay{position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:99999}
-.login-box{position:relative;z-index:100000;background:#fff;border-radius:12px;padding:24px;max-width:360px;width:100%;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.35)}
-.login-box h2{margin:0 0 6px;color:#1e3a8a;font-size:19px}
-.login-box input{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:6px;font-size:15px;margin-bottom:10px;background:#fff;color:#0f172a}
-.login-btn{width:100%;padding:12px;border:none;border-radius:6px;background:#1e3a8a;color:#fff;font-size:15px;font-weight:800;cursor:pointer;touch-action:manipulation}
-.err-msg{color:#dc2626;font-size:12px;margin-top:8px;min-height:16px;font-weight:700}
-
-.nav-top{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
-.nav-pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
-.nav-pill.cur{background:#1e3a8a;color:#fff}
-.user-chip{margin-left:auto;font-size:11px;font-weight:800;color:#1e3a8a;background:#eff6ff;padding:4px 8px;border-radius:5px;border:1px solid #bfdbfe}
-
-.hd{border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.box{max-width:860px;margin:auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
+.pill.cur{background:#1e3a8a;color:#fff}
+.chip{margin-left:auto;font-size:11px;font-weight:800;color:#1e3a8a;background:#eff6ff;padding:4px 8px;border-radius:5px;border:1px solid #bfdbfe}
+.hd{border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
 .co{font-size:18px;font-weight:800;color:#1e3a8a}
-.ti{font-size:12px;color:#475569;margin-top:2px}
-.save-badge{font-size:11px;color:#059669;background:#ecfdf5;padding:4px 8px;border-radius:4px;font-weight:700}
-
-.sec{font-size:13px;font-weight:800;background:#e2e8f0;padding:6px 10px;border-radius:4px;margin:14px 0 8px;color:#0f172a;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
-.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.f{display:flex;flex-direction:column;min-width:0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.f{display:flex;flex-direction:column}
 .f label{font-size:12px;font-weight:700;color:#475569;margin-bottom:3px}
 input,select,textarea{padding:7px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff;width:100%}
-input[readonly]{background:#e0e7ff;font-weight:800;color:#1e3a8a}
-
-.item-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#f8fafc;margin-bottom:8px;display:grid;grid-template-columns:1.1fr 1.6fr 0.8fr auto;gap:8px;align-items:end}
-.del-btn{background:#fee2e2;color:#b91c1c;border:none;border-radius:5px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
-
-.total-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}
-.total-amt{font-size:20px;font-weight:800;color:#059669}
-
-.photo-box{border:1px dashed #94a3b8;border-radius:8px;padding:10px;background:#f8fafc;margin-bottom:12px}
-.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:8px}
-.photo-item{position:relative;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;background:#fff}
-.photo-item img{width:100%;height:105px;object-fit:cover;display:block;cursor:pointer}
-.photo-rm{position:absolute;top:4px;right:4px;background:rgba(220,38,38,.92);color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer;font-weight:700}
-
-.btn{padding:10px 14px;border:none;border-radius:6px;font-size:13px;font-weight:700;color:#fff;background:#1e3a8a;cursor:pointer}
+.item-row{display:grid;grid-template-columns:1.1fr 1.8fr 0.8fr auto;gap:6px;align-items:center;margin-bottom:8px;padding:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px}
+.btn{padding:9px 14px;border:none;border-radius:6px;font-size:13px;font-weight:700;color:#fff;background:#1e3a8a;cursor:pointer}
 .btn-sm{padding:5px 10px;font-size:12px}
 .btn-green{background:#059669}
 .btn-amber{background:#d97706}
-.btn-slate{background:#475569}
-.act-bar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-
-.rec-list{margin-top:10px;display:flex;flex-direction:column;gap:8px}
-.rec-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;background:#fff;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
-.rec-main{flex:1;min-width:220px}
-.rec-top{font-weight:800;color:#1e3a8a;font-size:14px}
-.rec-sub{font-size:12px;color:#475569;margin-top:3px;line-height:1.5}
-.rec-amt{font-size:16px;font-weight:800;color:#059669;text-align:right}
-.rec-thumbs{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
-.rec-thumbs img{width:46px;height:46px;object-fit:cover;border-radius:4px;border:1px solid #cbd5e1;cursor:pointer}
-
-@media print{
-  .np,.nav-top,.act-bar,.del-btn,.photo-rm{display:none!important}
-  body{background:#fff;padding:0}
-  .box{box-shadow:none;padding:0;max-width:100%}
-}
-@media(max-width:680px){
+.btn-red{background:#dc2626;padding:6px 9px;font-size:12px}
+.tot-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#1e3a8a;font-size:15px;margin:10px 0}
+.imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumb{position:relative;width:76px;height:76px;border-radius:6px;overflow:hidden;border:1px solid #94a3b8}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb span{position:absolute;top:0;right:0;background:#dc2626;color:#fff;font-size:12px;padding:1px 6px;cursor:pointer;font-weight:800}
+.rec-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:8px;background:#f8fafc;font-size:12px}
+@media(max-width:640px){
   .g3{grid-template-columns:1fr}
-  .item-card{grid-template-columns:1fr 1fr}
-  .item-card .f-desc{grid-column:span 2}
-  .item-card .f-del{grid-column:span 2;display:flex;justify-content:flex-end}
+  .item-row{grid-template-columns:1fr 1fr}
 }
 </style>
 </head>
 <body>
-
-<div class="login-overlay" id="loginOverlay">
-  <form class="login-box" id="loginForm" onsubmit="return triggerLogin(event)">
-    <h2>🔒 請先登入個人帳號</h2>
-    <p style="font-size:12px;color:#64748b;margin-bottom:12px">Claim 錢申請會自動記錄申請人及時間</p>
-    <input type="text" id="loginUser" placeholder="輸入帳號 (例如 AA001 / mia)" autocomplete="off" autocapitalize="none">
-    <input type="password" id="loginPwd" placeholder="輸入密碼" autocomplete="off">
-    <button type="submit" class="login-btn" id="loginSubmitBtn">登入系統</button>
-    <div class="err-msg" id="loginErr"></div>
-  </form>
-</div>
-
-<div class="box" id="appWrap" style="display:none">
-  <div class="nav-top np">
-    <a class="nav-pill" href="index.html">🏠 總控制台</a>
-    <a class="nav-pill" href="roster.html">📅 每日排更</a>
-    <a class="nav-pill" href="work-progress.html">🚚 每日工作進度</a>
-    <a class="nav-pill" href="daily-report.html">📦 每日報數</a>
-    <a class="nav-pill cur" href="claim.html">🧾 Claim 錢申請</a>
-    <span class="user-chip" id="curUserBadge">👤 未登入</span>
+<div class="box">
+  <div class="nav">
+    <a class="pill" href="index.html">🏠 總控制台</a>
+    <a class="pill" href="roster.html">📅 每日排更</a>
+    <a class="pill" href="work-progress.html">🚚 工作進度</a>
+    <a class="pill" href="daily-report.html">📦 每日報數</a>
+    <a class="pill cur" href="claim.html">🧾 Claim 錢</a>
+    <span class="chip" id="userBadge">👤 載入中...</span>
   </div>
 
   <div class="hd">
     <div>
-      <div class="co">Ming Yeung Logistics — 報銷／Claim 錢申請</div>
-      <div class="ti">GoGoVan 車費・物資耗材・營運開支單據上傳及雲端紀錄</div>
+      <div class="co">Ming Yeung Logistics — 報銷 / Claim 錢申請</div>
+      <div style="font-size:12px;color:#64748b">GoGoVan / 車費・物資耗材・其他開支單據上傳</div>
     </div>
-    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-      <button type="button" class="btn btn-sm btn-slate np" onclick="pullClaimsFromCloud(true)">↻ 刷新紀錄</button>
-      <span class="save-badge" id="cloudStatus">☁️ 雲端已連線</span>
-    </div>
+    <span id="syncTag" style="font-size:11px;font-weight:700;color:#059669">☁️ 準備就緒</span>
   </div>
 
-  <div class="sec">一、申請基本資料</div>
   <div class="g3">
-    <div class="f">
-      <label>申請日期</label>
-      <input type="date" id="claimDate" style="font-weight:800;color:#1e3a8a">
-    </div>
-    <div class="f">
-      <label>所屬區域</label>
-      <select id="claimArea">
+    <div class="f"><label>申請日期</label><input type="date" id="cDate"></div>
+    <div class="f"><label>所屬區域</label>
+      <select id="cArea">
         <option value="PDD-東區">PDD - 東區</option>
         <option value="PDD-TST">PDD - TST</option>
         <option value="SF-康怡">SF - 康怡</option>
         <option value="SF-柴灣">SF - 柴灣</option>
-        <option value="多區/共用">多區 / 共用</option>
+        <option value="全區 / 倉庫">全區 / 倉庫</option>
       </select>
     </div>
-    <div class="f">
-      <label>申請人（自動帶入）</label>
-      <input type="text" id="claimApplicant" readonly>
+    <div class="f"><label>申請人 / 填表人</label><input type="text" id="cWho" readonly style="background:#f8fafc;font-weight:800;color:#1e3a8a"></div>
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+    <strong style="font-size:13px;color:#1e3a8a">開支明細</strong>
+    <button type="button" class="btn btn-sm" onclick="addRow()">+ 新增項目</button>
+  </div>
+  <div id="rowsBox"></div>
+
+  <div class="tot-bar">
+    <span>報銷總金額 (HK$)</span>
+    <span id="totalAmt" style="color:#059669">$0.00</span>
+  </div>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <button type="button" class="btn btn-sm btn-amber" onclick="document.getElementById('camInp').click()">📷 即影單據</button>
+    <button type="button" class="btn btn-sm" onclick="document.getElementById('galInp').click()">🖼️ 相簿選相</button>
+    <input type="file" id="camInp" accept="image/*" capture="environment" style="display:none" onchange="onFiles(event)">
+    <input type="file" id="galInp" accept="image/*" multiple style="display:none" onchange="onFiles(event)">
+  </div>
+  <div class="imgs" id="imgBox"></div>
+
+  <div class="f" style="margin-top:10px">
+    <label>備註</label>
+    <input type="text" id="cNote" placeholder="例如：旺角去柴灣送貨 / 膠紙封箱帶">
+  </div>
+
+  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+    <button type="button" class="btn btn-green" style="flex:1" onclick="submitClaim()">✅ 提交 Claim 申請並同步</button>
+    <button type="button" class="btn btn-amber" onclick="copyClaimText()">📋 複製文字</button>
+  </div>
+
+  <hr style="border:none;border-top:1px solid #e2e8f0;margin:18px 0">
+  <strong style="font-size:14px;color:#1e3a8a">📜 最近 Claim 紀錄</strong>
+  <div id="listBox" style="margin-top:8px"></div>
+</div>
+
+<script>
+const FB_URL = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
+const AUTH_KEY = "kms_logged_in_user_v1";
+const CLAIM_KEY = "kms_claim_records_v1";
+let curUser = { username: "guest", displayName: "操作人員", role: "leader" };
+let draftImgs = [];
+let claims = [];
+
+function todayStr(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function addRow(cat="GoGoVan / 車費", desc="", amt=""){
+  const div = document.createElement("div");
+  div.className = "item-row";
+  div.innerHTML = `
+    <select class="r-cat">
+      <option ${cat==="GoGoVan / 車費"?"selected":""}>GoGoVan / 車費</option>
+      <option ${cat==="物資 / 耗材"?"selected":""}>物資 / 耗材</option>
+      <option ${cat==="其他開支"?"selected":""}>其他開支</option>
+    </select>
+    <input type="text" class="r-desc" value="${desc}" placeholder="項目說明">
+    <input type="number" step="0.01" class="r-amt" value="${amt}" placeholder="金額" oninput="calcTotal()">
+    <button type="button" class="btn-red" onclick="this.parentElement.remove();calcTotal()">刪</button>
+  `;
+  document.getElementById("rowsBox").appendChild(div);
+  calcTotal();
+}
+
+function calcTotal(){
+  let sum = 0;
+  document.querySelectorAll(".r-amt").forEach(i => sum += (+i.value || 0));
+  document.getElementById("totalAmt").innerText = "$" + sum.toFixed(2);
+  return sum;
+}
+
+function onFiles(e){
+  Array.from(e.target.files || []).forEach(file => {
+    const r = new FileReader();
+    r.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        let w = img.width, h = img.height;
+        if(w > 640){ h = Math.round(h * 640 / w); w = 640; }
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        draftImgs.push(c.toDataURL("image/jpeg", 0.6));
+        renderImgs();
+      };
+      img.src = ev.target.result;
+    };
+    r.readAsDataURL(file);
+  });
+  e.target.value = "";
+}
+
+function renderImgs(){
+  document.getElementById("imgBox").innerHTML = draftImgs.map((src, i) => `
+    <div class="thumb"><img src="${src}"><span onclick="draftImgs.splice(${i},1);renderImgs()">×</span></div>
+  `).join("");
+}
+
+function buildClaimObj(){
+  const items = [];
+  document.querySelectorAll(".item-row").forEach(row => {
+    const cat = row.querySelector(".r-cat").value;
+    const desc = row.querySelector(".r-desc").value.trim();
+    const amt = +row.querySelector(".r-amt").value || 0;
+    if(desc || amt > 0) items.push({ cat, desc, amt });
+  });
+  return {
+    id: "CLM_" + Date.now(),
+    date: document.getElementById("cDate").value || todayStr(),
+    area: document.getElementById("cArea").value,
+    who: curUser.displayName,
+    items,
+    total: calcTotal(),
+    note: document.getElementById("cNote").value.trim(),
+    imgs: [...draftImgs]
+  };
+}
+
+async function submitClaim(){
+  const obj = buildClaimObj();
+  if(obj.total <= 0 && obj.items.length === 0){ alert("請先填寫報銷項目及金額"); return; }
+
+  claims.unshift(obj);
+  try { localStorage.setItem(CLAIM_KEY, JSON.stringify(claims)); } catch(e){}
+  renderClaims();
+
+  draftImgs = [];
+  renderImgs();
+  document.getElementById("cNote").value = "";
+  document.getElementById("rowsBox").innerHTML = "";
+  addRow();
+
+  document.getElementById("syncTag").innerText = "☁️ 同步中...";
+  try {
+    await fetch(`${FB_URL}/claims/${obj.id}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(obj)
+    });
+    await fetch(`${FB_URL}/auditLogs.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ts: Date.now(),
+        timeStr: `${todayStr()} ${new Date().toTimeString().slice(0,5)}`,
+        who: `${curUser.displayName} (${curUser.username})`,
+        role: curUser.role,
+        module: "Claim 錢",
+        action: `(${obj.date}) [${obj.area}] 提交報銷 $${obj.total.toFixed(2)}`
+      })
+    });
+    document.getElementById("syncTag").innerText = "☁️ 已同步雲端";
+  } catch(e){
+    document.getElementById("syncTag").innerText = "⚠️ 已存本機";
+  }
+  alert(`已提交 Claim $${obj.total.toFixed(2)}！`);
+}
+
+function copyClaimText(){
+  const obj = buildClaimObj();
+  let t = `🧾【報銷 Claim 申請】\n日期：${obj.date}｜區域：${obj.area}｜申請人：${obj.who}\n`;
+  obj.items.forEach(x => t += `• [${x.cat}] ${x.desc || "開支"}：$${x.amt.toFixed(2)}\n`);
+  t += `合計：$${obj.total.toFixed(2)}${obj.note ? "\n備註：" + obj.note : ""}`;
+  navigator.clipboard.writeText(t).then(() => alert("已複製報銷內容！")).catch(() => alert("複製失敗，請手動長按複製"));
+}
+
+function renderClaims(){
+  const box = document.getElementById("listBox");
+  if(!claims.length){ box.innerHTML = `<div style="color:#94a3b8;font-size:12px">暫無紀錄</div>`; return; }
+  box.innerHTML = claims.slice(0, 20).map(c => `
+    <div class="rec-card">
+      <div style="display:flex;justify-content:space-between;font-weight:800">
+        <span>${c.date} ・ ${c.area} ・ ${c.who}</span>
+        <span style="color:#059669">$${(+c.total||0).toFixed(2)}</span>
+      </div>
+      <div style="color:#475569;margin-top:4px">${(c.items||[]).map(x => `${x.cat}: ${x.desc||"-"} ($${(+x.amt||0).toFixed(2)})`).join(" / ")}</div>
+      ${c.note ? `<div style="color:#64748b;margin-top:2px">備註：${c.note}</div>` : ""}
     </div>
-  </div>
+  `).join("");
+}
 
-  <div class="sec">
-    <span>二、Claim 錢項目明細</span>
-    <button type="button" class="btn btn-sm np" onclick="addExpenseItem()">+ 新增一項開支</button>
-  </div>
-  <div id="itemsContainer"></div>
+async function loadClaims(){
+  try {
+    const local = JSON.parse(localStorage.getItem(CLAIM_KEY) || "null");
+    if(Array.isArray(local)) claims = local;
+  } catch(e){}
+  renderClaims();
+  try {
+    const res = await fetch(`${FB_URL}/claims.json`);
+    const data = await res.json();
+    if(data && typeof data === "object"){
+      claims = Object.values(data).sort((a,b) => (b.id||"").localeCompare(a.id||""));
+      try { localStorage.setItem(CLAIM_KEY, JSON.stringify(claims)); } catch(e){}
+      renderClaims();
+    }
+  } catch(e){}
+}
 
-  <div class="total-bar">
-    <div>
-      <span style="font-weight:800;color:#1e3a8a">本次 Claim 總金額：</span>
-      <span id="itemCountHint" style="font-size:12px;color:#475569">（1 項）</span>
-    </div>
-    <div class="total-amt">$<span id="totalAmountText">0.00</span></div>
-  </div>
-
-  <div class="sec">
-    <span>三、單據／收據相片上傳</span>
-    <div style="display:flex;gap:6px">
-      <button type="button" class="btn btn-sm btn-amber np" onclick="document.getElementById('camInp').click()">📷 即影單據</button>
-      <button type="button" class="btn btn-sm btn-slate np" onclick="document.getElementById('galInp').click()">🖼️ 相簿揀相</button>
-    </div>
-    <input type="file" id="camInp" accept="image/*" capture="environment" style="display:none" onchange="handleReceipts(event)">
-    <input type="file" id="galInp" accept="image/*" multiple style="display:none" onchange="handleReceipts(event)">
-  </div>
-  <div class="photo-box">
-    <div style="font-size:12px;color:#64748b">建議影清楚單據銀碼及日期，系統會自動壓縮並連同紀錄同步</div>
-    <div class="photo-grid" id="receiptGrid"></div>
-  </div>
-
-  <div class="f">
-    <label>四、補充說明（選填）</label>
-    <input type="text" id="claimRemark" placeholder="例如：由觀塘／東區車貨去柴灣、已墊支現金">
-  </div>
-
-  <div class="act-bar np">
-    <button type="button" class="btn btn-green" style="flex:1.4" onclick="submitClaim()">✅ 提交 Claim 單並同步雲端</button>
-    <button type="button" class="btn btn-amber" style="flex:1" onclick="copyClaimText()">📋 複製 Claim 文字</button>
-    <button type="button
+window.onload = function(){
+  try {
+    const u = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+    if(u && u.displayName) curUser = u;
+  } catch(e){}
+  document.getElementById("userBadge").innerText = `👤 ${curUser.displayName}`;
+  document.getElementById("cWho").value = curUser.displayName;
+  document.getElementById("cDate").value = todayStr();
+  addRow();
+  loadClaims();
+};
+</script>
+</body>
+</html>
