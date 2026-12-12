@@ -2,79 +2,23 @@
 <html lang="zh-HK">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>每日排更及步兵管理系統</title>
 <style>
-*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
-body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
-.wrap{max-width:940px;margin:auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.nav-top{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
-.nav-pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
-.nav-pill.cur{background:#1e3a8a;color:#fff}
-.user-chip{margin-left:auto;font-size:11px;font-weight:800;color:#1e3a8a;background:#eff6ff;padding:4px 8px;border-radius:5px;border:1px solid #bfdbfe}
-.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:12px;flex-wrap:wrap;gap:8px}
-.co{font-size:18px;font-weight:800;color:#1e3a8a}
-.save-badge{font-size:11px;color:#059669;background:#ecfdf5;padding:4px 8px;border-radius:4px;font-weight:700}
-.tabs{display:flex;gap:6px;margin-bottom:12px;border-bottom:1px solid #cbd5e1;padding-bottom:8px;overflow-x:auto}
-.tab{padding:8px 14px;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;background:#e2e8f0;color:#334155;border:none;white-space:nowrap}
-.tab.active{background:#1e3a8a;color:#fff}
-.ctrl-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-input,select,textarea{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff}
-.btn{padding:7px 12px;border:none;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;color:#fff;background:#1e3a8a}
-.btn-green{background:#059669}
-.btn-amber{background:#d97706}
-.btn-slate{background:#475569}
-.btn-red{background:#dc2626}
-.btn-outline{background:#fff;color:#1e3a8a;border:1px solid #93c5fd}
-.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-.kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center}
-.kpi-title{font-size:12px;font-weight:800;color:#1e3a8a}
-.kpi-num{font-size:19px;font-weight:800;color:#059669;margin:2px 0}
-.area-sec{border:1px solid #cbd5e1;border-radius:8px;margin-bottom:14px;overflow:hidden}
-.area-hd{background:#1e3a8a;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px}
-.area-hd.sf-hd{background:#0f172a}
-.worker-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;background:#fff}
-.w-info{min-width:160px;flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
-.w-name{font-weight:800;font-size:14px;color:#0f172a}
-.w-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#e2e8f0;color:#334155;font-weight:700}
-.w-pay-tag{font-size:11px;padding:1px 6px;border-radius:4px;font-weight:800}
-.pay-month{background:#dbeafe;color:#1e40af}
-.pay-week{background:#fef3c7;color:#92400e}
-.pay-day{background:#dcfce7;color:#166534}
-.w-split-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#ddd6fe;color:#5b21b6;font-weight:800}
-.w-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:2;justify-content:flex-end}
-.split-btn{background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;border-radius:5px;padding:5px 8px;font-size:11px;font-weight:800;cursor:pointer}
-.rm-split-btn{background:#fee2e2;color:#b91c1c;border:none;border-radius:5px;padding:5px 8px;font-size:11px;font-weight:800;cursor:pointer}
-.staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
-.staff-card{border:1px solid #cbd5e1;border-radius:8px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:7px}
-.staff-card-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.staff-card input{width:100%;font-size:12px}
-.boss-private{background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:7px;display:flex;flex-direction:column;gap:5px}
-.boss-private-lbl{font-size:11px;font-weight:800;color:#92400e}
-table{width:100%;border-collapse:collapse;margin-top:8px}
-th,td{border:1px solid #cbd5e1;padding:7px 6px;text-align:center;font-size:12px}
-th{background:#f8fafc;font-weight:800;color:#1e3a8a}
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;align-items:center;justify-content:center;padding:12px;overflow-y:auto}
-.modal-bg.show{display:flex}
-.modal{background:#fff;border-radius:8px;max-width:430px;width:100%;padding:16px;margin:auto}
-.f-row{margin-bottom:8px}
-.f-row label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:3px}
-.f-row input,.f-row select,.f-row textarea{width:100%}
-@media(max-width:600px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.w-controls{width:100%;justify-content:flex-start}}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="nav-top">
-    <a class="nav-pill" href="index.html">🏠 總控制台</a>
-    <a class="nav-pill cur" href="roster.html">📅 每日排更</a>
-    <a class="nav-pill" href="work-progress.html">🚚 工作進度</a>
-    <a class="nav-pill" href="daily-report.html">📦 每日報數</a>
-    <a class="nav-pill" href="Claim.html">🧾 Claim 錢</a>
-    <span class="user-chip" id="curUserBadge">👤 操作人員</span>
-  </div>
-
-  <div class="hd">
-    <div>
-      <div class="co">Ming Yeung Logistics — 每日排更及步兵檔案庫</div>
-      <div style="font-size:12px;color:#475569">
+*, *::before, *::after { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif; }
+html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; background: #f1f5f9; color: #1e293b; font-size: 14px; }
+body { padding: 12px; }
+.wrap { width: 100%; max-width: 940px; margin: 0 auto; background: #fff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,.08); }
+.nav-top { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+.nav-pill { text-decoration: none; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 5px; background: #e2e8f0; color: #334155; }
+.nav-pill.cur { background: #1e3a8a; color: #fff; }
+.user-chip { margin-left: auto; font-size: 11px; font-weight: 800; color: #1e3a8a; background: #eff6ff; padding: 4px 8px; border-radius: 5px; border: 1px solid #bfdbfe; }
+.hd { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 10px; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+.co { font-size: 17px; font-weight: 800; color: #1e3a8a; }
+.save-badge { font-size: 11px; color: #059669; background: #ecfdf5; padding: 4px 8px; border-radius: 4px; font-weight: 700; }
+.tabs { display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px; flex-wrap: wrap; }
+.tab { padding: 8px 12px; border-radius: 6px; font-weight: 700; font-size: 13px; cursor: pointer; background: #e2e8f0; color: #334155; border: none; }
+.tab.active { background: #1e3a8a; color: #fff; }
+.ctrl-bar { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px; margin-bottom: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+input, select, textarea { padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 13px; background: #fff; color: #0f172a; }
+.btn { padding: 7px 12px; border: none; border-radius: 5px; font-size: 12
