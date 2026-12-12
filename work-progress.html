@@ -227,9 +227,10 @@ function getActiveRosterWorkers(dt, targetArea){
     if(!rDb || !Array.isArray(rDb.staff)) return [];
     const dayMap = (rDb.daily && rDb.daily[dt]) ? rDb.daily[dt] : {};
     return rDb.staff.filter(s => {
-      const rec = dayMap[s.id] || { area: s.area, status: 'WD' };
-      const isWorking = ['WD','AM','PM','CUSTOM'].includes(rec.status);
-      return isWorking && (rec.area === targetArea);
+      const rec = dayMap[s.id] || { area: s.area, status: 'WD', extraShifts: [] };
+      const mainMatch = ['WD','AM','PM','CUSTOM'].includes(rec.status) && (rec.area === targetArea);
+      const extraMatch = Array.isArray(rec.extraShifts) && rec.extraShifts.some(ex => ['WD','AM','PM','CUSTOM'].includes(ex.status) && ex.area === targetArea);
+      return mainMatch || extraMatch;
     });
   } catch(e){ return []; }
 }
