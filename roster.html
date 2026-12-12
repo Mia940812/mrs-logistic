@@ -115,7 +115,10 @@ th{background:#f8fafc;font-weight:800;color:#1e3a8a}
       <div class="co">Ming Yeung Logistics — 每日排更系統</div>
       <div class="sub-ti" id="printHeaderSub">PDD (東區 / TST) ・ SF (康怡 / 柴灣) 每日出勤編排</div>
     </div>
-    <span class="save-badge" id="saveStatus">✓ 自動儲存已啟用</span>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button type="button" class="btn btn-outline np" style="padding:4px 8px;font-size:11px" onclick="pullFromCloud(true)">↻ 刷新雲端</button>
+      <span class="save-badge" id="saveStatus">☁️ 雲端連線中...</span>
+    </div>
   </div>
 
   <div class="tabs np">
@@ -186,7 +189,7 @@ th{background:#f8fafc;font-weight:800;color:#1e3a8a}
 
   <div id="viewStaff" style="display:none">
     <div class="ctrl-bar np">
-      <div><strong>步兵詳細資料檔案庫</strong>（儲存姓名、電話、身份證、預設區域及職級）</div>
+      <div><strong>步兵詳細資料檔案庫</strong>（雲端同步姓名、電話、身份證、預設區域及職級）</div>
       <div style="display:flex;gap:6px">
         <input type="text" id="staffSearch" placeholder="搜尋姓名/電話/區域..." oninput="renderStaffList()" style="width:170px">
         <button type="button" class="btn" onclick="openStaffModal()">+ 新增步兵資料</button>
@@ -238,8 +241,10 @@ th{background:#f8fafc;font-weight:800;color:#1e3a8a}
 </div>
 
 <script>
+const FB_URL = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 const DB_KEY = 'kms_daily_roster_v2';
 const AREAS = ['PDD-東區', 'PDD-TST', 'SF-康怡', 'SF-柴灣'];
+let cloudPushTimer = null;
 
 let db = {
   staff: [
@@ -256,7 +261,7 @@ function getTodayStr(){
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
-function loadDB(){
+function loadLocalDB(){
   try {
     const raw = localStorage.getItem(DB_KEY);
     if(raw){
@@ -266,18 +271,53 @@ function loadDB(){
   } catch(e){}
 }
 
-function saveDB(){
+function saveDB(pushCloud = true){
+  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch(e){}
+  if(pushCloud){
+    document.getElementById('saveStatus').innerText = '☁️ 正在上傳雲端...';
+    clearTimeout(cloudPushTimer);
+    cloudPushTimer = setTimeout(async () => {
+      try {
+        await fetch(`${FB_URL}/roster.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(db)
+        });
+        const t = new Date().toTimeString().slice(0,8);
+        document.getElementById('saveStatus').innerText = `☁️ 已同步雲端 (${t})`;
+      } catch(e){
+        document.getElementById('saveStatus').innerText = '⚠️ 已存本機 (待連線同步)';
+      }
+    }, 450);
+  }
+}
+
+async function pullFromCloud(manual = false){
   try {
-    localStorage.setItem(DB_KEY, JSON.stringify(db));
-    const t = new Date().toTimeString().slice(0,8);
-    document.getElementById('saveStatus').innerText = `✓ 已自動儲存 (${t})`;
-  } catch(e){}
+    if(manual) document.getElementById('saveStatus').innerText = '☁️ 讀取雲端中...';
+    const res = await fetch(`${FB_URL}/roster.json`);
+    const cloudData = await res.json();
+    if(cloudData && Array.isArray(cloudData.staff)){
+      db = cloudData;
+      if(!db.daily) db.daily = {};
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      const t = new Date().toTimeString().slice(0,8);
+      document.getElementById('saveStatus').innerText = `☁️ 雲端最新 (${t})`;
+      if(document.getElementById('viewDaily').style.display !== 'none') renderDailyRoster(false);
+      else if(document.getElementById('viewStaff').style.display !== 'none') renderStaffList();
+      else renderMonthlyStats();
+    } else {
+      saveDB(true);
+    }
+  } catch(e){
+    document.getElementById('saveStatus').innerText = '⚠️ 離線模式';
+  }
 }
 
 function toggleAreaFilter(area){
   const sel = document.getElementById('rosterAreaFilter');
   sel.value = (sel.value === area) ? 'ALL' : area;
-  renderDailyRoster();
+  renderDailyRoster(false);
 }
 
 function switchView(v){
@@ -289,7 +329,7 @@ function switchView(v){
   document.getElementById('tabStaff').classList.toggle('active', v === 'staff');
   document.getElementById('tabStat').classList.toggle('active', v === 'stat');
 
-  if(v === 'daily') renderDailyRoster();
+  if(v === 'daily') renderDailyRoster(false);
   else if(v === 'staff') renderStaffList();
   else if(v === 'stat') renderMonthlyStats();
 }
@@ -299,10 +339,11 @@ function shiftDate(offset){
   const cur = new Date(inp.value || getTodayStr());
   cur.setDate(cur.getDate() + offset);
   inp.value = `${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(cur.getDate()).padStart(2,'0')}`;
-  renderDailyRoster();
+  renderDailyRoster(false);
 }
 
 function getDayRecord(dt, staffObj){
+  if(!db.daily) db.daily = {};
   if(!db.daily[dt]) db.daily[dt] = {};
   if(!db.daily[dt][staffObj.id]){
     db.daily[dt][staffObj.id] = { area: staffObj.area, status: 'WD', customTime: '', note: '' };
@@ -310,7 +351,7 @@ function getDayRecord(dt, staffObj){
   return db.daily[dt][staffObj.id];
 }
 
-function renderDailyRoster(){
+function renderDailyRoster(shouldSave = false){
   const dt = document.getElementById('workDate').value || getTodayStr();
   document.getElementById('workDate').value = dt;
   document.getElementById('staffCntTop').innerText = db.staff.length;
@@ -402,7 +443,7 @@ function renderDailyRoster(){
   });
 
   document.getElementById('areasContainer').innerHTML = containerHtml;
-  saveDB();
+  if(shouldSave) saveDB(true);
 }
 
 function updateWorkerDay(staffId, field, val){
@@ -410,8 +451,7 @@ function updateWorkerDay(staffId, field, val){
   const stObj = db.staff.find(s => s.id === staffId);
   const rec = getDayRecord(dt, stObj);
   rec[field] = val;
-  saveDB();
-  renderDailyRoster();
+  renderDailyRoster(true);
 }
 
 function updateWorkerDayText(staffId, field, val){
@@ -419,7 +459,7 @@ function updateWorkerDayText(staffId, field, val){
   const stObj = db.staff.find(s => s.id === staffId);
   const rec = getDayRecord(dt, stObj);
   rec[field] = val;
-  saveDB();
+  saveDB(true);
 }
 
 function copyYesterday(){
@@ -433,8 +473,7 @@ function copyYesterday(){
   }
   if(confirm(`確定將昨日 (${yStr}) 的更期與區域分配複製到今日 (${dt}) 嗎？`)){
     db.daily[dt] = JSON.parse(JSON.stringify(db.daily[yStr]));
-    saveDB();
-    renderDailyRoster();
+    renderDailyRoster(true);
   }
 }
 
@@ -445,8 +484,7 @@ function setAllWorking(){
   db.staff.forEach(s => {
     db.daily[dt][s.id] = { area: s.area, status: 'WD', customTime: '', note: '' };
   });
-  saveDB();
-  renderDailyRoster();
+  renderDailyRoster(true);
 }
 
 function copyWhatsAppRoster(){
@@ -458,29 +496,22 @@ function copyWhatsAppRoster(){
     'OFF': 'Off 休息', 'SL': 'SL 請假', 'NL': 'NL 射波'
   };
 
-  let txt = `📅【Ming Yeung Logistics 每日更表】
-日期：${dt} (星期${wkNames[dObj.getDay()]})
-====================
-`;
+  let txt = `📅【Ming Yeung Logistics 每日更表】\n日期：${dt} (星期${wkNames[dObj.getDay()]})\n====================\n`;
 
   AREAS.forEach(area => {
     const list = db.staff.filter(s => getDayRecord(dt, s).area === area);
     const working = list.filter(s => ['WD','AM','PM','CUSTOM'].includes(getDayRecord(dt, s).status));
     const resting = list.filter(s => ['OFF','SL','NL'].includes(getDayRecord(dt, s).status));
 
-    txt += `
-📍【${area}】(當值 ${working.length} 人)
-`;
+    txt += `\n📍【${area}】(當值 ${working.length} 人)\n`;
     working.forEach(s => {
       const r = getDayRecord(dt, s);
       const stLabel = r.status === 'CUSTOM' ? (r.customTime || '自訂時間') : statusMap[r.status];
-      txt += `  ✅ ${s.name} — ${stLabel}${r.note ? ' ('+r.note+')' : ''}
-`;
+      txt += `  ✅ ${s.name} — ${stLabel}${r.note ? ' ('+r.note+')' : ''}\n`;
     });
     resting.forEach(s => {
       const r = getDayRecord(dt, s);
-      txt += `  💤 ${s.name} — ${statusMap[r.status]}${r.note ? ' ('+r.note+')' : ''}
-`;
+      txt += `  💤 ${s.name} — ${statusMap[r.status]}${r.note ? ' ('+r.note+')' : ''}\n`;
     });
   });
 
@@ -533,19 +564,19 @@ function saveStaff(){
   } else {
     db.staff.push(obj);
   }
-  saveDB();
+  saveDB(true);
   closeStaffModal();
   renderStaffList();
-  renderDailyRoster();
+  renderDailyRoster(false);
 }
 
 function deleteStaff(id){
   const s = db.staff.find(x => x.id === id);
   if(confirm(`確定要刪除「${s.name}」的資料嗎？`)){
     db.staff = db.staff.filter(x => x.id !== id);
-    saveDB();
+    saveDB(true);
     renderStaffList();
-    renderDailyRoster();
+    renderDailyRoster(false);
   }
 }
 
@@ -588,7 +619,7 @@ function renderMonthlyStats(){
 
   db.staff.forEach(s => {
     let wd = 0, half = 0, off = 0, sl = 0, nl = 0;
-    Object.keys(db.daily).forEach(dt => {
+    Object.keys(db.daily || {}).forEach(dt => {
       if(dt.startsWith(prefix) && db.daily[dt][s.id]){
         const st = db.daily[dt][s.id].status;
         if(st === 'WD') wd++;
@@ -632,9 +663,8 @@ function importBackup(e){
       const parsed = JSON.parse(ev.target.result);
       if(parsed && parsed.staff){
         db = parsed;
-        saveDB();
-        renderDailyRoster();
-        alert('備份還原成功！');
+        renderDailyRoster(true);
+        alert('備份還原成功並已同步雲端！');
       }
     } catch(err){ alert('檔案格式錯誤'); }
   };
@@ -643,9 +673,10 @@ function importBackup(e){
 }
 
 window.onload = function(){
-  loadDB();
+  loadLocalDB();
   document.getElementById('workDate').value = getTodayStr();
-  renderDailyRoster();
+  renderDailyRoster(false);
+  pullFromCloud(false);
 };
 </script>
 </body>
