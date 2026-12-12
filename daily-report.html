@@ -311,8 +311,10 @@ async function importRosterWorkers(){
 
     const dayMap = (rDb.daily && rDb.daily[dt]) ? rDb.daily[dt] : {};
     const activeList = rDb.staff.filter(s => {
-      const rec = dayMap[s.id] || { area: s.area, status: 'WD' };
-      return ['WD','AM','PM','CUSTOM'].includes(rec.status) && rec.area === currentArea;
+      const rec = dayMap[s.id] || { area: s.area, status: 'WD', extraShifts: [] };
+      const mainMatch = ['WD','AM','PM','CUSTOM'].includes(rec.status) && rec.area === currentArea;
+      const extraMatch = Array.isArray(rec.extraShifts) && rec.extraShifts.some(ex => ['WD','AM','PM','CUSTOM'].includes(ex.status) && ex.area === currentArea);
+      return mainMatch || extraMatch;
     });
     if(!activeList.length){
       alert(`排更系統中，${dt} 於【${currentArea}】沒有設定返工 (WD/AM/PM) 的步兵。`);
@@ -331,7 +333,7 @@ async function importRosterWorkers(){
     if(!aData.rows.length) aData.rows.push({ name: '', del: 0, mis: 0, prob: 0, note: '', imgs: [] });
     renderWorkerRows(aData.rows);
     recalc();
-    alert(`已從雲端排更匯入 ${added} 位【${currentArea}】當值步兵！`);
+    alert(`已從雲端排更匯入 ${added} 位【${currentArea}】當值步兵（含跨區支援人員）！`);
   } catch(e){ alert('讀取排更資料失敗'); }
 }
 
