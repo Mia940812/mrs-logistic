@@ -2,509 +2,228 @@
 <html lang="zh-HK">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>每日營運報數及異常件系統</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>每日營運報數及拍照存檔</title>
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
 body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
-.box{max-width:960px;margin:auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.nav-top{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
-.nav-pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
-.nav-pill.cur{background:#1e3a8a;color:#fff}
-.user-chip{margin-left:auto;font-size:11px;font-weight:800;color:#1e3a8a;background:#eff6ff;padding:4px 8px;border-radius:5px;border:1px solid #bfdbfe}
-.hd{border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.wrap{max-width:960px;margin:auto;background:#fff;padding:16px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.nav{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
+.pill.cur{background:#1e3a8a;color:#fff}
+.chip{margin-left:auto;font-size:11px;font-weight:800;color:#1e3a8a;background:#eff6ff;padding:4px 8px;border-radius:5px;border:1px solid #bfdbfe}
+.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:12px;flex-wrap:wrap;gap:6px}
 .co{font-size:18px;font-weight:800;color:#1e3a8a}
-.top-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-.area-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
-.a-tab{padding:9px 4px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;font-weight:800;font-size:12px;cursor:pointer;text-align:center;color:#334155}
-.a-tab.active{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
-.sec{font-size:13px;font-weight:800;background:#e2e8f0;padding:6px 10px;border-radius:4px;margin:14px 0 8px;color:#0f172a;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
-.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
-.f{display:flex;flex-direction:column;min-width:0}
-.f label{font-size:12px;font-weight:700;color:#475569;margin-bottom:3px}
-input,select,textarea{padding:7px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff;width:100%}
-.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
-.kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center}
-.kpi-val{font-size:18px;font-weight:800;color:#1e3a8a}
-.kpi-lbl{font-size:11px;color:#64748b;font-weight:600;margin-top:2px}
-.w-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#fff;margin-bottom:8px}
-.w-main-grid{display:grid;grid-template-columns:1.1fr 1.8fr 0.6fr 0.6fr 1.1fr auto;gap:8px;align-items:end}
-.del-photo-box{display:flex;gap:6px;align-items:center}
-.cam-btn{background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:7px 9px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
-.gal-btn{background:#0284c7;color:#fff;border:none;border-radius:6px;padding:7px 9px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
-.del-btn{background:#fee2e2;color:#b91c1c;border:none;border-radius:5px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer}
-.mini-thumb-wrap{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.mini-thumb{position:relative;width:56px;height:56px;border-radius:6px;overflow:hidden;border:1px solid #64748b}
-.mini-thumb img{width:100%;height:100%;object-fit:cover}
-.mini-thumb span{position:absolute;top:0;right:0;background:#dc2626;color:#fff;font-size:12px;padding:1px 5px;cursor:pointer;font-weight:800}
-.sum-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:8px 12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:800;color:#1e3a8a;font-size:13px;margin-bottom:10px}
-.btn{padding:10px 14px;border:none;border-radius:6px;font-size:13px;font-weight:700;color:#fff;background:#1e3a8a;cursor:pointer}
-.btn-outline{background:#fff;color:#1e3a8a;border:1px solid #93c5fd;padding:6px 10px;font-size:12px}
+.badge{font-size:11px;color:#059669;background:#ecfdf5;padding:4px 8px;border-radius:4px;font-weight:700}
+.bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+input,select,textarea{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff}
+.btn{padding:7px 12px;border:none;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;background:#1e3a8a}
 .btn-green{background:#059669}
-.btn-purple{background:#7c3aed}
 .btn-amber{background:#d97706}
-table{width:100%;border-collapse:collapse}
-th,td{border:1px solid #cbd5e1;padding:6px;text-align:left;font-size:12px}
-th{background:#f8fafc}
-@media print{.np,.nav-top,.top-bar,.area-tabs,.act-bar,.del-btn,.cam-btn,.gal-btn{display:none!important}body{background:#fff;padding:0}}
-@media(max-width:740px){.area-tabs{grid-template-columns:repeat(2,1fr)}.kpi-grid{grid-template-columns:repeat(2,1fr)}.g5{grid-template-columns:repeat(2,1fr)}.w-main-grid{grid-template-columns:1fr 1fr}}
+.btn-out{background:#fff;color:#1e3a8a;border:1px solid #93c5fd}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center}
+.kpi-t{font-size:11px;font-weight:800;color:#475569}
+.kpi-n{font-size:18px;font-weight:800;color:#1e3a8a;margin-top:2px}
+.zcard{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-bottom:10px;background:#fff}
+.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.f{display:flex;flex-direction:column}
+.f label{font-size:11px;font-weight:700;color:#64748b;margin-bottom:2px}
+.f input{width:100%}
+.pbox{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.pbox img{width:76px;height:76px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1}
+@media(max-width:680px){.kpis{grid-template-columns:repeat(2,1fr)}.zgrid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
-<div class="box">
-  <div class="nav-top">
-    <a class="nav-pill" href="index.html">🏠 總控制台</a>
-    <a class="nav-pill" href="roster.html">📅 每日排更</a>
-    <a class="nav-pill" href="work-progress.html">🚚 工作進度</a>
-    <a class="nav-pill cur" href="daily-report.html">📦 每日報數</a>
-    <a class="nav-pill" href="claim.html">🧾 Claim 錢</a>
-    <span class="user-chip" id="curUserBadge">👤 操作人員</span>
+<div class="wrap">
+  <div class="nav">
+    <a class="pill" href="index.html">🏠 總控制台</a>
+    <a class="pill" href="roster.html">📅 每日排更</a>
+    <a class="pill" href="work-progress.html">🚚 工作進度</a>
+    <a class="pill cur" href="daily-report.html">📦 每日報數</a>
+    <a class="pill" href="Claim.html">🧾 Claim 錢</a>
+    <a class="pill" href="new-hire.html">🆕 新人資料</a>
+    <span class="chip" id="userBadge">👤 操作人員</span>
   </div>
 
   <div class="hd">
     <div>
-      <div class="co">Ming Yeung Logistics — 每日營運報數系統</div>
-      <div style="font-size:12px;color:#475569">PDD (TST / 東區) ・ SF (康怡 / 柴灣) 貨量、T3 數量及異常追蹤</div>
+      <div class="co">Ming Yeung Logistics — 每日營運報數</div>
+      <div style="font-size:12px;color:#475569">各區到貨・T3 數・派件數・異常件・拍照存檔</div>
     </div>
-    <div style="display:flex;gap:6px;align-items:center">
-      <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11px" id="refreshBtn">↻ 刷新雲端</button>
-      <span id="saveMsg" style="font-size:11px;color:#059669;font-weight:700">☁️ 準備就緒</span>
-    </div>
+    <span class="badge" id="saveStatus">☁️ 準備就緒</span>
   </div>
 
-  <div class="top-bar np">
+  <div class="bar">
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-      <button type="button" class="btn btn-outline" id="prevDayBtn">◀ 前一日</button>
-      <input type="date" id="repDate" style="width:auto;font-weight:800;color:#1e3a8a">
-      <button type="button" class="btn btn-outline" id="nextDayBtn">後一日 ▶</button>
-      <input type="text" id="leaderName" readonly style="width:130px;background:#e0e7ff;color:#1e3a8a;font-weight:800">
+      <input type="date" id="rDate" style="font-weight:800;color:#1e3a8a" onchange="loadDay()">
+      <input type="text" id="rLeader" placeholder="報數組長" style="width:140px" onchange="saveDay('更新報數組長')">
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="btn btn-out" onclick="importRosterWorkers()">👥 帶入當值步兵</button>
+      <button type="button" class="btn btn-amber" onclick="copyReportWA()">📱 複製報數匯報</button>
     </div>
   </div>
 
-  <div class="area-tabs np">
-    <button type="button" class="a-tab active" data-area="PDD-TST">PDD - TST</button>
-    <button type="button" class="a-tab" data-area="PDD-東區">PDD - 東區</button>
-    <button type="button" class="a-tab" data-area="SF-康怡">SF - 康怡</button>
-    <button type="button" class="a-tab" data-area="SF-柴灣">SF - 柴灣</button>
-    <button type="button" class="a-tab" data-area="ALL" style="background:#eff6ff;color:#1e3a8a">📊 全區總匯</button>
+  <div class="kpis">
+    <div class="kpi"><div class="kpi-t">總到貨件數</div><div class="kpi-n" id="sArr">0</div></div>
+    <div class="kpi"><div class="kpi-t">總 T3 數量</div><div class="kpi-n" id="sT3" style="color:#7c3aed">0</div></div>
+    <div class="kpi"><div class="kpi-t">總派件數</div><div class="kpi-n" id="sDel" style="color:#059669">0</div></div>
+    <div class="kpi"><div class="kpi-t">總異常 / 留倉</div><div class="kpi-n" id="sAbn" style="color:#dc2626">0</div></div>
   </div>
 
-  <div id="singleAreaView">
-    <div class="kpi-grid">
-      <div class="kpi"><div class="kpi-val" id="kpiTotalIn">0</div><div class="kpi-lbl">總到貨件數</div></div>
-      <div class="kpi"><div class="kpi-val" id="kpiT3" style="color:#7c3aed">0</div><div class="kpi-lbl">新增 T3 數量</div></div>
-      <div class="kpi"><div class="kpi-val" id="kpiDelivered" style="color:#059669">0</div><div class="kpi-lbl">步兵派件合計</div></div>
-      <div class="kpi"><div class="kpi-val" id="kpiIssue" style="color:#dc2626">0</div><div class="kpi-lbl">錯分 / 問題件</div></div>
-      <div class="kpi"><div class="kpi-val" id="kpiRate">0%</div><div class="kpi-lbl">完成率</div></div>
+  <div id="zonesWrap"></div>
+
+  <div class="zcard">
+    <strong style="color:#1e3a8a">當日當值步兵及整體備註</strong>
+    <textarea id="rNote" rows="2" style="width:100%;margin-top:6px" placeholder="當值步兵名單、交接事項、異常原因..." onchange="saveDay('更新每日報數備註')"></textarea>
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <label class="btn btn-out" style="cursor:pointer">📷 拍照 / 上傳單據相片<input type="file" accept="image/*" multiple style="display:none" onchange="onPhotos(this.files)"></label>
+      <button type="button" class="btn btn-green" onclick="saveDay('儲存每日營運報數')">💾 儲存報數</button>
     </div>
-
-    <div class="sec">
-      <span>一、總到貨量、T3 數量及扣起 / 留倉（<span id="curAreaTitle">PDD - TST</span>）</span>
-      <button type="button" class="btn btn-purple np" style="padding:4px 10px;font-size:11px" id="syncT3Btn">🔄 同步工作進度 T3</button>
-    </div>
-    <div class="g5">
-      <div class="f"><label>總到貨量</label><input type="number" id="inTotal" value="0"></div>
-      <div class="f"><label style="color:#7c3aed">新增 T3 數</label><input type="number" id="inT3" value="0"></div>
-      <div class="f"><label>扣起 / 留倉</label><input type="number" id="inHold" value="0"></div>
-      <div class="f"><label>退貨 / 拒收</label><input type="number" id="inReturn" value="0"></div>
-      <div class="f"><label>未派尾數</label><input type="text" id="outRemain" value="0" readonly style="background:#f8fafc;font-weight:800"></div>
-    </div>
-
-    <div class="sec">
-      <span>二、步兵派件數量、派貨影相及異常件</span>
-      <div style="display:flex;gap:6px">
-        <button type="button" class="btn btn-green np" style="padding:4px 10px;font-size:11px" id="impWorkersBtn">📥 匯入當值步兵</button>
-        <button type="button" class="btn np" style="padding:4px 10px;font-size:11px" id="addRowBtn">+ 新增步兵行</button>
-      </div>
-    </div>
-
-    <div id="workerRowsBody"></div>
-
-    <div class="sum-bar">
-      <span>當值：<span id="activeCourierCnt">0</span> 人</span>
-      <span>派件：<span id="sumDel" style="color:#059669">0</span> 件</span>
-      <span>錯分：<span id="sumMis" style="color:#d97706">0</span> 件</span>
-      <span>問題：<span id="sumProb" style="color:#dc2626">0</span> 件</span>
-    </div>
-
-    <div class="f">
-      <label>三、組長交接 / 營運備註</label>
-      <textarea id="areaNote" rows="2" placeholder="留倉件數、車線延誤或特殊情況"></textarea>
-    </div>
-  </div>
-
-  <div id="allAreaSummaryView" style="display:none">
-    <div class="sec">📊 今日四大區域總覽（<span id="summaryDateText"></span>）</div>
-    <div id="allSummaryContent"></div>
-  </div>
-
-  <div class="act-bar np" style="display:flex;gap:8px;margin-top:14px">
-    <button type="button" class="btn btn-amber" style="flex:1" id="waBtn">📋 一鍵複製 WhatsApp 報數</button>
-    <button type="button" class="btn btn-green" style="flex:1" onclick="window.print()">🖨️ 列印 / 存 PDF</button>
+    <div class="pbox" id="photoBox"></div>
   </div>
 </div>
 
 <script>
-const FB_URL = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
-const AUTH_KEY = "kms_logged_in_user_v1";
-const REPORT_KEY = "kms_daily_report_v3";
-const ROSTER_KEY = "kms_daily_roster_v2";
-const PROG_KEY = "kms_daily_work_progress_v1";
-const AREAS = ["PDD-TST", "PDD-東區", "SF-康怡", "SF-柴灣"];
-let curUser = { username: "guest", displayName: "操作人員", role: "leader" };
-let currentArea = "PDD-TST";
-let allReports = {};
+const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
+const ZONES = ["PDD-東區","PDD-TST","SF-康怡","SF-柴灣"];
+let user = { username:"guest", displayName:"操作人員", role:"leader" };
+let dayData = { leader:"", note:"", photos:[], zones:{} };
 
-function todayStr() {
-  const d = new Date();
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+
+function emptyZones(){
+  const o = {};
+  ZONES.forEach(z=>o[z]={ arrival:0, t3:0, delivered:0, abnormal:0 });
+  return o;
 }
 
-function logAction(txt) {
-  const dt = document.getElementById("repDate").value || todayStr();
-  fetch(FB_URL + "/auditLogs.json", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      ts: Date.now(),
-      timeStr: todayStr() + " " + new Date().toTimeString().slice(0, 5),
-      who: curUser.displayName + " (" + curUser.username + ")",
-      role: curUser.role,
-      module: "每日報數",
-      action: "(" + dt + ") [" + currentArea + "] " + txt
-    })
-  }).catch(function() {});
-}
-
-function ensureRec(dt) {
-  if (!allReports[dt]) allReports[dt] = { leader: curUser.displayName, areas: {} };
-  if (!allReports[dt].areas) allReports[dt].areas = {};
-  AREAS.forEach(function(a) {
-    if (!allReports[dt].areas[a]) {
-      allReports[dt].areas[a] = { inTotal: 0, inT3: 0, inHold: 0, inReturn: 0, rows: [{ name: "", del: 0, mis: 0, prob: 0, note: "", imgs: [] }], note: "" };
+function loadDay(){
+  const dt = document.getElementById("rDate").value || today();
+  document.getElementById("rDate").value = dt;
+  dayData = { leader: user.displayName, note:"", photos:[], zones: emptyZones() };
+  try{
+    const loc = JSON.parse(localStorage.getItem("kms_dr_"+dt)||"null");
+    if(loc) dayData = Object.assign(dayData, loc, { zones: Object.assign(emptyZones(), loc.zones||{}) });
+  }catch(e){}
+  renderForm();
+  fetch(FB+"/dailyReports/"+dt+".json").then(r=>r.json()).then(d=>{
+    if(d){
+      dayData = Object.assign(dayData, d, { zones: Object.assign(emptyZones(), d.zones||{}) });
+      renderForm();
     }
-  });
-  return allReports[dt];
+  }).catch(()=>{});
 }
 
-function saveDay(actionTxt) {
-  if (currentArea === "ALL") return;
-  const dt = document.getElementById("repDate").value || todayStr();
-  const rec = ensureRec(dt);
-  const aData = rec.areas[currentArea];
-  const oldRows = aData.rows || [];
+function renderForm(){
+  document.getElementById("rLeader").value = dayData.leader || user.displayName;
+  document.getElementById("rNote").value = dayData.note || "";
+  let sArr=0, sT3=0, sDel=0, sAbn=0;
 
-  aData.inTotal = +document.getElementById("inTotal").value || 0;
-  aData.inT3 = +document.getElementById("inT3").value || 0;
-  aData.inHold = +document.getElementById("inHold").value || 0;
-  aData.inReturn = +document.getElementById("inReturn").value || 0;
-  aData.note = document.getElementById("areaNote").value;
-
-  const rows = [];
-  document.querySelectorAll("#workerRowsBody .w-card").forEach(function(card, idx) {
-    rows.push({
-      name: card.querySelector(".w-name").value,
-      del: +card.querySelector(".w-del").value || 0,
-      mis: +card.querySelector(".w-mis").value || 0,
-      prob: +card.querySelector(".w-prob").value || 0,
-      note: card.querySelector(".w-note").value,
-      imgs: (oldRows[idx] && oldRows[idx].imgs) ? oldRows[idx].imgs : []
-    });
-  });
-  aData.rows = rows;
-
-  try { localStorage.setItem(REPORT_KEY, JSON.stringify(allReports)); } catch (e) {}
-  document.getElementById("saveMsg").innerText = "☁️ 同步中...";
-  fetch(FB_URL + "/report/" + dt + ".json", {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(rec)
-  }).then(function() {
-    document.getElementById("saveMsg").innerText = "☁️ 已同步雲端";
-  }).catch(function() {
-    document.getElementById("saveMsg").innerText = "⚠️ 已存本機";
-  });
-
-  if (actionTxt) logAction(actionTxt);
-}
-
-async function pullDay() {
-  const dt = document.getElementById("repDate").value || todayStr();
-  try {
-    const res = await fetch(FB_URL + "/report/" + dt + ".json");
-    const data = await res.json();
-    if (data && typeof data === "object") {
-      allReports[dt] = data;
-      try { localStorage.setItem(REPORT_KEY, JSON.stringify(allReports)); } catch (e) {}
-      document.getElementById("saveMsg").innerText = "☁️ 雲端最新";
-      loadDay(false);
-    }
-  } catch (e) {}
-}
-
-function recalc(shouldSave) {
-  const inTot = +document.getElementById("inTotal").value || 0;
-  const inT3 = +document.getElementById("inT3").value || 0;
-  const inHold = +document.getElementById("inHold").value || 0;
-  const inRet = +document.getElementById("inReturn").value || 0;
-
-  let sumDel = 0, sumMis = 0, sumProb = 0, cnt = 0;
-  document.querySelectorAll("#workerRowsBody .w-card").forEach(function(card) {
-    const nm = card.querySelector(".w-name").value.trim();
-    const d = +card.querySelector(".w-del").value || 0;
-    const m = +card.querySelector(".w-mis").value || 0;
-    const p = +card.querySelector(".w-prob").value || 0;
-    if (nm || d > 0 || m > 0 || p > 0) cnt++;
-    sumDel += d; sumMis += m; sumProb += p;
-  });
-
-  document.getElementById("activeCourierCnt").innerText = cnt;
-  document.getElementById("sumDel").innerText = sumDel;
-  document.getElementById("sumMis").innerText = sumMis;
-  document.getElementById("sumProb").innerText = sumProb;
-  document.getElementById("outRemain").value = Math.max(0, inTot - sumDel - inHold - inRet);
-
-  document.getElementById("kpiTotalIn").innerText = inTot;
-  document.getElementById("kpiT3").innerText = inT3;
-  document.getElementById("kpiDelivered").innerText = sumDel;
-  document.getElementById("kpiIssue").innerText = sumMis + sumProb;
-  document.getElementById("kpiRate").innerText = (inTot > 0 ? Math.round((sumDel / inTot) * 100) : 0) + "%";
-
-  if (shouldSave) saveDay();
-}
-
-function renderRows(rows) {
-  const body = document.getElementById("workerRowsBody");
-  if (!rows || !rows.length) rows = [{ name: "", del: 0, mis: 0, prob: 0, note: "", imgs: [] }];
-
-  body.innerHTML = rows.map(function(r, idx) {
-    const imgs = r.imgs || [];
-    const thumbs = imgs.map(function(src, iIdx) {
-      return '<div class="mini-thumb"><img src="' + src + '"><span data-rmp="' + idx + ':' + iIdx + '">×</span></div>';
-    }).join("");
-
-    return '<div class="w-card">' +
-      '<div class="w-main-grid">' +
-        '<div class="f"><label>步兵姓名</label><input type="text" class="w-name" value="' + (r.name||"") + '" placeholder="姓名"></div>' +
-        '<div class="f"><label>派件數 ＋ 影相</label><div class="del-photo-box">' +
-          '<input type="number" class="w-del" value="' + (r.del||0) + '" style="font-weight:800;color:#059669">' +
-          '<button type="button" class="cam-btn" data-cam="' + idx + '">📷 即影</button>' +
-          '<button type="button" class="gal-btn" data-gal="' + idx + '">🖼️ 相簿</button>' +
-          '<input type="file" id="cam_' + idx + '" accept="image/*" capture="environment" style="display:none">' +
-          '<input type="file" id="gal_' + idx + '" accept="image/*" multiple style="display:none">' +
-        '</div></div>' +
-        '<div class="f"><label>錯分</label><input type="number" class="w-mis" value="' + (r.mis||0) + '"></div>' +
-        '<div class="f"><label>問題</label><input type="number" class="w-prob" value="' + (r.prob||0) + '"></div>' +
-        '<div class="f"><label>備註</label><input type="text" class="w-note" value="' + (r.note||"") + '" placeholder="備註"></div>' +
-        '<div class="np"><button type="button" class="del-btn" data-delr="' + idx + '">刪</button></div>' +
-      '</div>' +
-      (thumbs ? '<div class="mini-thumb-wrap">' + thumbs + '</div>' : "") +
-    '</div>';
+  document.getElementById("zonesWrap").innerHTML = ZONES.map(z=>{
+    const item = dayData.zones[z] || { arrival:0, t3:0, delivered:0, abnormal:0 };
+    sArr += (+item.arrival||0); sT3 += (+item.t3||0); sDel += (+item.delivered||0); sAbn += (+item.abnormal||0);
+    return `<div class="zcard"><strong>📍 ${z}</strong><div class="zgrid">`+
+      `<div class="f"><label>到貨數</label><input type="number" value="${item.arrival||0}" onchange="updZone('${z}','arrival',this.value)"></div>`+
+      `<div class="f"><label>T3 數</label><input type="number" value="${item.t3||0}" onchange="updZone('${z}','t3',this.value)"></div>`+
+      `<div class="f"><label>派件數</label><input type="number" value="${item.delivered||0}" onchange="updZone('${z}','delivered',this.value)"></div>`+
+      `<div class="f"><label>異常 / 留倉</label><input type="number" value="${item.abnormal||0}" onchange="updZone('${z}','abnormal',this.value)"></div>`+
+    `</div></div>`;
   }).join("");
 
-  document.querySelectorAll(".w-del, .w-mis, .w-prob").forEach(function(el) {
-    el.addEventListener("input", function() { recalc(true); });
-  });
-  document.querySelectorAll(".w-name, .w-note").forEach(function(el) {
-    el.addEventListener("change", function() { saveDay("修改步兵報數資料"); });
-  });
+  document.getElementById("sArr").innerText = sArr;
+  document.getElementById("sT3").innerText = sT3;
+  document.getElementById("sDel").innerText = sDel;
+  document.getElementById("sAbn").innerText = sAbn;
+  document.getElementById("photoBox").innerHTML = (dayData.photos||[]).map(src=>`<img src="${src}">`).join("");
+}
 
-  document.querySelectorAll("[data-cam]").forEach(function(btn) {
-    btn.addEventListener("click", function() { document.getElementById("cam_" + btn.dataset.cam).click(); });
-  });
-  document.querySelectorAll("[data-gal]").forEach(function(btn) {
-    btn.addEventListener("click", function() { document.getElementById("gal_" + btn.dataset.gal).click(); });
-  });
+function updZone(z, k, v){
+  dayData.zones[z][k] = +v || 0;
+  saveDay(`(${document.getElementById("rDate").value}) ${z} ${k} → ${dayData.zones[z][k]}`);
+  renderForm();
+}
 
-  rows.forEach(function(r, idx) {
-    ["cam_", "gal_"].forEach(function(pre) {
-      const inp = document.getElementById(pre + idx);
-      if (inp) {
-        inp.addEventListener("change", function(e) {
-          Array.from(e.target.files || []).forEach(function(file) {
-            const reader = new FileReader();
-            reader.onload = function(ev) {
-              const img = new Image();
-              img.onload = function() {
-                const c = document.createElement("canvas");
-                let w = img.width, h = img.height;
-                if (w > 640) { h = Math.round(h * 640 / w); w = 640; }
-                c.width = w; c.height = h;
-                c.getContext("2d").drawImage(img, 0, 0, w, h);
-                const dt = document.getElementById("repDate").value;
-                const rowObj = ensureRec(dt).areas[currentArea].rows[idx];
-                if (!rowObj.imgs) rowObj.imgs = [];
-                rowObj.imgs.push(c.toDataURL("image/jpeg", 0.6));
-                renderRows(ensureRec(dt).areas[currentArea].rows);
-                saveDay("上傳派貨相片");
-              };
-              img.src = ev.target.result;
-            };
-            reader.readAsDataURL(file);
-          });
-        });
-      }
-    });
-  });
-
-  document.querySelectorAll("[data-rmp]").forEach(function(btn) {
-    btn.addEventListener("click", function() {
-      const parts = btn.dataset.rmp.split(":");
-      const dt = document.getElementById("repDate").value;
-      const rowsArr = ensureRec(dt).areas[currentArea].rows;
-      rowsArr[+parts[0]].imgs.splice(+parts[1], 1);
-      renderRows(rowsArr);
-      saveDay("刪除派貨相片");
-    });
-  });
-
-  document.querySelectorAll("[data-delr]").forEach(function(btn) {
-    btn.addEventListener("click", function() {
-      const dt = document.getElementById("repDate").value;
-      const rowsArr = ensureRec(dt).areas[currentArea].rows;
-      rowsArr.splice(+btn.dataset.delr, 1);
-      renderRows(rowsArr);
-      recalc(true);
-    });
+function onPhotos(files){
+  Array.from(files).forEach(file=>{
+    const reader = new FileReader();
+    reader.onload = function(ev){
+      const img = new Image();
+      img.onload = function(){
+        const cv = document.createElement("canvas");
+        const sc = Math.min(1, 720 / Math.max(img.width, img.height));
+        cv.width = img.width * sc; cv.height = img.height * sc;
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        if(!Array.isArray(dayData.photos)) dayData.photos = [];
+        dayData.photos.push(cv.toDataURL("image/jpeg", 0.65));
+        saveDay("上傳每日報數相片");
+        renderForm();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
   });
 }
 
-function renderAllSummary() {
-  const dt = document.getElementById("repDate").value || todayStr();
-  document.getElementById("summaryDateText").innerText = dt;
-  const rec = ensureRec(dt);
-  let trs = AREAS.map(function(a) {
-    const d = rec.areas[a];
-    const del = (d.rows||[]).reduce(function(s,r){ return s + (+r.del||0); }, 0);
-    return "<tr><td><strong>" + a + "</strong></td><td>" + (d.inTotal||0) + "</td><td>" + (d.inT3||0) + "</td><td>" + del + "</td><td>" + (d.inHold||0) + "</td></tr>";
-  }).join("");
-  document.getElementById("allSummaryContent").innerHTML = "<table><thead><tr><th>區域</th><th>到貨</th><th>T3</th><th>已派</th><th>留倉</th></tr></thead><tbody>" + trs + "</tbody></table>";
+function importRosterWorkers(){
+  const dt = document.getElementById("rDate").value || today();
+  fetch(FB+"/roster.json").then(r=>r.json()).catch(()=>null).then(remote=>{
+    let r = remote;
+    if(!r || !Array.isArray(r.staff)){
+      try{ r = JSON.parse(localStorage.getItem("kms_daily_roster_v2")||"null"); }catch(e){}
+    }
+    if(!r || !Array.isArray(r.staff)) return alert("搵唔到排更步兵資料");
+    const dm = (r.daily && r.daily[dt]) || {};
+    const names = r.staff.filter(s=>{
+      const rec = dm[s.id] || { area:s.area, status:"WD" };
+      return ["WD","AM","PM"].includes(rec.status);
+    }).map(s=>{
+      const rec = dm[s.id] || { area:s.area };
+      return `${s.name}(${rec.area||s.area})`;
+    });
+    const prefix = names.length ? "當值步兵：" + names.join("、") : "當日暫無標記出勤步兵";
+    dayData.note = dayData.note ? (dayData.note + " | " + prefix) : prefix;
+    saveDay(`(${dt}) 帶入當值步兵`);
+    renderForm();
+  });
 }
 
-function loadDay(fetchCloud) {
-  const dt = document.getElementById("repDate").value || todayStr();
-  document.getElementById("repDate").value = dt;
-  const rec = ensureRec(dt);
-  document.getElementById("leaderName").value = curUser.displayName;
-
-  if (currentArea === "ALL") {
-    document.getElementById("singleAreaView").style.display = "none";
-    document.getElementById("allAreaSummaryView").style.display = "block";
-    renderAllSummary();
-  } else {
-    document.getElementById("singleAreaView").style.display = "block";
-    document.getElementById("allAreaSummaryView").style.display = "none";
-    const aData = rec.areas[currentArea];
-    document.getElementById("curAreaTitle").innerText = currentArea;
-    document.getElementById("inTotal").value = aData.inTotal || 0;
-    document.getElementById("inT3").value = aData.inT3 || 0;
-    document.getElementById("inHold").value = aData.inHold || 0;
-    document.getElementById("inReturn").value = aData.inReturn || 0;
-    document.getElementById("areaNote").value = aData.note || "";
-    renderRows(aData.rows || []);
-    recalc(false);
+function saveDay(act){
+  const dt = document.getElementById("rDate").value || today();
+  dayData.leader = document.getElementById("rLeader").value.trim() || user.displayName;
+  dayData.note = document.getElementById("rNote").value.trim();
+  try{ localStorage.setItem("kms_dr_"+dt, JSON.stringify(dayData)); }catch(e){}
+  document.getElementById("saveStatus").innerText = "☁️ 同步中...";
+  fetch(FB+"/dailyReports/"+dt+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(dayData)})
+    .then(()=>document.getElementById("saveStatus").innerText="☁️ 已同步")
+    .catch(()=>document.getElementById("saveStatus").innerText="⚠️ 本機存檔");
+  if(act){
+    fetch(FB+"/auditLogs.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      ts:Date.now(), timeStr:today()+" "+new Date().toTimeString().slice(0,5),
+      who:user.displayName+" ("+user.username+")", role:user.role, module:"每日報數", action:act
+    })}).catch(()=>{});
   }
-  if (fetchCloud) pullDay();
 }
 
-(function init() {
-  try { const u = JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); if (u && u.displayName) curUser = u; } catch (e) {}
-  try { const raw = JSON.parse(localStorage.getItem(REPORT_KEY) || "null"); if (raw && typeof raw === "object") allReports = raw; } catch (e) {}
-
-  document.getElementById("curUserBadge").innerText = "👤 " + curUser.displayName;
-  document.getElementById("repDate").value = todayStr();
-
-  document.getElementById("repDate").addEventListener("change", function() { loadDay(true); });
-  document.getElementById("refreshBtn").addEventListener("click", pullDay);
-  document.getElementById("prevDayBtn").addEventListener("click", function() {
-    const d = new Date(document.getElementById("repDate").value); d.setDate(d.getDate() - 1);
-    document.getElementById("repDate").value = d.toISOString().slice(0, 10); loadDay(true);
+function copyReportWA(){
+  const dt = document.getElementById("rDate").value;
+  let t = `📦【每日營運報數】${dt}\n報數人：${dayData.leader||user.displayName}\n`;
+  ZONES.forEach(z=>{
+    const x = dayData.zones[z] || {};
+    t += `• ${z}：到貨 ${x.arrival||0} / T3 ${x.t3||0} / 派 ${x.delivered||0} / 異常 ${x.abnormal||0}\n`;
   });
-  document.getElementById("nextDayBtn").addEventListener("click", function() {
-    const d = new Date(document.getElementById("repDate").value); d.setDate(d.getDate() + 1);
-    document.getElementById("repDate").value = d.toISOString().slice(0, 10); loadDay(true);
-  });
+  if(dayData.note) t += `備註：${dayData.note}\n`;
+  if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>alert("已複製報數！")); else alert(t);
+}
 
-  document.querySelectorAll(".a-tab").forEach(function(btn) {
-    btn.addEventListener("click", function() {
-      if (currentArea !== "ALL") saveDay();
-      currentArea = btn.dataset.area;
-      document.querySelectorAll(".a-tab").forEach(function(b) { b.classList.remove("active"); });
-      btn.classList.add("active");
-      loadDay(false);
-    });
-  });
-
-  ["inTotal","inT3","inHold","inReturn"].forEach(function(id) {
-    document.getElementById(id).addEventListener("input", function() { recalc(true); });
-  });
-  document.getElementById("areaNote").addEventListener("change", function() { saveDay("修改營運備註"); });
-
-  document.getElementById("addRowBtn").addEventListener("click", function() {
-    const dt = document.getElementById("repDate").value;
-    const rowsArr = ensureRec(dt).areas[currentArea].rows;
-    rowsArr.push({ name: "", del: 0, mis: 0, prob: 0, note: "", imgs: [] });
-    renderRows(rowsArr);
-    saveDay("新增步兵報數行");
-  });
-
-  document.getElementById("impWorkersBtn").addEventListener("click", async function() {
-    const dt = document.getElementById("repDate").value;
-    let r = null;
-    try { const res = await fetch(FB_URL + "/roster.json"); r = await res.json(); } catch (e) {}
-    if (!r) { try { r = JSON.parse(localStorage.getItem(ROSTER_KEY) || "null"); } catch (e) {} }
-    if (!r || !Array.isArray(r.staff)) { alert("未有排更步兵資料"); return; }
-    const dayMap = (r.daily && r.daily[dt]) ? r.daily[dt] : {};
-    const active = r.staff.filter(function(s) {
-      const rec = dayMap[s.id] || { area: s.area, status: "WD", extraShifts: [] };
-      const m1 = ["WD","AM","PM","CUSTOM"].includes(rec.status) && rec.area === currentArea;
-      const m2 = Array.isArray(rec.extraShifts) && rec.extraShifts.some(function(ex) { return ["WD","AM","PM","CUSTOM"].includes(ex.status) && ex.area === currentArea; });
-      return m1 || m2;
-    });
-    if (!active.length) { alert("此區今日沒有當值步兵"); return; }
-    const aData = ensureRec(dt).areas[currentArea];
-    const names = (aData.rows || []).map(function(x) { return (x.name||"").trim(); });
-    aData.rows = (aData.rows || []).filter(function(x) { return (x.name||"").trim() || x.del > 0; });
-    active.forEach(function(w) {
-      if (!names.includes(w.name.trim())) aData.rows.push({ name: w.name, del: 0, mis: 0, prob: 0, note: "", imgs: [] });
-    });
-    renderRows(aData.rows);
-    recalc(false);
-    saveDay("匯入當值步兵");
-  });
-
-  document.getElementById("syncT3Btn").addEventListener("click", async function() {
-    const dt = document.getElementById("repDate").value;
-    let p = null;
-    try { const res = await fetch(FB_URL + "/progress.json"); p = await res.json(); } catch (e) {}
-    if (!p) { try { p = JSON.parse(localStorage.getItem(PROG_KEY) || "null"); } catch (e) {} }
-    const list = (p && Array.isArray(p[dt])) ? p[dt] : [];
-    const sumT3 = list.filter(function(it) { return it.area === currentArea; }).reduce(function(s, it) { return s + (+it.t3Qty || 0); }, 0);
-    document.getElementById("inT3").value = sumT3;
-    recalc(false);
-    saveDay("同步工作進度 T3：" + sumT3);
-  });
-
-  document.getElementById("waBtn").addEventListener("click", function() {
-    if (currentArea !== "ALL") saveDay();
-    const dt = document.getElementById("repDate").value;
-    const rec = ensureRec(dt);
-    const list = currentArea === "ALL" ? AREAS : [currentArea];
-    let txt = "📦【每日報數】" + dt + " (" + curUser.displayName + ")\n";
-    list.forEach(function(a) {
-      const d = rec.areas[a];
-      const del = (d.rows||[]).reduce(function(s,r){ return s + (+r.del||0); }, 0);
-      txt += "\n📍" + a + "：到貨 " + (d.inTotal||0) + "｜T3 " + (d.inT3||0) + "｜已派 " + del + "｜留倉 " + (d.inHold||0) + "\n";
-      (d.rows||[]).forEach(function(r) {
-        if ((r.name||"").trim() || r.del > 0) txt += "• " + (r.name||"未填") + "：派 " + (r.del||0) + " 件\n";
-      });
-    });
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function() { alert("已複製報數！"); });
-    else alert(txt);
-  });
-
-  loadDay(true);
-})();
+window.onload = function(){
+  try{ const u=JSON.parse(localStorage.getItem("kms_logged_in_user_v1")||"null"); if(u&&u.displayName) user=u; }catch(e){}
+  document.getElementById("userBadge").innerText = "👤 " + user.displayName;
+  document.getElementById("rDate").value = today();
+  loadDay();
+};
 </script>
 </body>
 </html>
