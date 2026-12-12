@@ -8,7 +8,6 @@
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
 body{margin:0;padding:16px;background:#f1f5f9;color:#1e293b}
 .wrap{max-width:860px;margin:auto}
-
 .login-overlay{position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:99999}
 .login-box{position:relative;z-index:100000;background:#fff;border-radius:12px;padding:24px;max-width:360px;width:100%;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.35)}
 .login-box h2{margin:0 0 6px;color:#1e3a8a;font-size:20px}
@@ -18,15 +17,12 @@ body{margin:0;padding:16px;background:#f1f5f9;color:#1e293b}
 .pwd-wrap input{margin-bottom:0!important;padding-right:54px!important}
 .eye-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:#e2e8f0;color:#334155;border:none;border-radius:4px;padding:4px 8px;font-size:12px;font-weight:700;cursor:pointer}
 .login-btn{width:100%;padding:12px;border:none;border-radius:6px;background:#1e3a8a;color:#fff;font-size:16px;font-weight:800;cursor:pointer;touch-action:manipulation;-webkit-appearance:none}
-.login-btn:active{background:#172554}
 .err-msg{color:#dc2626;font-size:13px;margin-top:10px;min-height:18px;font-weight:700}
-
 .hero{background:linear-gradient(135deg,#1e3a8a,#0f172a);color:#fff;padding:20px;border-radius:12px;margin-bottom:16px;box-shadow:0 4px 12px rgba(30,58,138,.2)}
 .hero h1{margin:0 0 4px;font-size:20px;font-weight:800}
 .hero p{margin:0;font-size:13px;opacity:.88}
 .user-bar{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.15);flex-wrap:wrap;gap:8px;font-size:12px}
 .logout-btn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;padding:4px 10px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer}
-
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px}
 .card{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:16px;text-decoration:none;color:inherit;display:flex;flex-direction:column;justify-content:space-between;transition:transform .12s,box-shadow .12s}
 .card:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.08);border-color:#1e3a8a}
@@ -37,7 +33,6 @@ body{margin:0;padding:16px;background:#f1f5f9;color:#1e293b}
 .card.boss-only{border-color:#fcd34d;background:#fffbeb}
 .card.boss-only .card-title{color:#92400e}
 .card.boss-only .card-tag{background:#fef3c7;color:#92400e}
-
 .panel{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:16px;margin-bottom:16px}
 .panel h3{margin:0 0 10px;font-size:15px;color:#1e3a8a;border-bottom:1px solid #e2e8f0;padding-bottom:8px;display:flex;justify-content:space-between;align-items:center}
 .acc-row{display:grid;grid-template-columns:1.2fr 1fr 1fr 0.9fr auto;gap:6px;align-items:center;margin-bottom:6px;padding:6px;background:#f8fafc;border-radius:6px;border:1px solid #e2e8f0}
@@ -45,24 +40,17 @@ body{margin:0;padding:16px;background:#f1f5f9;color:#1e293b}
 .btn{padding:6px 12px;border:none;border-radius:5px;font-size:12px;font-weight:700;color:#fff;background:#1e3a8a;cursor:pointer}
 .btn-green{background:#059669}
 .btn-red{background:#dc2626;padding:5px 8px;font-size:11px}
-
 .log-list{max-height:360px;overflow-y:auto;border:1px solid #e2e8f0;border-radius:6px}
 .log-item{padding:8px 10px;border-bottom:1px solid #f1f5f9;font-size:12px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.log-item:last-child{border-bottom:none}
 .log-time{color:#64748b;font-family:monospace;font-size:11px}
 .log-who{background:#dbeafe;color:#1e3a8a;font-weight:800;padding:1px 6px;border-radius:4px;font-size:11px}
 .log-who.is-boss{background:#fef3c7;color:#92400e}
 .log-mod{font-weight:700;color:#0f172a}
 .log-act{color:#334155}
-
-@media(max-width:640px){
-  .grid{grid-template-columns:1fr}
-  .acc-row{grid-template-columns:1fr 1fr}
-}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.acc-row{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
-
 <div class="login-overlay" id="loginOverlay">
   <form class="login-box" id="loginForm" onsubmit="return triggerLogin(event)">
     <h2>🔒 營運系統獨立登入</h2>
@@ -115,10 +103,19 @@ body{margin:0;padding:16px;background:#f1f5f9;color:#1e293b}
       <span class="card-tag">自動帶入登入組長名</span>
     </a>
 
-    <a class="card boss-only" id="payrollCard" href="payroll.html" style="display:none">
+    <a class="card" href="claim.html">
+      <div>
+        <div class="card-icon">🧾</div>
+        <div class="card-title">4. 報銷 / Claim 錢申請</div>
+        <div class="card-desc">GoGoVan / 車費、物資耗材及開支單據拍照上傳，自動計總數及雲端同步。</div>
+      </div>
+      <span class="card-tag">全體可用 ＋ 雲端同步</span>
+    </a>
+
+    <a class="card boss-only" id="payrollCard" href="payroll.html" style="display:none;grid-column:span 2">
       <div>
         <div class="card-icon">💰</div>
-        <div class="card-title">4. 步兵外包合約服務費結算單</div>
+        <div class="card-title">5. 步兵外包合約服務費結算單</div>
         <div class="card-desc">計算日薪/周薪/月薪、PDD+SF 分開計件、罰款、借糧及電子簽名（僅 Mia 專屬管理員可見）。</div>
       </div>
       <span class="card-tag">Mia 專屬糧單系統</span>
@@ -152,14 +149,12 @@ body{margin:0;padding:16px;background:#f1f5f9;color:#1e293b}
 const FB_URL = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 const AUTH_KEY = "kms_logged_in_user_v1";
 const ACC_CACHE_KEY = "kms_accounts_cache_v2";
-
 const DEFAULT_ACCOUNTS = [
   { username: "mia", password: "888", displayName: "Mia 專屬管理員", role: "boss" },
   { username: "AA001", password: "888", displayName: "黃景鴻 A組長", role: "leader" },
   { username: "BB001", password: "888", displayName: "許俊華 B組長", role: "leader" },
   { username: "CC001", password: "888", displayName: "黃展豪 C組長", role: "leader" }
 ];
-
 let accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
 try {
   const cached = JSON.parse(localStorage.getItem(ACC_CACHE_KEY) || "null");
@@ -168,27 +163,13 @@ try {
 
 function triggerLogin(e) {
   if (e && e.preventDefault) e.preventDefault();
-
-  const uEl = document.getElementById("loginUser");
-  const pEl = document.getElementById("loginPwd");
+  const u = (document.getElementById("loginUser").value || "").trim().toLowerCase();
+  const p = (document.getElementById("loginPwd").value || "").trim();
   const errEl = document.getElementById("loginErr");
-
-  const u = (uEl ? uEl.value : "").trim().toLowerCase();
-  const p = (pEl ? pEl.value : "").trim();
-
-  if (!u || !p) {
-    errEl.innerText = "請輸入帳號及密碼";
-    return false;
-  }
-
+  if (!u || !p) { errEl.innerText = "請輸入帳號及密碼"; return false; }
   const found = accounts.find(a => String(a.username || "").toLowerCase() === u && String(a.password || "") === p)
     || DEFAULT_ACCOUNTS.find(a => a.username.toLowerCase() === u && a.password === p);
-
-  if (!found) {
-    errEl.innerText = "帳號或密碼錯誤（目前輸入帳號：" + u + "）";
-    return false;
-  }
-
+  if (!found) { errEl.innerText = "帳號或密碼錯誤（目前輸入帳號：" + u + "）"; return false; }
   errEl.innerText = "";
   try { localStorage.setItem(AUTH_KEY, JSON.stringify(found)); } catch (err) {}
   initLoggedInView(found);
@@ -203,9 +184,7 @@ async function syncAccountsFromCloud(updateAdminIfBoss = true) {
     if (Array.isArray(data) && data.length > 0) {
       accounts = data;
       try { localStorage.setItem(ACC_CACHE_KEY, JSON.stringify(accounts)); } catch (e) {}
-      if (updateAdminIfBoss && document.getElementById("bossAdminSection").style.display !== "none") {
-        renderAccountsAdmin();
-      }
+      if (updateAdminIfBoss && document.getElementById("bossAdminSection").style.display !== "none") renderAccountsAdmin();
     }
   } catch (e) {}
 }
@@ -219,7 +198,6 @@ function initLoggedInView(user) {
   document.getElementById("loginOverlay").style.display = "none";
   document.getElementById("mainWrap").style.display = "block";
   document.getElementById("curUserDisplay").innerText = `${user.displayName} (${user.username})`;
-
   if (user.role === "boss") {
     document.getElementById("payrollCard").style.display = "flex";
     document.getElementById("bossAdminSection").style.display = "block";
@@ -253,24 +231,17 @@ function addAccountRow() {
 }
 
 function removeAccountRow(idx) {
-  if (confirm("確定刪除此組長帳號嗎？")) {
-    accounts.splice(idx, 1);
-    renderAccountsAdmin();
-  }
+  if (confirm("確定刪除此組長帳號嗎？")) { accounts.splice(idx, 1); renderAccountsAdmin(); }
 }
 
 async function saveAccounts() {
   try {
     localStorage.setItem(ACC_CACHE_KEY, JSON.stringify(accounts));
     await fetch(`${FB_URL}/accounts.json`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(accounts)
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(accounts)
     });
     alert("所有帳號及密碼已儲存並同步到雲端！");
-  } catch (e) {
-    alert("雲端儲存失敗，請檢查網絡連線");
-  }
+  } catch (e) { alert("雲端儲存失敗，請檢查網絡連線"); }
 }
 
 async function loadAuditLogs() {
@@ -278,10 +249,7 @@ async function loadAuditLogs() {
   try {
     const res = await fetch(`${FB_URL}/auditLogs.json`);
     const data = await res.json();
-    if (!data || typeof data !== "object") {
-      box.innerHTML = '<div style="padding:12px;color:#94a3b8;font-size:12px">暫無組長修改紀錄</div>';
-      return;
-    }
+    if (!data || typeof data !== "object") { box.innerHTML = '<div style="padding:12px;color:#94a3b8;font-size:12px">暫無組長修改紀錄</div>'; return; }
     const list = Object.values(data).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 100);
     box.innerHTML = list.map(item => `
       <div class="log-item">
@@ -291,9 +259,7 @@ async function loadAuditLogs() {
         <span class="log-act">${item.action || ""}</span>
       </div>
     `).join("");
-  } catch (e) {
-    box.innerHTML = '<div style="padding:12px;color:#dc2626;font-size:12px">讀取紀錄失敗</div>';
-  }
+  } catch (e) { box.innerHTML = '<div style="padding:12px;color:#dc2626;font-size:12px">讀取紀錄失敗</div>'; }
 }
 
 (function initLoginEvents() {
@@ -302,39 +268,23 @@ async function loadAuditLogs() {
   if (eyeBtn && pwdInp) {
     eyeBtn.addEventListener("click", function(ev) {
       ev.preventDefault();
-      if (pwdInp.type === "password") {
-        pwdInp.type = "text";
-        eyeBtn.innerText = "隱藏";
-      } else {
-        pwdInp.type = "password";
-        eyeBtn.innerText = "顯示";
-      }
+      pwdInp.type = pwdInp.type === "password" ? "text" : "password";
+      eyeBtn.innerText = pwdInp.type === "password" ? "顯示" : "隱藏";
     });
   }
-
   const submitBtn = document.getElementById("loginSubmitBtn");
-  if (submitBtn) {
-    submitBtn.addEventListener("click", triggerLogin);
-  }
-
+  if (submitBtn) submitBtn.addEventListener("click", triggerLogin);
   const logoutBtn = document.getElementById("logoutBtn");
-  if (logoutBtn) {
-    logoutBtn.addEventListener("click", doLogout);
-  }
+  if (logoutBtn) logoutBtn.addEventListener("click", doLogout);
 
   try {
     const saved = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
     if (saved && saved.username) {
       const valid = accounts.find(a => a.username.toLowerCase() === saved.username.toLowerCase() && a.password === saved.password)
         || DEFAULT_ACCOUNTS.find(a => a.username.toLowerCase() === saved.username.toLowerCase() && a.password === saved.password);
-      if (valid) {
-        initLoggedInView(valid);
-        syncAccountsFromCloud(true);
-        return;
-      }
+      if (valid) { initLoggedInView(valid); syncAccountsFromCloud(true); return; }
     }
   } catch (e) {}
-
   syncAccountsFromCloud(false);
 })();
 </script>
