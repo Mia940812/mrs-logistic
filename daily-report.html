@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>每日營運報數及拍照存檔</title>
+<title>每日步兵派件報數及逐一拍照存檔</title>
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
 body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
-.wrap{max-width:960px;margin:auto;background:#fff;padding:16px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.wrap{max-width:980px;margin:auto;background:#fff;padding:16px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .nav{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
 .pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
 .pill.cur{background:#1e3a8a;color:#fff}
@@ -16,23 +16,31 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
 .co{font-size:18px;font-weight:800;color:#1e3a8a}
 .badge{font-size:11px;color:#059669;background:#ecfdf5;padding:4px 8px;border-radius:4px;font-weight:700}
 .bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-input,select,textarea{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff}
+input,select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff}
 .btn{padding:7px 12px;border:none;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;background:#1e3a8a}
 .btn-green{background:#059669}
 .btn-amber{background:#d97706}
+.btn-red{background:#dc2626}
 .btn-out{background:#fff;color:#1e3a8a;border:1px solid #93c5fd}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center}
 .kpi-t{font-size:11px;font-weight:800;color:#475569}
-.kpi-n{font-size:18px;font-weight:800;color:#1e3a8a;margin-top:2px}
-.zcard{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-bottom:10px;background:#fff}
-.zgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.kpi-n{font-size:19px;font-weight:800;color:#1e3a8a;margin-top:2px}
+
+.w-card{border:1px solid #cbd5e1;border-radius:8px;padding:11px;margin-bottom:10px;background:#fff}
+.w-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #e2e8f0}
+.tag{font-size:11px;padding:2px 7px;border-radius:4px;background:#dbeafe;color:#1e40af;font-weight:700}
+.w-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:end}
 .f{display:flex;flex-direction:column}
 .f label{font-size:11px;font-weight:700;color:#64748b;margin-bottom:2px}
-.f input{width:100%}
-.pbox{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.pbox img{width:76px;height:76px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1}
-@media(max-width:680px){.kpis{grid-template-columns:repeat(2,1fr)}.zgrid{grid-template-columns:repeat(2,1fr)}}
+.f input,.f select{width:100%}
+
+.w-photo-area{margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.th-wrap{position:relative;display:inline-block}
+.th-wrap img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1}
+.th-del{position:absolute;top:-5px;right:-5px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;font-weight:800;cursor:pointer;line-height:1}
+@media(max-width:680px){.kpis{grid-template-columns:1fr}.w-grid{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -49,8 +57,8 @@ input,select,textarea{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px
 
   <div class="hd">
     <div>
-      <div class="co">Ming Yeung Logistics — 每日營運報數</div>
-      <div style="font-size:12px;color:#475569">各區到貨・T3 數・派件數・異常件・拍照存檔</div>
+      <div class="co">Ming Yeung Logistics — 步兵每日派件報數及拍照</div>
+      <div style="font-size:12px;color:#475569">每位步兵獨立報派件數・隔離上傳各自相片・自動匯入當值步兵</div>
     </div>
     <span class="badge" id="saveStatus">☁️ 準備就緒</span>
   </div>
@@ -58,145 +66,63 @@ input,select,textarea{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px
   <div class="bar">
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
       <input type="date" id="rDate" style="font-weight:800;color:#1e3a8a" onchange="loadDay()">
-      <input type="text" id="rLeader" placeholder="報數組長" style="width:140px" onchange="saveDay('更新報數組長')">
+      <select id="areaFilter" style="font-weight:700;color:#1e3a8a" onchange="renderList()">
+        <option value="ALL">全部區域</option>
+        <option value="PDD-東區">PDD - 東區</option>
+        <option value="PDD-TST">PDD - TST</option>
+        <option value="SF-康怡">SF - 康怡</option>
+        <option value="SF-柴灣">SF - 柴灣</option>
+      </select>
     </div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button type="button" class="btn btn-out" onclick="importRosterWorkers()">👥 帶入當值步兵</button>
-      <button type="button" class="btn btn-amber" onclick="copyReportWA()">📱 複製報數匯報</button>
+      <button type="button" class="btn btn-out" onclick="importRosterToday()">👥 匯入排更步兵</button>
+      <button type="button" class="btn" onclick="addManualWorker()">+ 加步兵行</button>
+      <button type="button" class="btn btn-amber" onclick="copyWA()">📱 複製報數</button>
     </div>
   </div>
 
   <div class="kpis">
-    <div class="kpi"><div class="kpi-t">總到貨件數</div><div class="kpi-n" id="sArr">0</div></div>
-    <div class="kpi"><div class="kpi-t">總 T3 數量</div><div class="kpi-n" id="sT3" style="color:#7c3aed">0</div></div>
-    <div class="kpi"><div class="kpi-t">總派件數</div><div class="kpi-n" id="sDel" style="color:#059669">0</div></div>
-    <div class="kpi"><div class="kpi-t">總異常 / 留倉</div><div class="kpi-n" id="sAbn" style="color:#dc2626">0</div></div>
+    <div class="kpi"><div class="kpi-t">報數步兵人數</div><div class="kpi-n" id="kCnt">0 人</div></div>
+    <div class="kpi"><div class="kpi-t">全體當日派件總數</div><div class="kpi-n" id="kQty" style="color:#059669">0 件</div></div>
+    <div class="kpi"><div class="kpi-t">已上傳相片張數</div><div class="kpi-n" id="kPhoto" style="color:#7c3aed">0 張</div></div>
   </div>
 
-  <div id="zonesWrap"></div>
-
-  <div class="zcard">
-    <strong style="color:#1e3a8a">當日當值步兵及整體備註</strong>
-    <textarea id="rNote" rows="2" style="width:100%;margin-top:6px" placeholder="當值步兵名單、交接事項、異常原因..." onchange="saveDay('更新每日報數備註')"></textarea>
-    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <label class="btn btn-out" style="cursor:pointer">📷 拍照 / 上傳單據相片<input type="file" accept="image/*" multiple style="display:none" onchange="onPhotos(this.files)"></label>
-      <button type="button" class="btn btn-green" onclick="saveDay('儲存每日營運報數')">💾 儲存報數</button>
-    </div>
-    <div class="pbox" id="photoBox"></div>
-  </div>
+  <div id="workersListBox"></div>
 </div>
 
 <script>
 const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
-const ZONES = ["PDD-東區","PDD-TST","SF-康怡","SF-柴灣"];
+const AREAS = ["PDD-東區","PDD-TST","SF-康怡","SF-柴灣"];
 let user = { username:"guest", displayName:"操作人員", role:"leader" };
-let dayData = { leader:"", note:"", photos:[], zones:{} };
+let entries = []; // [{ id, name, area, qty, note, photos:[] }]
 
 function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-
-function emptyZones(){
-  const o = {};
-  ZONES.forEach(z=>o[z]={ arrival:0, t3:0, delivered:0, abnormal:0 });
-  return o;
-}
 
 function loadDay(){
   const dt = document.getElementById("rDate").value || today();
   document.getElementById("rDate").value = dt;
-  dayData = { leader: user.displayName, note:"", photos:[], zones: emptyZones() };
+  entries = [];
   try{
-    const loc = JSON.parse(localStorage.getItem("kms_dr_"+dt)||"null");
-    if(loc) dayData = Object.assign(dayData, loc, { zones: Object.assign(emptyZones(), loc.zones||{}) });
+    const loc = JSON.parse(localStorage.getItem("kms_courier_report_"+dt)||"null");
+    if(Array.isArray(loc)) entries = loc;
   }catch(e){}
-  renderForm();
-  fetch(FB+"/dailyReports/"+dt+".json").then(r=>r.json()).then(d=>{
-    if(d){
-      dayData = Object.assign(dayData, d, { zones: Object.assign(emptyZones(), d.zones||{}) });
-      renderForm();
+  renderList();
+  fetch(FB+"/courierReports/"+dt+".json").then(r=>r.json()).then(d=>{
+    if(Array.isArray(d) && d.length){
+      entries = d;
+      try{ localStorage.setItem("kms_courier_report_"+dt, JSON.stringify(entries)); }catch(e){}
+      renderList();
+    }else if(!entries.length){
+      importRosterToday(true);
     }
-  }).catch(()=>{});
-}
-
-function renderForm(){
-  document.getElementById("rLeader").value = dayData.leader || user.displayName;
-  document.getElementById("rNote").value = dayData.note || "";
-  let sArr=0, sT3=0, sDel=0, sAbn=0;
-
-  document.getElementById("zonesWrap").innerHTML = ZONES.map(z=>{
-    const item = dayData.zones[z] || { arrival:0, t3:0, delivered:0, abnormal:0 };
-    sArr += (+item.arrival||0); sT3 += (+item.t3||0); sDel += (+item.delivered||0); sAbn += (+item.abnormal||0);
-    return `<div class="zcard"><strong>📍 ${z}</strong><div class="zgrid">`+
-      `<div class="f"><label>到貨數</label><input type="number" value="${item.arrival||0}" onchange="updZone('${z}','arrival',this.value)"></div>`+
-      `<div class="f"><label>T3 數</label><input type="number" value="${item.t3||0}" onchange="updZone('${z}','t3',this.value)"></div>`+
-      `<div class="f"><label>派件數</label><input type="number" value="${item.delivered||0}" onchange="updZone('${z}','delivered',this.value)"></div>`+
-      `<div class="f"><label>異常 / 留倉</label><input type="number" value="${item.abnormal||0}" onchange="updZone('${z}','abnormal',this.value)"></div>`+
-    `</div></div>`;
-  }).join("");
-
-  document.getElementById("sArr").innerText = sArr;
-  document.getElementById("sT3").innerText = sT3;
-  document.getElementById("sDel").innerText = sDel;
-  document.getElementById("sAbn").innerText = sAbn;
-  document.getElementById("photoBox").innerHTML = (dayData.photos||[]).map(src=>`<img src="${src}">`).join("");
-}
-
-function updZone(z, k, v){
-  dayData.zones[z][k] = +v || 0;
-  saveDay(`(${document.getElementById("rDate").value}) ${z} ${k} → ${dayData.zones[z][k]}`);
-  renderForm();
-}
-
-function onPhotos(files){
-  Array.from(files).forEach(file=>{
-    const reader = new FileReader();
-    reader.onload = function(ev){
-      const img = new Image();
-      img.onload = function(){
-        const cv = document.createElement("canvas");
-        const sc = Math.min(1, 720 / Math.max(img.width, img.height));
-        cv.width = img.width * sc; cv.height = img.height * sc;
-        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-        if(!Array.isArray(dayData.photos)) dayData.photos = [];
-        dayData.photos.push(cv.toDataURL("image/jpeg", 0.65));
-        saveDay("上傳每日報數相片");
-        renderForm();
-      };
-      img.src = ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
-function importRosterWorkers(){
-  const dt = document.getElementById("rDate").value || today();
-  fetch(FB+"/roster.json").then(r=>r.json()).catch(()=>null).then(remote=>{
-    let r = remote;
-    if(!r || !Array.isArray(r.staff)){
-      try{ r = JSON.parse(localStorage.getItem("kms_daily_roster_v2")||"null"); }catch(e){}
-    }
-    if(!r || !Array.isArray(r.staff)) return alert("搵唔到排更步兵資料");
-    const dm = (r.daily && r.daily[dt]) || {};
-    const names = r.staff.filter(s=>{
-      const rec = dm[s.id] || { area:s.area, status:"WD" };
-      return ["WD","AM","PM"].includes(rec.status);
-    }).map(s=>{
-      const rec = dm[s.id] || { area:s.area };
-      return `${s.name}(${rec.area||s.area})`;
-    });
-    const prefix = names.length ? "當值步兵：" + names.join("、") : "當日暫無標記出勤步兵";
-    dayData.note = dayData.note ? (dayData.note + " | " + prefix) : prefix;
-    saveDay(`(${dt}) 帶入當值步兵`);
-    renderForm();
-  });
+  }).catch(()=>{ if(!entries.length) importRosterToday(true); });
 }
 
 function saveDay(act){
   const dt = document.getElementById("rDate").value || today();
-  dayData.leader = document.getElementById("rLeader").value.trim() || user.displayName;
-  dayData.note = document.getElementById("rNote").value.trim();
-  try{ localStorage.setItem("kms_dr_"+dt, JSON.stringify(dayData)); }catch(e){}
+  try{ localStorage.setItem("kms_courier_report_"+dt, JSON.stringify(entries)); }catch(e){}
   document.getElementById("saveStatus").innerText = "☁️ 同步中...";
-  fetch(FB+"/dailyReports/"+dt+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(dayData)})
+  fetch(FB+"/courierReports/"+dt+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(entries)})
     .then(()=>document.getElementById("saveStatus").innerText="☁️ 已同步")
     .catch(()=>document.getElementById("saveStatus").innerText="⚠️ 本機存檔");
   if(act){
@@ -207,14 +133,158 @@ function saveDay(act){
   }
 }
 
-function copyReportWA(){
-  const dt = document.getElementById("rDate").value;
-  let t = `📦【每日營運報數】${dt}\n報數人：${dayData.leader||user.displayName}\n`;
-  ZONES.forEach(z=>{
-    const x = dayData.zones[z] || {};
-    t += `• ${z}：到貨 ${x.arrival||0} / T3 ${x.t3||0} / 派 ${x.delivered||0} / 異常 ${x.abnormal||0}\n`;
+function importRosterToday(silent){
+  const dt = document.getElementById("rDate").value || today();
+  fetch(FB+"/roster.json").then(r=>r.json()).catch(()=>null).then(remote=>{
+    let r = remote;
+    if(!r || !Array.isArray(r.staff)){
+      try{ r = JSON.parse(localStorage.getItem("kms_daily_roster_v2")||"null"); }catch(e){}
+    }
+    if(!r || !Array.isArray(r.staff)){
+      if(!silent) alert("搵唔到排更步兵名單");
+      return;
+    }
+    const dm = (r.daily && r.daily[dt]) || {};
+    let added = 0;
+    r.staff.forEach(s=>{
+      const rec = dm[s.id] || { area:s.area, status:"WD" };
+      if(["WD","AM","PM"].includes(rec.status)){
+        const ar = rec.area || s.area || "PDD-東區";
+        if(!entries.some(e=>e.name===s.name && e.area===ar)){
+          entries.push({ id:"cr_"+s.id+"_"+Date.now()+"_"+added, name:s.name, area:ar, qty:0, note:"", photos:[] });
+          added++;
+        }
+      }
+    });
+    if(added > 0){
+      saveDay(`(${dt}) 匯入 ${added} 位當值步兵報數`);
+      renderList();
+      if(!silent) alert(`已匯入 ${added} 位當值步兵！`);
+    }else if(!silent){
+      alert("當值步兵已經喺名單入面，或當日未有排更出勤步兵。");
+    }
   });
-  if(dayData.note) t += `備註：${dayData.note}\n`;
+}
+
+function addManualWorker(){
+  entries.push({ id:"cr_"+Date.now(), name:"", area:document.getElementById("areaFilter").value==="ALL"?"PDD-東區":document.getElementById("areaFilter").value, qty:0, note:"", photos:[] });
+  renderList();
+}
+
+function updEntry(id, k, v){
+  const item = entries.find(x=>x.id===id);
+  if(!item) return;
+  item[k] = (k==="qty") ? (+v || 0) : v.trim();
+  saveDay(`(${document.getElementById("rDate").value}) ${item.name||"步兵"} ${k} → ${item[k]}`);
+  if(k==="qty" || k==="area") renderList();
+}
+
+function delEntry(id){
+  if(!confirm("確定刪除此步兵報數行嗎？")) return;
+  entries = entries.filter(x=>x.id!==id);
+  saveDay("刪除步兵報數行");
+  renderList();
+}
+
+function onWorkerPhoto(id, files){
+  const item = entries.find(x=>x.id===id);
+  if(!item || !files || !files.length) return;
+  if(!Array.isArray(item.photos)) item.photos = [];
+  Array.from(files).forEach(file=>{
+    const rd = new FileReader();
+    rd.onload = function(ev){
+      const img = new Image();
+      img.onload = function(){
+        const cv = document.createElement("canvas");
+        const sc = Math.min(1, 720 / Math.max(img.width, img.height));
+        cv.width = img.width * sc; cv.height = img.height * sc;
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        item.photos.push(cv.toDataURL("image/jpeg", 0.65));
+        saveDay(`(${document.getElementById("rDate").value}) ${item.name||"步兵"} 上傳相片`);
+        renderList();
+      };
+      img.src = ev.target.result;
+    };
+    rd.readAsDataURL(file);
+  });
+}
+
+function delWorkerPhoto(id, pIdx){
+  const item = entries.find(x=>x.id===id);
+  if(!item || !Array.isArray(item.photos)) return;
+  item.photos.splice(pIdx, 1);
+  saveDay(`(${document.getElementById("rDate").value}) ${item.name||"步兵"} 刪除相片`);
+  renderList();
+}
+
+function renderList(){
+  const af = document.getElementById("areaFilter").value;
+  const list = entries.filter(x=>af==="ALL" || x.area===af);
+  let totQty = 0, totPhotos = 0;
+  list.forEach(x=>{
+    totQty += (+x.qty || 0);
+    totPhotos += (Array.isArray(x.photos) ? x.photos.length : 0);
+  });
+  document.getElementById("kCnt").innerText = list.length + " 人";
+  document.getElementById("kQty").innerText = totQty + " 件";
+  document.getElementById("kPhoto").innerText = totPhotos + " 張";
+
+  if(!list.length){
+    document.getElementById("workersListBox").innerHTML = `<div style="padding:20px;text-align:center;color:#94a3b8">暫無步兵報數紀錄，可按「👥 匯入排更步兵」或「+ 加步兵行」</div>`;
+    return;
+  }
+
+  document.getElementById("workersListBox").innerHTML = list.map(x=>{
+    const pArr = Array.isArray(x.photos) ? x.photos : [];
+    return `
+      <div class="w-card">
+        <div class="w-top">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <strong style="font-size:15px">${x.name || "未填姓名"}</strong>
+            <span class="tag">${x.area || "PDD-東區"}</span>
+            <span style="font-size:12px;font-weight:800;color:#059669">派件：${+x.qty || 0} 件</span>
+          </div>
+          <button type="button" class="btn btn-red" style="padding:3px 8px;font-size:11px" onclick="delEntry('${x.id}')">刪</button>
+        </div>
+
+        <div class="w-grid">
+          <div class="f"><label>步兵姓名</label><input type="text" value="${x.name||""}" placeholder="姓名" onchange="updEntry('${x.id}','name',this.value)"></div>
+          <div class="f"><label>所屬區域</label><select onchange="updEntry('${x.id}','area',this.value)">${AREAS.map(a=>`<option value="${a}"${x.area===a?" selected":""}>${a}</option>`).join("")}</select></div>
+          <div class="f"><label style="color:#059669">當日派件數量 *</label><input type="number" value="${x.qty||0}" onchange="updEntry('${x.id}','qty',this.value)"></div>
+          <div class="f"><label>備註（T3 / 異常 / 交接）</label><input type="text" value="${x.note||""}" placeholder="選填" onchange="updEntry('${x.id}','note',this.value)"></div>
+        </div>
+
+        <div class="w-photo-area">
+          <label class="btn btn-out" style="cursor:pointer;padding:5px 10px;font-size:11px">
+            📷 上傳此步兵相片 (${pArr.length})
+            <input type="file" accept="image/*" multiple style="display:none" onchange="onWorkerPhoto('${x.id}',this.files)">
+          </label>
+          <div class="thumbs">
+            ${pArr.map((src,pi)=>`
+              <div class="th-wrap">
+                <img src="${src}">
+                <button type="button" class="th-del" onclick="delWorkerPhoto('${x.id}',${pi})">×</button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function copyWA(){
+  const dt = document.getElementById("rDate").value;
+  const af = document.getElementById("areaFilter").value;
+  const list = entries.filter(x=>af==="ALL" || x.area===af);
+  let t = `📦【步兵每日派件報數】${dt} (${af})\n`;
+  let sum = 0;
+  list.forEach(x=>{
+    const q = +x.qty || 0; sum += q;
+    const pc = Array.isArray(x.photos) ? x.photos.length : 0;
+    t += `• ${x.name||"未填"} [${x.area}]：${q} 件${pc?` [相片:${pc}張]`:""}${x.note?` (${x.note})`:""}\n`;
+  });
+  t += `合計：${list.length} 人，共 ${sum} 件`;
   if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>alert("已複製報數！")); else alert(t);
 }
 
