@@ -27,28 +27,36 @@ input,select,textarea{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px
 .btn-red{background:#dc2626}
 .btn-outline{background:#fff;color:#1e3a8a;border:1px solid #93c5fd}
 .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-.kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center;cursor:pointer}
+.kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center}
 .kpi-title{font-size:12px;font-weight:800;color:#1e3a8a}
 .kpi-num{font-size:19px;font-weight:800;color:#059669;margin:2px 0}
 .area-sec{border:1px solid #cbd5e1;border-radius:8px;margin-bottom:14px;overflow:hidden}
 .area-hd{background:#1e3a8a;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px}
 .area-hd.sf-hd{background:#0f172a}
 .worker-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;background:#fff}
-.w-info{min-width:140px;flex:1}
+.w-info{min-width:160px;flex:1;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 .w-name{font-weight:800;font-size:14px;color:#0f172a}
-.w-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#e2e8f0;color:#334155;font-weight:700;margin-left:4px}
-.w-split-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#ddd6fe;color:#5b21b6;font-weight:800;margin-left:4px}
+.w-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#e2e8f0;color:#334155;font-weight:700}
+.w-pay-tag{font-size:11px;padding:1px 6px;border-radius:4px;font-weight:800}
+.pay-month{background:#dbeafe;color:#1e40af}
+.pay-week{background:#fef3c7;color:#92400e}
+.pay-day{background:#dcfce7;color:#166534}
+.w-split-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#ddd6fe;color:#5b21b6;font-weight:800}
 .w-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:2;justify-content:flex-end}
 .split-btn{background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;border-radius:5px;padding:5px 8px;font-size:11px;font-weight:800;cursor:pointer}
 .rm-split-btn{background:#fee2e2;color:#b91c1c;border:none;border-radius:5px;padding:5px 8px;font-size:11px;font-weight:800;cursor:pointer}
-.staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.staff-card{border:1px solid #cbd5e1;border-radius:6px;padding:10px;background:#f8fafc}
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+.staff-card{border:1px solid #cbd5e1;border-radius:8px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:7px}
+.staff-card-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.staff-card input{width:100%;font-size:12px}
+.boss-private{background:#fffbeb;border:1px solid #fde68a;border-radius:6px;padding:7px;display:flex;flex-direction:column;gap:5px}
+.boss-private-lbl{font-size:11px;font-weight:800;color:#92400e}
 table{width:100%;border-collapse:collapse;margin-top:8px}
 th,td{border:1px solid #cbd5e1;padding:7px 6px;text-align:center;font-size:12px}
 th{background:#f8fafc;font-weight:800;color:#1e3a8a}
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;align-items:center;justify-content:center;padding:12px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;align-items:center;justify-content:center;padding:12px;overflow-y:auto}
 .modal-bg.show{display:flex}
-.modal{background:#fff;border-radius:8px;max-width:420px;width:100%;padding:16px}
+.modal{background:#fff;border-radius:8px;max-width:430px;width:100%;padding:16px;margin:auto}
 .f-row{margin-bottom:8px}
 .f-row label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:3px}
 .f-row input,.f-row select,.f-row textarea{width:100%}
@@ -62,350 +70,11 @@ th{background:#f8fafc;font-weight:800;color:#1e3a8a}
     <a class="nav-pill cur" href="roster.html">📅 每日排更</a>
     <a class="nav-pill" href="work-progress.html">🚚 工作進度</a>
     <a class="nav-pill" href="daily-report.html">📦 每日報數</a>
-    <a class="nav-pill" href="claim.html">🧾 Claim 錢</a>
+    <a class="nav-pill" href="Claim.html">🧾 Claim 錢</a>
     <span class="user-chip" id="curUserBadge">👤 操作人員</span>
   </div>
 
   <div class="hd">
     <div>
-      <div class="co">Ming Yeung Logistics — 每日排更系統</div>
-      <div style="font-size:12px;color:#475569" id="printHeaderSub">PDD (東區 / TST) ・ SF (康怡 / 柴灣)</div>
-    </div>
-    <div style="display:flex;gap:6px;align-items:center">
-      <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11px" id="refreshBtn">↻ 刷新雲端</button>
-      <span class="save-badge" id="saveStatus">☁️ 準備就緒</span>
-    </div>
-  </div>
-
-  <div class="tabs">
-    <button type="button" class="tab active" id="tabDaily">📅 每日排更編排</button>
-    <button type="button" class="tab" id="tabStaff">👥 步兵檔案庫 (<span id="staffCntTop">0</span>)</button>
-    <button type="button" class="tab" id="tabStat">📊 本月出勤統計</button>
-  </div>
-
-  <div id="viewDaily">
-    <div class="ctrl-bar">
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <button type="button" class="btn btn-outline" id="prevDayBtn">◀ 前一日</button>
-        <input type="date" id="workDate" style="font-weight:800;color:#1e3a8a">
-        <button type="button" class="btn btn-outline" id="nextDayBtn">後一日 ▶</button>
-        <span id="weekdayBadge" style="font-weight:800;color:#1e3a8a"></span>
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button type="button" class="btn btn-outline" id="copyYestBtn">📋 複製昨日</button>
-        <button type="button" class="btn" id="addStaffBtn">+ 新增步兵</button>
-      </div>
-    </div>
-
-    <div class="kpi-grid">
-      <div class="kpi"><div class="kpi-title">PDD - 東區</div><div class="kpi-num" id="cnt_PDD-東區">0 人</div></div>
-      <div class="kpi"><div class="kpi-title">PDD - TST</div><div class="kpi-num" id="cnt_PDD-TST">0 人</div></div>
-      <div class="kpi"><div class="kpi-title">SF - 康怡</div><div class="kpi-num" id="cnt_SF-康怡">0 人</div></div>
-      <div class="kpi"><div class="kpi-title">SF - 柴灣</div><div class="kpi-num" id="cnt_SF-柴灣">0 人</div></div>
-    </div>
-
-    <div id="areasContainer"></div>
-
-    <div class="ctrl-bar">
-      <button type="button" class="btn btn-amber" style="flex:1" id="waBtn">📱 複製今日 WhatsApp 更表</button>
-      <button type="button" class="btn btn-green" style="flex:1" onclick="window.print()">🖨️ 列印 / 存 PDF</button>
-    </div>
-  </div>
-
-  <div id="viewStaff" style="display:none">
-    <div class="staff-grid" id="staffGrid"></div>
-  </div>
-
-  <div id="viewStat" style="display:none">
-    <div id="statTableWrap"></div>
-  </div>
-</div>
-
-<div class="modal-bg" id="staffModal">
-  <div class="modal">
-    <h3 style="margin:0 0 10px;color:#1e3a8a">新增步兵資料</h3>
-    <div class="f-row"><label>姓名 *</label><input type="text" id="stName"></div>
-    <div class="f-row"><label>預設區域</label>
-      <select id="stArea">
-        <option value="PDD-東區">PDD - 東區</option>
-        <option value="PDD-TST">PDD - TST</option>
-        <option value="SF-康怡">SF - 康怡</option>
-        <option value="SF-柴灣">SF - 柴灣</option>
-      </select>
-    </div>
-    <div class="f-row"><label>職級</label>
-      <select id="stType">
-        <option value="FT">FT (全職)</option>
-        <option value="PT">PT (兼職)</option>
-        <option value="替更">臨時 / 替更</option>
-      </select>
-    </div>
-    <div class="f-row"><label>電話</label><input type="tel" id="stPhone"></div>
-    <div style="display:flex;gap:8px;margin-top:12px">
-      <button type="button" class="btn" style="flex:1" id="saveStaffBtn">儲存</button>
-      <button type="button" class="btn btn-slate" id="closeModalBtn">取消</button>
-    </div>
-  </div>
-</div>
-
-<script>
-const FB_URL = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
-const AUTH_KEY = "kms_logged_in_user_v1";
-const DB_KEY = "kms_daily_roster_v2";
-const AREAS = ["PDD-東區", "PDD-TST", "SF-康怡", "SF-柴灣"];
-let curUser = { username: "guest", displayName: "操作人員", role: "leader" };
-let db = {
-  staff: [
-    { id: "w1", name: "示範步兵A", area: "PDD-東區", type: "FT", phone: "" },
-    { id: "w2", name: "示範步兵B", area: "PDD-TST", type: "FT", phone: "" },
-    { id: "w3", name: "示範步兵C", area: "SF-康怡", type: "FT", phone: "" },
-    { id: "w4", name: "示範步兵D", area: "SF-柴灣", type: "PT", phone: "" }
-  ],
-  daily: {}
-};
-
-function todayStr() {
-  const d = new Date();
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-}
-
-function logAction(txt) {
-  fetch(FB_URL + "/auditLogs.json", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      ts: Date.now(),
-      timeStr: todayStr() + " " + new Date().toTimeString().slice(0, 5),
-      who: curUser.displayName + " (" + curUser.username + ")",
-      role: curUser.role,
-      module: "每日排更",
-      action: txt
-    })
-  }).catch(function() {});
-}
-
-function saveRoster(actionTxt) {
-  try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
-  document.getElementById("saveStatus").innerText = "☁️ 同步中...";
-  fetch(FB_URL + "/roster.json", {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(db)
-  }).then(function() {
-    document.getElementById("saveStatus").innerText = "☁️ 已同步雲端";
-  }).catch(function() {
-    document.getElementById("saveStatus").innerText = "⚠️ 已存本機";
-  });
-  if (actionTxt) logAction(actionTxt);
-}
-
-async function pullRoster() {
-  try {
-    const res = await fetch(FB_URL + "/roster.json");
-    const data = await res.json();
-    if (data && Array.isArray(data.staff)) {
-      db = data;
-      if (!db.daily) db.daily = {};
-      try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
-      document.getElementById("saveStatus").innerText = "☁️ 雲端最新";
-      renderDaily();
-    }
-  } catch (e) {}
-}
-
-function getDayRec(dt, s) {
-  if (!db.daily[dt]) db.daily[dt] = {};
-  if (!db.daily[dt][s.id]) db.daily[dt][s.id] = { area: s.area, status: "WD", note: "", extraShifts: [] };
-  if (!Array.isArray(db.daily[dt][s.id].extraShifts)) db.daily[dt][s.id].extraShifts = [];
-  return db.daily[dt][s.id];
-}
-
-function renderDaily() {
-  const dt = document.getElementById("workDate").value || todayStr();
-  document.getElementById("workDate").value = dt;
-  document.getElementById("staffCntTop").innerText = db.staff.length;
-  const wk = ["日","一","二","三","四","五","六"][new Date(dt).getDay()];
-  document.getElementById("weekdayBadge").innerText = "星期" + wk;
-
-  const grouped = { "PDD-東區": [], "PDD-TST": [], "SF-康怡": [], "SF-柴灣": [] };
-  db.staff.forEach(function(s) {
-    const r = getDayRec(dt, s);
-    grouped[AREAS.includes(r.area) ? r.area : s.area].push({ s: s, r: r, ex: false, exIdx: -1 });
-    r.extraShifts.forEach(function(ex, idx) {
-      grouped[AREAS.includes(ex.area) ? ex.area : "SF-康怡"].push({ s: s, r: ex, ex: true, exIdx: idx });
-    });
-  });
-
-  let html = "";
-  AREAS.forEach(function(area) {
-    const list = grouped[area];
-    const active = list.filter(function(x) { return ["WD","AM","PM","CUSTOM"].includes(x.r.status); }).length;
-    document.getElementById("cnt_" + area).innerText = active + " 人";
-    html += '<div class="area-sec"><div class="area-hd' + (area.startsWith("SF") ? " sf-hd" : "") + '"><span>📍 ' + area + '</span><span>當值：' + active + ' 人</span></div>';
-    if (!list.length) {
-      html += '<div style="padding:12px;color:#94a3b8;font-size:12px">暫無步兵</div>';
-    } else {
-      list.forEach(function(x) {
-        html += '<div class="worker-row">' +
-          '<div class="w-info"><span class="w-name">' + x.s.name + '</span><span class="w-tag">' + x.s.type + '</span>' + (x.ex ? '<span class="w-split-tag">跨區</span>' : '') + '</div>' +
-          '<div class="w-controls">' +
-            '<select data-id="' + x.s.id + '" data-field="area" data-ex="' + x.exIdx + '" class="rec-sel">' +
-              AREAS.map(function(a) { return '<option value="' + a + '"' + (x.r.area===a?" selected":"") + '>' + a + '</option>'; }).join("") +
-            '</select>' +
-            '<select data-id="' + x.s.id + '" data-field="status" data-ex="' + x.exIdx + '" class="rec-sel">' +
-              ["WD","AM","PM","OFF","SL","NL"].map(function(st) { return '<option value="' + st + '"' + (x.r.status===st?" selected":"") + '>' + st + '</option>'; }).join("") +
-            '</select>' +
-            '<input type="text" data-id="' + x.s.id + '" data-field="note" data-ex="' + x.exIdx + '" class="rec-inp" value="' + (x.r.note||"") + '" placeholder="備註" style="width:120px">' +
-            (!x.ex ? '<button type="button" class="split-btn" data-addex="' + x.s.id + '">+ 跨區</button>' : '<button type="button" class="rm-split-btn" data-rmex="' + x.s.id + '" data-ex="' + x.exIdx + '">刪跨區</button>') +
-          '</div></div>';
-      });
-    }
-    html += "</div>";
-  });
-
-  document.getElementById("areasContainer").innerHTML = html;
-
-  document.querySelectorAll(".rec-sel").forEach(function(el) {
-    el.addEventListener("change", function() {
-      const sObj = db.staff.find(function(k) { return k.id === el.dataset.id; });
-      const rec = getDayRec(dt, sObj);
-      const exIdx = +el.dataset.ex;
-      const target = exIdx >= 0 ? rec.extraShifts[exIdx] : rec;
-      target[el.dataset.field] = el.value;
-      saveRoster("(" + dt + ") 修改「" + sObj.name + "」" + el.dataset.field + "為 " + el.value);
-      renderDaily();
-    });
-  });
-
-  document.querySelectorAll(".rec-inp").forEach(function(el) {
-    el.addEventListener("change", function() {
-      const sObj = db.staff.find(function(k) { return k.id === el.dataset.id; });
-      const rec = getDayRec(dt, sObj);
-      const exIdx = +el.dataset.ex;
-      const target = exIdx >= 0 ? rec.extraShifts[exIdx] : rec;
-      target.note = el.value;
-      saveRoster("(" + dt + ") 修改「" + sObj.name + "」備註：" + el.value);
-    });
-  });
-
-  document.querySelectorAll("[data-addex]").forEach(function(btn) {
-    btn.addEventListener("click", function() {
-      const sObj = db.staff.find(function(k) { return k.id === btn.dataset.addex; });
-      const rec = getDayRec(dt, sObj);
-      rec.extraShifts.push({ area: AREAS.find(function(a) { return a !== rec.area; }) || "SF-康怡", status: "PM", note: "跨區" });
-      saveRoster("(" + dt + ") 為「" + sObj.name + "」新增跨區");
-      renderDaily();
-    });
-  });
-
-  document.querySelectorAll("[data-rmex]").forEach(function(btn) {
-    btn.addEventListener("click", function() {
-      const sObj = db.staff.find(function(k) { return k.id === btn.dataset.rmex; });
-      const rec = getDayRec(dt, sObj);
-      rec.extraShifts.splice(+btn.dataset.ex, 1);
-      saveRoster("(" + dt + ") 移除「" + sObj.name + "」跨區");
-      renderDaily();
-    });
-  });
-}
-
-function renderStaff() {
-  document.getElementById("staffGrid").innerHTML = db.staff.map(function(s) {
-    return '<div class="staff-card"><strong>' + s.name + '</strong> (' + s.type + ')<br><span style="font-size:12px;color:#475569">區域：' + s.area + (s.phone ? " ・ 📞 " + s.phone : "") + '</span></div>';
-  }).join("");
-}
-
-function renderStat() {
-  const m = (document.getElementById("workDate").value || todayStr()).slice(0, 7);
-  let rows = db.staff.map(function(s) {
-    let wd = 0, off = 0, sl = 0, nl = 0;
-    Object.keys(db.daily || {}).forEach(function(d) {
-      if (d.startsWith(m) && db.daily[d][s.id]) {
-        const st = db.daily[d][s.id].status;
-        if (st === "WD" || st === "AM" || st === "PM") wd++;
-        else if (st === "OFF") off++;
-        else if (st === "SL") sl++;
-        else if (st === "NL") nl++;
-      }
-    });
-    return '<tr><td><strong>' + s.name + '</strong></td><td>' + s.area + '</td><td>' + wd + '</td><td>' + off + '</td><td>' + sl + '</td><td>' + nl + '</td></tr>';
-  }).join("");
-  document.getElementById("statTableWrap").innerHTML = '<table><thead><tr><th>姓名</th><th>區域</th><th>出勤</th><th>Off</th><th>SL</th><th>NL</th></tr></thead><tbody>' + rows + '</tbody></table>';
-}
-
-(function init() {
-  try {
-    const u = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
-    if (u && u.displayName) curUser = u;
-  } catch (e) {}
-  try {
-    const raw = JSON.parse(localStorage.getItem(DB_KEY) || "null");
-    if (raw && Array.isArray(raw.staff)) db = raw;
-  } catch (e) {}
-
-  document.getElementById("curUserBadge").innerText = "👤 " + curUser.displayName;
-  document.getElementById("workDate").value = todayStr();
-
-  document.getElementById("workDate").addEventListener("change", renderDaily);
-  document.getElementById("prevDayBtn").addEventListener("click", function() {
-    const d = new Date(document.getElementById("workDate").value); d.setDate(d.getDate() - 1);
-    document.getElementById("workDate").value = d.toISOString().slice(0, 10); renderDaily();
-  });
-  document.getElementById("nextDayBtn").addEventListener("click", function() {
-    const d = new Date(document.getElementById("workDate").value); d.setDate(d.getDate() + 1);
-    document.getElementById("workDate").value = d.toISOString().slice(0, 10); renderDaily();
-  });
-  document.getElementById("refreshBtn").addEventListener("click", pullRoster);
-
-  document.getElementById("tabDaily").addEventListener("click", function() {
-    viewDaily.style.display="block"; viewStaff.style.display="none"; viewStat.style.display="none"; renderDaily();
-  });
-  document.getElementById("tabStaff").addEventListener("click", function() {
-    viewDaily.style.display="none"; viewStaff.style.display="block"; viewStat.style.display="none"; renderStaff();
-  });
-  document.getElementById("tabStat").addEventListener("click", function() {
-    viewDaily.style.display="none"; viewStaff.style.display="none"; viewStat.style.display="block"; renderStat();
-  });
-
-  document.getElementById("addStaffBtn").addEventListener("click", function() { document.getElementById("staffModal").classList.add("show"); });
-  document.getElementById("closeModalBtn").addEventListener("click", function() { document.getElementById("staffModal").classList.remove("show"); });
-  document.getElementById("saveStaffBtn").addEventListener("click", function() {
-    const nm = document.getElementById("stName").value.trim();
-    if (!nm) { alert("請輸入姓名"); return; }
-    db.staff.push({ id: "w_" + Date.now(), name: nm, area: document.getElementById("stArea").value, type: document.getElementById("stType").value, phone: document.getElementById("stPhone").value.trim() });
-    document.getElementById("stName").value = ""; document.getElementById("stPhone").value = "";
-    document.getElementById("staffModal").classList.remove("show");
-    saveRoster("新增步兵：" + nm);
-    renderDaily();
-  });
-
-  document.getElementById("copyYestBtn").addEventListener("click", function() {
-    const dt = document.getElementById("workDate").value;
-    const d = new Date(dt); d.setDate(d.getDate() - 1);
-    const y = d.toISOString().slice(0, 10);
-    if (!db.daily[y]) { alert("昨日沒有紀錄"); return; }
-    db.daily[dt] = JSON.parse(JSON.stringify(db.daily[y]));
-    saveRoster("(" + dt + ") 複製昨日更期");
-    renderDaily();
-  });
-
-  document.getElementById("waBtn").addEventListener("click", function() {
-    const dt = document.getElementById("workDate").value;
-    let txt = "📅【每日更表】" + dt + "\n";
-    AREAS.forEach(function(a) {
-      txt += "\n📍" + a + "\n";
-      db.staff.forEach(function(s) {
-        const r = getDayRec(dt, s);
-        if (r.area === a) txt += "• " + s.name + "：" + r.status + (r.note ? " (" + r.note + ")" : "") + "\n";
-      });
-    });
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function() { alert("已複製更表！"); });
-    else alert(txt);
-  });
-
-  renderDaily();
-  pullRoster();
-})();
-</script>
-</body>
-</html>
+      <div class="co">Ming Yeung Logistics — 每日排更及步兵檔案庫</div>
+      <div style="font-size:12px;color:#475569">
