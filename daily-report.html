@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>每日營運報數及異常件系統 - Ming Yeung Logistics</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
+body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
+.box{max-width:960px;margin:auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.nav-top{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.nav-pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
+.nav-pill.cur{background:#1e3a8a;color:#fff}
+
+.hd{border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.co{font-size:18px;font-weight:800;color:#1e3a8a}
+.ti{font-size:13px;font-weight:700;color:#475569}
+
+.top-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.area-tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
+.a-tab{padding:9px 4px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;font-weight:800;font-size:12px;cursor:pointer;text-align:center;color:#334155}
+.a-tab.active{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+.a-tab small{display:block;font-weight:600;font-size:10px;opacity:.85}
+
+.sec{font-size:13px;font-weight:800;background:#e2e8f0;padding:6px 10px;border-radius:4px;margin:14px 0 8px;color:#0f172a;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
+.f{display:flex;flex-direction:column;min-width:0}
+.f label{font-size:12px;font-weight:700;color:#475569;margin-bottom:3px}
+input,select,textarea{padding:7px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff;width:100%;min-width:0}
+input[readonly]{background:#f8fafc;font-weight:800;color:#1e3a8a}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center}
+.kpi-val{font-size:18px;font-weight:800;color:#1e3a8a}
+.kpi-lbl{font-size:11px;color:#64748b;font-weight:600;margin-top:2px}
+.kpi.warn .kpi-val{color:#dc2626}
+.kpi.ok .kpi-val{color:#059669}
+.kpi.t3 .kpi-val{color:#7c3aed}
+
+.num{text-align:right}
+.del-btn{background:#fee2e2;color:#b91c1c;border:none;border-radius:5px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+
+.worker-list{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.w-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.w-main-grid{display:grid;grid-template-columns:1.1fr 1.8fr 0.6fr 0.6fr 1.1fr auto;gap:8px;align-items:end}
+
+/* 派件數量 + 相機/相簿按鈕容器（保證唔會被擠出界） */
+.del-photo-box{display:flex;gap:6px;align-items:center;width:100%}
+.del-photo-box input.w-del{flex:1;min-width:65px;font-size:15px;font-weight:800;color:#059669}
+.cam-btn{background:#1d4ed8;color:#fff;border:none;border-radius:6px;padding:7px 10px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:3px;flex-shrink:0}
+.cam-btn:hover{background:#1e3a8a}
+.gal-btn{background:#0284c7;color:#fff;border:none;border-radius:6px;padding:7px 9px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:3px;flex-shrink:0}
+.gal-btn:hover{background:#0369a1}
+
+.mini-thumb-wrap{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1}
+.mini-thumb{position:relative;width:58px;height:58px;border-radius:6px;overflow:hidden;border:1px solid #64748b}
+.mini-thumb img{width:100%;height:100%;object-fit:cover;cursor:pointer}
+.mini-thumb span{position:absolute;top:0;right:0;background:rgba(220,38,38,.95);color:#fff;font-size:12px;padding:1px 6px;cursor:pointer;font-weight:800}
+
+.sum-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:8px 12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:800;color:#1e3a8a;font-size:13px;margin-bottom:10px}
+
+.tbl-wrap{overflow-x:auto;margin-bottom:10px}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid #cbd5e1;padding:6px 5px;text-align:left}
+th{background:#f8fafc;font-size:12px;color:#334155}
+
+.photo-box{border:1px dashed #94a3b8;border-radius:6px;padding:10px;background:#f8fafc;margin-bottom:10px}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:8px}
+.photo-item{position:relative;border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;background:#fff}
+.photo-item img{width:100%;height:110px;object-fit:cover;display:block;cursor:pointer}
+.photo-cap{font-size:11px;padding:4px;background:#fff;border-top:1px solid #e2e8f0}
+.photo-rm{position:absolute;top:4px;right:4px;background:rgba(220,38,38,.9);color:#fff;border:none;border-radius:4px;padding:2px 6px;font-size:11px;cursor:pointer}
+
+.btn{padding:10px 14px;border:none;border-radius:6px;font-size:13px;font-weight:700;color:#fff;background:#1e3a8a;cursor:pointer}
+.btn-outline{background:#fff;color:#1e3a8a;border:1px solid #93c5fd;padding:6px 10px;font-size:12px}
+.btn-green{background:#059669}
+.btn-purple{background:#7c3aed}
+.btn-amber{background:#d97706}
+.btn-slate{background:#475569}
+.act-bar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+
+@media print{
+  .np,.nav-top,.top-bar,.area-tabs,.act-bar,.del-btn,.photo-rm,.cam-btn,.gal-btn{display:none!important}
+  body{background:#fff;padding:0}
+  .box{box-shadow:none;padding:0;max-width:100%}
+  input,select,textarea{border:none;padding:2px 0;background:transparent;-webkit-appearance:none;font-weight:600;color:#000}
+}
+
+/* 手機版專屬佈局：讓「派件數量 + 相機掣」佔滿一整行，絕對清晰唔會逼爆 */
+@media(max-width:740px){
+  .area-tabs{grid-template-columns:repeat(2,1fr)}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .g5{grid-template-columns:repeat(2,1fr)}
+  .w-main-grid{grid-template-columns:1fr 1fr}
+  .f-name-col{grid-column:span 2}
+  .f-del-col{grid-column:span 2;background:#f0fdf4;padding:8px;border-radius:6px;border:1px solid #bbf7d0}
+  .f-note-col{grid-column:span 2}
+  .f-act-col{grid-column:span 2;display:flex;justify-content:flex-end}
+}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="nav-top np">
+    <a class="nav-pill" href="index.html">🏠 總控制台</a>
+    <a class="nav-pill" href="roster.html">📅 每日排更</a>
+    <a class="nav-pill" href="work-progress.html">🚚 每日工作進度</a>
+    <a class="nav-pill cur" href="daily-report.html">📦 每日報數</a>
+  </div>
+
+  <div class="hd">
+    <div>
+      <div class="co">Ming Yeung Logistics — 每日營運報數系統</div>
+      <div class="ti">PDD (TST / 東區) ・ SF (康怡 / 柴灣) 貨量、T3 數量及異常追蹤</div>
+    </div>
+    <span id="saveMsg" style="font-size:11px;color:#059669;font-weight:700">✓ 自動儲存已開啟</span>
+  </div>
+
+  <div class="top-bar np">
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <button type="button" class="btn btn-outline" onclick="shiftRepDate(-1)">◀ 前一日</button>
+      <input type="date" id="repDate" onchange="loadDayData()" style="width:auto;font-weight:800;color:#1e3a8a">
+      <button type="button" class="btn btn-outline" onclick="shiftRepDate(1)">後一日 ▶</button>
+      <input type="text" id="leaderName" placeholder="填表組長姓名" oninput="saveDayData()" style="width:125px">
+    </div>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-slate" style="padding:6px 10px;font-size:12px" onclick="exportAll()">匯出備份</button>
+      <button class="btn btn-slate" style="padding:6px 10px;font-size:12px" onclick="document.getElementById('impFile').click()">還原</button>
+      <input type="file" id="impFile" accept=".json" style="display:none" onchange="importAll(event)">
+    </div>
+  </div>
+
+  <div class="area-tabs np">
+    <button class="a-tab active" id="tab_PDD-TST" onclick="switchArea('PDD-TST')">PDD - TST<small>拼多多</small></button>
+    <button class="a-tab" id="tab_PDD-東區" onclick="switchArea('PDD-東區')">PDD - 東區<small>拼多多</small></button>
+    <button class="a-tab" id="tab_SF-康怡" onclick="switchArea('SF-康怡')">SF - 康怡<small>順豐</small></button>
+    <button class="a-tab" id="tab_SF-柴灣" onclick="switchArea('SF-柴灣')">SF - 柴灣<small>順豐</small></button>
+    <button class="a-tab" id="tab_ALL" onclick="switchArea('ALL')" style="background:#eff6ff;color:#1e3a8a">📊 全區總匯<small>老闆總覽</small></button>
+  </div>
+
+  <div id="singleAreaView">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-val" id="kpiTotalIn">0</div><div class="kpi-lbl">總到貨件數</div></div>
+      <div class="kpi t3"><div class="kpi-val" id="kpiT3">0</div><div class="kpi-lbl">新增 T3 數量</div></div>
+      <div class="kpi ok"><div class="kpi-val" id="kpiDelivered">0</div><div class="kpi-lbl">步兵派件合計</div></div>
+      <div class="kpi warn"><div class="kpi-val" id="kpiIssue">0</div><div class="kpi-lbl">錯分 / 問題件</div></div>
+      <div class="kpi"><div class="kpi-val" id="kpiRate">0%</div><div class="kpi-lbl">當日完成率</div></div>
+    </div>
+
+    <div class="sec">
+      <span>一、該區總到貨量、T3 數量及扣起 / 留倉統計（<span id="curAreaTitle">PDD - TST</span>）</span>
+      <button type="button" class="btn btn-purple np" style="padding:4px 10px;font-size:11px" onclick="syncT3FromProgress()">🔄 同步工作進度表 T3 數</button>
+    </div>
+    <div class="g5">
+      <div class="f"><label>總到貨量 (件)</label><input type="number" id="inTotal" class="num" value="0" oninput="recalc()"></div>
+      <div class="f"><label style="color:#7c3aed">新增 T3 數量 (件)</label><input type="number" id="inT3" class="num" value="0" style="color:#7c3aed;font-weight:800;border-color:#c4b5fd;background:#faf5ff" oninput="recalc()"></div>
+      <div class="f"><label>扣起 / 留倉件數</label><input type="number" id="inHold" class="num" value="0" oninput="recalc()"></div>
+      <div class="f"><label>退貨 / 拒收件數</label><input type="number" id="inReturn" class="num" value="0" oninput="recalc()"></div>
+      <div class="f"><label>未派尾數 (自動計)</label><input type="text" id="outRemain" class="num" value="0" readonly></div>
+    </div>
+
+    <div class="sec">
+      <span>二、步兵派件數量、派貨拍照／截圖及錯分／問題件紀錄</span>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn btn-green np" style="padding:4px 10px;font-size:11px" onclick="importRosterWorkers()">📥 匯入今日排更當值步兵</button>
+        <button type="button" class="btn np" style="padding:4px 10px;font-size:11px" onclick="addWorkerRow()">+ 新增步兵行</button>
+      </div>
+    </div>
+
+    <div class="worker-list" id="workerRowsBody"></div>
+
+    <div class="sum-bar">
+      <span>當值步兵：<span id="activeCourierCnt">0</span> 人</span>
+      <span>派件合計：<span id="sumDel" style="color:#059669">0</span> 件</span>
+      <span>派貨相/截圖：<span id="sumPhotoCnt">0</span> 張</span>
+      <span>錯分：<span id="sumMis" style="color:#d97706">0</span> 件</span>
+      <span>問題：<span id="sumProb" style="color:#dc2626">0</span> 件</span>
+    </div>
+
+    <div class="sec">
+      <span>三、該區錯分件 / 問題件 / 留倉現場大圖上傳</span>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn btn-amber np" style="padding:4px 10px;font-size:12px" onclick="document.getElementById('photoCamInput').click()">📷 即影現場</button>
+        <button type="button" class="btn btn-slate np" style="padding:4px 10px;font-size:12px" onclick="document.getElementById('photoInput').click()">🖼️ 相簿多選</button>
+      </div>
+      <input type="file" id="photoCamInput" accept="image/*" capture="environment" style="display:none" onchange="handlePhotoUpload(event)">
+      <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="handlePhotoUpload(event)">
+    </div>
+    <div class="photo-box">
+      <div style="font-size:12px;color:#64748b">支援即影即有及多張上傳，並填寫單號說明（系統自動壓縮圖片節省手機空間）</div>
+      <div class="photo-grid" id="photoGrid"></div>
+    </div>
+
+    <div class="f">
+      <label>四、組長交接 / 營運備註</label>
+      <textarea id="areaNote" rows="2" placeholder="例如：今日留倉件數、車線延誤或大廈特殊情況" oninput="saveDayData()"></textarea>
+    </div>
+  </div>
+
+  <div id="allAreaSummaryView" style="display:none">
+    <div class="sec">📊 今日四大區域營運總覽（<span id="summaryDateText"></span>）</div>
+    <div id="allSummaryContent"></div>
+  </div>
+
+  <div class="act-bar np">
+    <button type="button" class="btn btn-amber" style="flex:1" onclick="copyWhatsAppReport()">📋 一鍵複製 WhatsApp 報數</button>
+    <button type="button" class="btn btn-green" style="flex:1" onclick="window.print()">🖨️ 生成 PDF / 截圖存檔</button>
+  </div>
+</div>
+
+<script>
+const REPORT_KEY = 'kms_daily_report_v3';
+const ROSTER_KEY = 'kms_daily_roster_v2';
+const PROG_KEY = 'kms_daily_work_progress_v1';
+const AREAS = ['PDD-TST', 'PDD-東區', 'SF-康怡', 'SF-柴灣'];
+let currentArea = 'PDD-TST';
+let allReports = {};
+
+function getTodayStr(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function shiftRepDate(offset){
+  if(currentArea !== 'ALL') saveDayData();
+  const inp = document.getElementById('repDate');
+  const d = new Date(inp.value || getTodayStr());
+  d.setDate(d.getDate() + offset);
+  inp.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  loadDayData();
+}
+
+function loadStorage(){
+  try {
+    const raw = localStorage.getItem(REPORT_KEY);
+    if(raw) allReports = JSON.parse(raw) || {};
+  } catch(e){}
+}
+
+function persistStorage(){
+  try {
+    localStorage.setItem(REPORT_KEY, JSON.stringify(allReports));
+    const t = new Date().toTimeString().slice(0,8);
+    document.getElementById('saveMsg').innerText = `✓ 已自動儲存 (${t})`;
+  } catch(e){
+    document.getElementById('saveMsg').innerText = '⚠ 儲存空間已滿（請匯出備份並清理舊圖片）';
+  }
+}
+
+function ensureDateRecord(dt){
+  if(!allReports[dt]) allReports[dt] = { leader: '', areas: {} };
+  AREAS.forEach(a => {
+    if(!allReports[dt].areas[a]){
+      allReports[dt].areas[a] = {
+        inTotal: 0, inT3: 0, inHold: 0, inReturn: 0,
+        rows: [{ name: '', del: 0, mis: 0, prob: 0, note: '', imgs: [] }],
+        photos: [],
+        note: ''
+      };
+    }
+  });
+  return allReports[dt];
+}
+
+function importRosterWorkers(){
+  saveDayData();
+  const dt = document.getElementById('repDate').value;
+  try {
+    const raw = localStorage.getItem(ROSTER_KEY);
+    if(!raw){ alert('尚未在「每日排更」建立步兵資料！'); return; }
+    const rDb = JSON.parse(raw);
+    const dayMap = (rDb.daily && rDb.daily[dt]) ? rDb.daily[dt] : {};
+    const activeList = (rDb.staff || []).filter(s => {
+      const rec = dayMap[s.id] || { area: s.area, status: 'WD' };
+      return ['WD','AM','PM','CUSTOM'].includes(rec.status) && rec.area === currentArea;
+    });
+    if(!activeList.length){
+      alert(`排更系統中，${dt} 於【${currentArea}】沒有設定返工 (WD/AM/PM) 的步兵。`);
+      return;
+    }
+    const aData = ensureDateRecord(dt).areas[currentArea];
+    const existingNames = aData.rows.map(r => r.name.trim()).filter(Boolean);
+    aData.rows = aData.rows.filter(r => r.name.trim() || r.del > 0 || r.mis > 0 || r.prob > 0);
+    let added = 0;
+    activeList.forEach(w => {
+      if(!existingNames.includes(w.name.trim())){
+        aData.rows.push({ name: w.name, del: 0, mis: 0, prob: 0, note: '', imgs: [] });
+        added++;
+      }
+    });
+    if(!aData.rows.length) aData.rows.push({ name: '', del: 0, mis: 0, prob: 0, note: '', imgs: [] });
+    renderWorkerRows(aData.rows);
+    recalc();
+    alert(`已從每日排更匯入 ${added} 位【${currentArea}】當值步兵！`);
+  } catch(e){ alert('讀取排更資料失敗'); }
+}
+
+function syncT3FromProgress(){
+  const dt = document.getElementById('repDate').value;
+  try {
+    const raw = localStorage.getItem(PROG_KEY);
+    if(!raw){ alert('「每日工作進度」尚無紀錄。'); return; }
+    const pDb = JSON.parse(raw);
+    const list = pDb[dt] || [];
+    const sumT3 = list.filter(it => it.area === currentArea).reduce((s, it) => s + (+it.t3Qty || 0), 0);
+    document.getElementById('inT3').value = sumT3;
+    recalc();
+    alert(`已從「每日工作進度」同步【${currentArea}】新增 T3 數量：${sumT3} 件！`);
+  } catch(e){ alert('讀取工作進度資料失敗'); }
+}
+
+function switchArea(area){
+  if(currentArea !== 'ALL') saveDayData();
+  currentArea = area;
+  document.querySelectorAll('.a-tab').forEach(btn => btn.classList.remove('active'));
+  document.getElementById('tab_' + area).classList.add('active');
+
+  if(area === 'ALL'){
+    document.getElementById('singleAreaView').style.display = 'none';
+    document.getElementById('allAreaSummaryView').style.display = 'block';
+    renderAllSummary();
+  } else {
+    document.getElementById('singleAreaView').style.display = 'block';
+    document.getElementById('allAreaSummaryView').style.display = 'none';
+    loadDayData();
+  }
+}
+
+function loadDayData(){
+  const dt = document.getElementById('repDate').value || getTodayStr();
+  document.getElementById('repDate').value = dt;
+  const rec = ensureDateRecord(dt);
+  document.getElementById('leaderName').value = rec.leader || '';
+
+  if(currentArea === 'ALL'){ renderAllSummary(); return; }
+
+  const aData = rec.areas[currentArea];
+  document.getElementById('curAreaTitle').innerText = currentArea;
+  document.getElementById('inTotal').value = aData.inTotal || 0;
+  document.getElementById('inT3').value = aData.inT3 || 0;
+  document.getElementById('inHold').value = aData.inHold || 0;
+  document.getElementById('inReturn').value = aData.inReturn || 0;
+  document.getElementById('areaNote').value = aData.note || '';
+
+  renderWorkerRows(aData.rows || []);
+  renderPhotos(aData.photos || []);
+  recalc(true);
+}
+
+function renderWorkerRows(rows){
+  const body = document.getElementById('workerRowsBody');
+  if(!rows.length) rows = [{ name: '', del: 0, mis: 0, prob: 0, note: '', imgs: [] }];
+  let totalPics = 0;
+
+  body.innerHTML = rows.map((r, idx) => {
+    const imgs = r.imgs || [];
+    totalPics += imgs.length;
+    const thumbsHtml = imgs.map((src, iIdx) => `
+      <div class="mini-thumb">
+        <img src="${src}" onclick="window.open('${src}')" title="點擊放大查看">
+        <span class="np" onclick="removeRowPhoto(${idx},${iIdx})" title="刪除相片">×</span>
+      </div>
+    `).join('');
+
+    return `<div class="w-card">
+      <div class="w-main-grid">
+        <div class="f f-name-col">
+          <label>步兵姓名</label>
+          <input type="text" class="w-name" value="${r.name||''}" placeholder="輸入步兵姓名" oninput="saveDayData()">
+        </div>
+        <div class="f f-del-col">
+          <label style="color:#065f46">派件數量 ＋ 派貨拍照 / 截圖</label>
+          <div class="del-photo-box">
+            <input type="number" class="num w-del" value="${r.del||0}" oninput="recalc()">
+            <button type="button" class="cam-btn np" onclick="document.getElementById('rowCam_${idx}').click()" title="直接開相機影相">📷 即影</button>
+            <button type="button" class="gal-btn np" onclick="document.getElementById('rowFile_${idx}').click()" title="由相簿揀截圖">🖼️ 相簿</button>
+            <input type="file" id="rowCam_${idx}" accept="image/*" capture="environment" style="display:none" onchange="uploadRowPhoto(event, ${idx})">
+            <input type="file" id="rowFile_${idx}" accept="image/*" multiple style="display:none" onchange="uploadRowPhoto(event, ${idx})">
+          </div>
+        </div>
+        <div class="f">
+          <label>錯分件</label>
+          <input type="number" class="num w-mis" value="${r.mis||0}" oninput="recalc()">
+        </div>
+        <div class="f">
+          <label>問題件</label>
+          <input type="number" class="num w-prob" value="${r.prob||0}" oninput="recalc()">
+        </div>
+        <div class="f f-note-col">
+          <label>異常備註</label>
+          <input type="text" class="w-note" value="${r.note||''}" placeholder="單號 / 原因" oninput="saveDayData()">
+        </div>
+        <div class="f-act-col np">
+          <button type="button" class="del-btn" onclick="removeWorkerRow(${idx})">刪除</button>
+        </div>
+      </div>
+      ${imgs.length ? `<div class="mini-thumb-wrap">${thumbsHtml}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  document.getElementById('sumPhotoCnt').innerText = totalPics;
+}
+
+function uploadRowPhoto(e, rowIdx){
+  saveDayData();
+  const files = Array.from(e.target.files);
+  if(!files.length) return;
+  const dt = document.getElementById('repDate').value;
+  const aData = ensureDateRecord(dt).areas[currentArea];
+  if(!aData.rows[rowIdx].imgs) aData.rows[rowIdx].imgs = [];
+
+  files.forEach(file => {
+    compressImage(file, 680, (dataUrl) => {
+      aData.rows[rowIdx].imgs.push(dataUrl);
+      renderWorkerRows(aData.rows);
+      persistStorage();
+    });
+  });
+  e.target.value = '';
+}
+
+function removeRowPhoto(rowIdx, imgIdx){
+  saveDayData();
+  const dt = document.getElementById('repDate').value;
+  const aData = ensureDateRecord(dt).areas[currentArea];
+  aData.rows[rowIdx].imgs.splice(imgIdx, 1);
+  renderWorkerRows(aData.rows);
+  persistStorage();
+}
+
+function addWorkerRow(){
+  saveDayData();
+  const dt = document.getElementById('repDate').value;
+  const aData = ensureDateRecord(dt).areas[currentArea];
+  aData.rows.push({ name: '', del: 0, mis: 0, prob: 0, note: '', imgs: [] });
+  renderWorkerRows(aData.rows);
+  persistStorage();
+}
+
+function removeWorkerRow(idx){
+  saveDayData();
+  const dt = document.getElementById('repDate').value;
+  const aData = ensureDateRecord(dt).areas[currentArea];
+  aData.rows.splice(idx, 1);
+  if(!aData.rows.length) aData.rows.push({ name: '', del: 0, mis: 0, prob: 0, note: '', imgs: [] });
+  renderWorkerRows(aData.rows);
+  recalc();
+}
+
+function recalc(skipSave){
+  const inTot = +document.getElementById('inTotal').value || 0;
+  const inT3 = +document.getElementById('inT3').value || 0;
+  const inHold = +document.getElementById('inHold').value || 0;
+  const inRet = +document.getElementById('inReturn').value || 0;
+
+  let sumDel = 0, sumMis = 0, sumProb = 0, cnt = 0;
+  document.querySelectorAll('#workerRowsBody .w-card').forEach(card => {
+    const nm = card.querySelector('.w-name').value.trim();
+    const d = +card.querySelector('.w-del').value || 0;
+    const m = +card.querySelector('.w-mis').value || 0;
+    const p = +card.querySelector('.w-prob').value || 0;
+    if(nm || d > 0 || m > 0 || p > 0) cnt++;
+    sumDel += d; sumMis += m; sumProb += p;
+  });
+
+  document.getElementById('activeCourierCnt').innerText = cnt;
+  document.getElementById('sumDel').innerText = sumDel;
+  document.getElementById('sumMis').innerText = sumMis;
+  document.getElementById('sumProb').innerText = sumProb;
+
+  const remain = Math.max(0, inTot - sumDel - inHold - inRet);
+  document.getElementById('outRemain').value = remain;
+
+  const issueTot = sumMis + sumProb;
+  const rate = inTot > 0 ? Math.round((sumDel / inTot) * 100) : 0;
+
+  document.getElementById('kpiTotalIn').innerText = inTot;
+  document.getElementById('kpiT3').innerText = inT3;
+  document.getElementById('kpiDelivered').innerText = sumDel;
+  document.getElementById('kpiIssue').innerText = issueTot;
+  document.getElementById('kpiRate').innerText = rate + '%';
+
+  if(!skipSave) saveDayData();
+}
+
+function saveDayData(){
+  if(currentArea === 'ALL') return;
+  const dt = document.getElementById('repDate').value || getTodayStr();
+  const rec = ensureDateRecord(dt);
+  rec.leader = document.getElementById('leaderName').value;
+  const aData = rec.areas[currentArea];
+  const oldRows = aData.rows || [];
+
+  aData.inTotal = +document.getElementById('inTotal').value || 0;
+  aData.inT3 = +document.getElementById('inT3').value || 0;
+  aData.inHold = +document.getElementById('inHold').value || 0;
+  aData.inReturn = +document.getElementById('inReturn').value || 0;
+  aData.note = document.getElementById('areaNote').value;
+
+  const rows = [];
+  document.querySelectorAll('#workerRowsBody .w-card').forEach((card, i) => {
+    rows.push({
+      name: card.querySelector('.w-name').value,
+      del: +card.querySelector('.w-del').value || 0,
+      mis: +card.querySelector('.w-mis').value || 0,
+      prob: +card.querySelector('.w-prob').value || 0,
+      note: card.querySelector('.w-note').value,
+      imgs: (oldRows[i] && oldRows[i].imgs) ? oldRows[i].imgs : []
+    });
+  });
+  aData.rows = rows;
+  persistStorage();
+}
+
+function compressImage(file, maxW, callback){
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    const img = new Image();
+    img.onload = function(){
+      const canvas = document.createElement('canvas');
+      let w = img.width, h = img.height;
+      if(w > maxW){ h = Math.round(h * (maxW / w)); w = maxW; }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      callback(canvas.toDataURL('image/jpeg', 0.65));
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handlePhotoUpload(e){
+  const files = Array.from(e.target.files);
+  if(!files.length) return;
+  const dt = document.getElementById('repDate').value;
+  const aData = ensureDateRecord(dt).areas[currentArea];
+
+  files.forEach(file => {
+    compressImage(file, 720, (dataUrl) => {
+      aData.photos.push({ src: dataUrl, cap: '' });
+      renderPhotos(aData.photos);
+      persistStorage();
+    });
+  });
+  e.target.value = '';
+}
+
+function renderPhotos(photos){
+  const grid = document.getElementById('photoGrid');
+  if(!photos || !photos.length){
+    grid.innerHTML = '<div style="font-size:12px;color:#94a3b8;padding:6px">尚未上傳現場圖片</div>';
+    return;
+  }
+  grid.innerHTML = photos.map((p, idx) => `
+    <div class="photo-item">
+      <button type="button" class="photo-rm np" onclick="removePhoto(${idx})">✕</button>
+      <img src="${p.src}" onclick="window.open('${p.src}')">
+      <div class="photo-cap">
+        <input type="text" value="${p.cap||''}" placeholder="填寫單號/說明" oninput="updatePhotoCap(${idx}, this.value)" style="padding:3px;font-size:11px">
+      </div>
+    </div>
+  `).join('');
+}
+
+function updatePhotoCap(idx, val){
+  const dt = document.getElementById('repDate').value;
+  const aData = ensureDateRecord(dt).areas[currentArea];
+  if(aData.photos[idx]) aData.photos[idx].cap = val;
+  persistStorage();
+}
+
+function removePhoto(idx){
+  const dt = document.getElementById('repDate').value;
+  const aData = ensureDateRecord(dt).areas[currentArea];
+  aData.photos.splice(idx, 1);
+  renderPhotos(aData.photos);
+  persistStorage();
+}
+
+function renderAllSummary(){
+  const dt = document.getElementById('repDate').value || getTodayStr();
+  document.getElementById('summaryDateText').innerText = dt;
+  const rec = ensureDateRecord(dt);
+
+  let grandIn = 0, grandT3 = 0, grandDel = 0, grandHold = 0, grandMis = 0, grandProb = 0;
+  let tableHtml = `<div class="tbl-wrap"><table><thead><tr>
+    <th>區域</th><th class="num">總到貨</th><th class="num" style="color:#7c3aed">新增 T3</th><th class="num">已派件</th><th class="num">扣起/留倉</th><th class="num">錯分件</th><th class="num">問題件</th><th class="num">完成率</th>
+  </tr></thead><tbody>`;
+
+  AREAS.forEach(a => {
+    const d = rec.areas[a];
+    const del = (d.rows||[]).reduce((s,r)=>s+(+r.del||0), 0);
+    const mis = (d.rows||[]).reduce((s,r)=>s+(+r.mis||0), 0);
+    const prob = (d.rows||[]).reduce((s,r)=>s+(+r.prob||0), 0);
+    const inT = +d.inTotal || 0;
+    const inT3 = +d.inT3 || 0;
+    const hold = +d.inHold || 0;
+    const rate = inT > 0 ? Math.round((del/inT)*100) + '%' : '-';
+
+    grandIn += inT; grandT3 += inT3; grandDel += del; grandHold += hold; grandMis += mis; grandProb += prob;
+    tableHtml += `<tr>
+      <td><strong>${a}</strong></td>
+      <td class="num">${inT}</td>
+      <td class="num" style="color:#7c3aed;font-weight:700">${inT3}</td>
+      <td class="num" style="color:#059669;font-weight:700">${del}</td>
+      <td class="num">${hold}</td>
+      <td class="num" style="color:#d97706;font-weight:700">${mis}</td>
+      <td class="num" style="color:#dc2626;font-weight:700">${prob}</td>
+      <td class="num">${rate}</td>
+    </tr>`;
+  });
+
+  const gRate = grandIn > 0 ? Math.round((grandDel/grandIn)*100) + '%' : '-';
+  tableHtml += `<tr style="background:#eff6ff;font-weight:800;color:#1e3a8a">
+    <td>四區總計</td>
+    <td class="num">${grandIn}</td>
+    <td class="num" style="color:#7c3aed">${grandT3}</td>
+    <td class="num">${grandDel}</td>
+    <td class="num">${grandHold}</td>
+    <td class="num">${grandMis}</td>
+    <td class="num">${grandProb}</td>
+    <td class="num">${gRate}</td>
+  </tr></tbody></table></div>`;
+
+  document.getElementById('allSummaryContent').innerHTML = tableHtml;
+}
+
+function copyWhatsAppReport(){
+  if(currentArea !== 'ALL') saveDayData();
+  const dt = document.getElementById('repDate').value;
+  const rec = ensureDateRecord(dt);
+  const areasToExport = currentArea === 'ALL' ? AREAS : [currentArea];
+
+  let txt = `📦【Ming Yeung Logistics 每日報數】
+日期：${dt}${rec.leader ? ' ｜ 組長：'+rec.leader : ''}
+====================
+`;
+  areasToExport.forEach(a => {
+    const d = rec.areas[a];
+    const del = (d.rows||[]).reduce((s,r)=>s+(+r.del||0), 0);
+    const mis = (d.rows||[]).reduce((s,r)=>s+(+r.mis||0), 0);
+    const prob = (d.rows||[]).reduce((s,r)=>s+(+r.prob||0), 0);
+    txt += `
+📍【${a}】
+`;
+    txt += `到貨：${d.inTotal||0} ｜ T3：${d.inT3||0} ｜ 已派：${del} ｜ 留倉：${d.inHold||0} ｜ 退貨：${d.inReturn||0}
+`;
+    txt += `錯分件：${mis} ｜ 問題件：${prob}
+`;
+    (d.rows||[]).forEach(r => {
+      if(r.name.trim() || r.del > 0 || r.mis > 0 || r.prob > 0){
+        const picCnt = (r.imgs||[]).length;
+        txt += `  • ${r.name||'未填名'}：派 ${r.del||0}件` +
+               `${picCnt>0 ? ' [附派貨相'+picCnt+'張]' : ''}` +
+               `${r.mis>0 ? ' / 錯分 '+r.mis : ''}` +
+               `${r.prob>0 ? ' / 問題 '+r.prob : ''}` +
+               `${r.note ? ' ('+r.note+')' : ''}
+`;
+      }
+    });
+    if(d.note) txt += `備註：${d.note}
+`;
+  });
+
+  navigator.clipboard.writeText(txt).then(() => alert('報數報告已複製！可直接貼上發送至 WhatsApp 群組。'));
+}
+
+function exportAll(){
+  if(currentArea !== 'ALL') saveDayData();
+  const blob = new Blob([JSON.stringify(allReports, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `KMS_每日報數備份_${getTodayStr()}.json`;
+  a.click();
+}
+
+function importAll(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = function(ev){
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if(parsed){ allReports = parsed; persistStorage(); loadDayData(); alert('還原成功！'); }
+    } catch(err){ alert('檔案格式錯誤'); }
+  };
+  r.readAsText(file);
+  e.target.value = '';
+}
+
+window.onload = function(){
+  loadStorage();
+  document.getElementById('repDate').value = getTodayStr();
+  loadDayData();
+};
+</script>
+</body>
+</html>
