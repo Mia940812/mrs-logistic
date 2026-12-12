@@ -12,7 +12,7 @@ body{margin:0;padding:14px;background:#f1f5f9;color:#1e293b}
 .header-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px}
 .header h1{margin:0;font-size:21px;font-weight:800;letter-spacing:.3px}
 .header p{margin:5px 0 0;font-size:13px;opacity:.88}
-.sync-pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.sync-pill{background:rgba(16,185,129,.25);border:1px solid rgba(110,231,183,.5);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;color:#ecfdf5}
 
 .date-bar{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.2);flex-wrap:wrap;gap:10px}
 .date-ctrl{display:flex;align-items:center;gap:6px}
@@ -37,7 +37,6 @@ body{margin:0;padding:14px;background:#f1f5f9;color:#1e293b}
 .tag-sync{display:inline-block;margin-top:10px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;background:#dcfce7;color:#166534;align-self:flex-start}
 .tag-lock{display:inline-block;margin-top:10px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;align-self:flex-start}
 
-/* 密碼驗證彈窗 */
 .modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:999;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
 .modal-bg.show{display:flex}
 .modal-box{background:#fff;max-width:360px;width:100%;padding:24px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.3);text-align:center}
@@ -66,7 +65,7 @@ body{margin:0;padding:14px;background:#f1f5f9;color:#1e293b}
         <h1>Ming Yeung Logistics — 營運管理總控制台</h1>
         <p>PDD (東區 / TST) ・ SF (康怡 / 柴灣) 調度與營運中樞</p>
       </div>
-      <span class="sync-pill">🔄 排更・進度・報數 數據已互通</span>
+      <span class="sync-pill" id="cloudStatus">☁️ 雲端連線中...</span>
     </div>
     <div class="date-bar">
       <div class="date-ctrl">
@@ -74,7 +73,7 @@ body{margin:0;padding:14px;background:#f1f5f9;color:#1e293b}
         <input type="date" id="dashDate" onchange="refreshDashboard()">
         <button type="button" class="d-btn" onclick="shiftDashDate(1)">後一日 ▶</button>
       </div>
-      <button type="button" class="d-btn" onclick="refreshDashboard()">↻ 刷新即時數據</button>
+      <button type="button" class="d-btn" onclick="syncFromCloud()">↻ 立即同步雲端數據</button>
     </div>
   </div>
 
@@ -108,7 +107,7 @@ body{margin:0;padding:14px;background:#f1f5f9;color:#1e293b}
         <div class="nav-title">1. 每日排更及步兵檔案庫</div>
         <div class="nav-desc">逐日編排 WD / AM / PM / Off / SL / NL、臨時調區、管理步兵資料及本月出勤統計。</div>
       </div>
-      <span class="tag-sync">🔄 名單與排更自動同步至報數及進度表</span>
+      <span class="tag-sync">☁️ 雲端多機即時同步 ＋ 自動連動報數及進度表</span>
     </a>
 
     <a class="nav-card" href="work-progress.html">
@@ -117,16 +116,16 @@ body{margin:0;padding:14px;background:#f1f5f9;color:#1e293b}
         <div class="nav-title">2. 每日工作進度及圍欄車線</div>
         <div class="nav-desc">編排負責圍欄、地點屋苑、車線順序、點選步兵工作位置順序、追蹤到貨進度及獨立匯出 T3。</div>
       </div>
-      <span class="tag-sync">🔄 自動讀取排更步兵名單 ＋ T3 可同步報數</span>
+      <span class="tag-sync">☁️ 雲端多機即時同步 ＋ T3 可同步報數</span>
     </a>
 
     <a class="nav-card" href="daily-report.html">
       <div>
         <div class="nav-top-row"><span class="nav-icon">📦</span><span class="nav-arrow">➔</span></div>
         <div class="nav-title">3. 每日營運報數及異常件</div>
-        <div class="nav-desc">一鍵帶入今日當值步兵、填寫派貨件數、上傳步兵派貨截圖、紀錄 T3、錯分及問題件。</div>
+        <div class="nav-desc">一鍵帶入今日當值步兵、填寫派貨件數、即影/上傳派貨截圖、紀錄 T3、錯分及問題件。</div>
       </div>
-      <span class="tag-sync">🔄 自動帶入排更當值名單 ＋ 匯入進度表 T3</span>
+      <span class="tag-sync">☁️ 雲端多機即時同步（相片及報數即時互通）</span>
     </a>
 
     <button type="button" class="nav-card" onclick="openPayrollGate()">
@@ -140,7 +139,6 @@ body{margin:0;padding:14px;background:#f1f5f9;color:#1e293b}
   </div>
 </div>
 
-<!-- 控制台糧單密碼驗證彈窗 -->
 <div class="modal-bg" id="pwdModal">
   <div class="modal-box">
     <div class="m-icon">🔐</div>
@@ -156,18 +154,40 @@ body{margin:0;padding:14px;background:#f1f5f9;color:#1e293b}
 </div>
 
 <script>
+const FB_URL = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 const GATE_PWD = "Mia8880";
+
+let cacheRoster = null;
+let cacheReport = null;
+let cacheProg = null;
 
 function getTodayStr(){
   const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }  function shiftDashDate(offset){ const inp = document.getElementById('dashDate'); const d = new Date(inp.value \vert{}\vert{} getTodayStr()); d.setDate(d.getDate() + offset); inp.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  refreshDashboard();
 }
 
-function shiftDashDate(offset){
-  const inp = document.getElementById('dashDate');
-  const d = new Date(inp.value || getTodayStr());
-  d.setDate(d.getDate() + offset);
-  inp.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function loadLocalFallback(){
+  try {
+    const r = localStorage.getItem('kms_daily_roster_v2');
+    if(r) cacheRoster = JSON.parse(r);
+    const rep = localStorage.getItem('kms_daily_report_v3');
+    if(rep) cacheReport = JSON.parse(rep);
+    const p = localStorage.getItem('kms_daily_work_progress_v1');
+    if(p) cacheProg = JSON.parse(p);
+  } catch(e){}
+}
+
+async function syncFromCloud(){
+  const pill = document.getElementById('cloudStatus');
+  pill.innerText = '☁️ 正在同步雲端數據...';
+  try {
+    const [rRes, repRes, pRes] = await Promise.all([
+      fetch(`${FB_URL}/roster.json`), fetch(`${FB_URL}/report.json`),
+      fetch(`${FB_URL}/progress.json`) ]); const [rData, repData, pData] = await Promise.all([rRes.json(), repRes.json(), pRes.json()]); if(rData){ cacheRoster = rData; localStorage.setItem('kms_daily_roster_v2', JSON.stringify(rData)); } if(repData){ cacheReport = repData; try{ localStorage.setItem('kms_daily_report_v3', JSON.stringify(repData)); }catch(e){} } if(pData){ cacheProg = pData; localStorage.setItem('kms_daily_work_progress_v1', JSON.stringify(pData)); } const t = new Date().toTimeString().slice(0,5); pill.innerText = `☁️ 雲端已同步 (${t})`;
+  } catch(e){
+    pill.innerText = '⚠️ 離線模式 (顯示本機緩存)';
+  }
   refreshDashboard();
 }
 
@@ -175,61 +195,37 @@ function refreshDashboard(){
   const dt = document.getElementById('dashDate').value || getTodayStr();
   document.getElementById('dashDate').value = dt;
 
-  // 1. 讀取排更返工人數
   let workingCnt = 0, restCnt = 0;
-  try {
-    const rRaw = localStorage.getItem('kms_daily_roster_v2');
-    if(rRaw){
-      const rDb = JSON.parse(rRaw);
-      const dayMap = (rDb.daily && rDb.daily[dt]) ? rDb.daily[dt] : {};
-      (rDb.staff || []).forEach(s => {
-        const st = dayMap[s.id] ? dayMap[s.id].status : 'WD';
-        if(['WD','AM','PM','CUSTOM'].includes(st)) workingCnt++;
-        else restCnt++;
-      });
-    }
-  } catch(e){}
+  if(cacheRoster && Array.isArray(cacheRoster.staff)){
+    const dayMap = (cacheRoster.daily && cacheRoster.daily[dt]) ? cacheRoster.daily[dt] : {};
+    cacheRoster.staff.forEach(s => {
+      const st = dayMap[s.id] ? dayMap[s.id].status : 'WD';
+      if(['WD','AM','PM','CUSTOM'].includes(st)) workingCnt++;
+      else restCnt++;
+    });
+  }
 
-  // 2. 讀取報數派貨總數 & T3
   let delSum = 0, inSum = 0, repT3 = 0;
-  try {
-    const repRaw = localStorage.getItem('kms_daily_report_v3');
-    if(repRaw){
-      const repDb = JSON.parse(repRaw);
-      if(repDb[dt] && repDb[dt].areas){
-        Object.values(repDb[dt].areas).forEach(a => {
-          inSum += (+a.inTotal || 0);
-          repT3 += (+a.inT3 || 0);
-          (a.rows || []).forEach(r => delSum += (+r.del || 0));
-        });
-      }
-    }
-  } catch(e){}
+  if(cacheReport && cacheReport[dt] && cacheReport[dt].areas){
+    Object.values(cacheReport[dt].areas).forEach(a => {
+      inSum += (+a.inTotal || 0);
+      repT3 += (+a.inT3 || 0);
+      (a.rows || []).forEach(r => delSum += (+r.del || 0));
+    });
+  }
 
-  // 3. 讀取工作進度車線數 & T3
   let routeCnt = 0, doneCnt = 0, progT3 = 0;
-  try {
-    const pRaw = localStorage.getItem('kms_daily_work_progress_v1');
-    if(pRaw){
-      const pDb = JSON.parse(pRaw);
-      if(Array.isArray(pDb[dt])){
-        routeCnt = pDb[dt].length;
-        pDb[dt].forEach(it => {
-          if(it.status === '已完成') doneCnt++;
-          progT3 += (+it.t3Qty || 0);
-        });
-      }
-    }
-  } catch(e){}
+  if(cacheProg && Array.isArray(cacheProg[dt])){
+    routeCnt = cacheProg[dt].length;
+    cacheProg[dt].forEach(it => {
+      if(it.status === '已完成') doneCnt++;
+      progT3 += (+it.t3Qty || 0);
+    });
+  }
 
   const rate = inSum > 0 ? Math.round((delSum / inSum) * 100) : 0;
   document.getElementById('dWorking').innerText = workingCnt + ' 人';
-  document.getElementById('dWorkingSub').innerText = `休假/射波 ${restCnt} 人`;
-  document.getElementById('dDelivered').innerText = delSum + ' 件';
-  document.getElementById('dDeliveredSub').innerText = `總到貨 ${inSum} 件 (${rate}%)`;
-  document.getElementById('dT3').innerText = Math.max(repT3, progT3) + ' 件';
-  document.getElementById('dRoutes').innerText = routeCnt + ' 條';
-  document.getElementById('dRoutesSub').innerText = `已完成 ${doneCnt} 條`;
+  document.getElementById('dWorkingSub').innerText = `休假/射波 ${restCnt} 人`; document.getElementById('dDelivered').innerText = delSum + ' 件'; document.getElementById('dDeliveredSub').innerText = `總到貨 ${inSum} 件 (${rate}\%)`; document.getElementById('dT3').innerText = Math.max(repT3, progT3) + ' 件'; document.getElementById('dRoutes').innerText = routeCnt + ' 條'; document.getElementById('dRoutesSub').innerText = `已完成 ${doneCnt} 條`;
 }
 
 function openPayrollGate(){
@@ -257,7 +253,10 @@ function verifyPayrollGate(){
 
 window.onload = function(){
   document.getElementById('dashDate').value = getTodayStr();
+  loadLocalFallback();
   refreshDashboard();
+  syncFromCloud();
+  setInterval(syncFromCloud, 25000);
 };
 </script>
 </body>
