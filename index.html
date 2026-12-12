@@ -9,12 +9,13 @@
 body{margin:0;padding:16px;background:#f1f5f9;color:#1e293b}
 .wrap{max-width:860px;margin:auto}
 
-.login-overlay{position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:999}
-.login-box{background:#fff;border-radius:12px;padding:24px;max-width:360px;width:100%;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.3)}
+.login-overlay{position:fixed;inset:0;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:99999}
+.login-box{position:relative;z-index:100000;background:#fff;border-radius:12px;padding:24px;max-width:360px;width:100%;text-align:center;box-shadow:0 10px 25px rgba(0,0,0,.35)}
 .login-box h2{margin:0 0 6px;color:#1e3a8a;font-size:20px}
 .login-box p{margin:0 0 14px;color:#64748b;font-size:13px}
-.login-box input{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:6px;font-size:15px;margin-bottom:10px}
-.login-box button{width:100%;padding:11px;border:none;border-radius:6px;background:#1e3a8a;color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+.login-box input{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:6px;font-size:15px;margin-bottom:10px;background:#fff;color:#0f172a}
+.login-btn{width:100%;padding:12px;border:none;border-radius:6px;background:#1e3a8a;color:#fff;font-size:15px;font-weight:800;cursor:pointer;touch-action:manipulation}
+.login-btn:active{background:#172554}
 .err-msg{color:#dc2626;font-size:12px;margin-top:8px;min-height:16px;font-weight:700}
 
 .hero{background:linear-gradient(135deg,#1e3a8a,#0f172a);color:#fff;padding:20px;border-radius:12px;margin-bottom:16px;box-shadow:0 4px 12px rgba(30,58,138,.2)}
@@ -63,9 +64,9 @@ body{margin:0;padding:16px;background:#f1f5f9;color:#1e293b}
   <div class="login-box">
     <h2>🔒 營運系統獨立登入</h2>
     <p>請輸入個人組長／管理員帳號及密碼<br>（系統會自動記錄修改人員及時間）</p>
-    <input type="text" id="loginUser" placeholder="輸入帳號 (例如 AA001 / Mia)" autocomplete="username">
-    <input type="password" id="loginPwd" placeholder="輸入密碼" onkeydown="if(event.key==='Enter')doLogin()">
-    <button type="button" onclick="doLogin()">登入系統</button>
+    <input type="text" id="loginUser" placeholder="輸入帳號 (例如 AA001 / Mia)" autocomplete="username" autocapitalize="none">
+    <input type="password" id="loginPwd" placeholder="輸入密碼" autocomplete="current-password">
+    <button type="button" class="login-btn" id="loginSubmitBtn">登入系統</button>
     <div class="err-msg" id="loginErr"></div>
   </div>
 </div>
@@ -73,225 +74,4 @@ body{margin:0;padding:16px;background:#f1f5f9;color:#1e293b}
 <div class="wrap" id="mainWrap" style="display:none">
   <div class="hero">
     <h1>Ming Yeung Logistics Co., Ltd.</h1>
-    <p>PDD (東區 / TST) ・ SF (康怡 / 柴灣) 雲端同步營運管理系統</p>
-    <div class="user-bar">
-      <span>👤 目前登入：<strong id="curUserDisplay"></strong></span>
-      <button type="button" class="logout-btn" onclick="doLogout()">切換帳號 / 登出</button>
-    </div>
-  </div>
-
-  <div class="grid">
-    <a class="card" href="roster.html">
-      <div>
-        <div class="card-icon">📅</div>
-        <div class="card-title">1. 每日排更及步兵檔案庫</div>
-        <div class="card-desc">管理步兵出勤（WD/AM/PM/跨區兼任/Off/SL/NL）、調區及本月出勤統計。</div>
-      </div>
-      <span class="card-tag">雲端同步 ＋ 修改記錄</span>
-    </a>
-
-    <a class="card" href="work-progress.html">
-      <div>
-        <div class="card-icon">🚚</div>
-        <div class="card-title">2. 每日工作進度及圍欄車線</div>
-        <div class="card-desc">編排圍欄地點、車線順序、點選當值步兵工作位置、T3 數量及進度狀態。</div>
-      </div>
-      <span class="card-tag">雲端同步 ＋ 修改記錄</span>
-    </a>
-
-    <a class="card" href="daily-report.html">
-      <div>
-        <div class="card-icon">📦</div>
-        <div class="card-title">3. 每日營運報數及拍照存檔</div>
-        <div class="card-desc">匯入當值步兵、記錄各區到貨、T3 數、派件數、即影即有派貨相及異常件。</div>
-      </div>
-      <span class="card-tag">自動帶入登入組長名</span>
-    </a>
-
-    <a class="card boss-only" id="payrollCard" href="payroll.html" style="display:none">
-      <div>
-        <div class="card-icon">💰</div>
-        <div class="card-title">4. 步兵外包合約服務費結算單</div>
-        <div class="card-desc">計算日薪/周薪/月薪、PDD+SF 分開計件、罰款、借糧及電子簽名（僅 Mia 專屬管理員可見）。</div>
-      </div>
-      <span class="card-tag">Mia 專屬糧單系統</span>
-    </a>
-  </div>
-
-  <div id="bossAdminSection" style="display:none">
-    <div class="panel">
-      <h3>
-        <span>👥 組長獨立帳號及密碼管理（雲端即時生效）</span>
-        <button type="button" class="btn" onclick="addAccountRow()">+ 新增組長帳號</button>
-      </h3>
-      <div style="font-size:12px;color:#64748b;margin-bottom:8px">每個組長使用獨立帳號登入後，系統會自動標記是哪一位組長修改資料，且組長不可查看糧單。</div>
-      <div id="accountsContainer"></div>
-      <button type="button" class="btn btn-green" style="margin-top:8px" onclick="saveAccounts()">💾 儲存並同步所有帳號設定</button>
-    </div>
-
-    <div class="panel">
-      <h3>
-        <span>📜 組長操作修改紀錄日誌（最近 100 條）</span>
-        <button type="button" class="btn" style="padding:4px 8px;font-size:11px" onclick="loadAuditLogs()">↻ 刷新紀錄</button>
-      </h3>
-      <div class="log-list" id="auditLogList">
-        <div style="padding:12px;color:#94a3b8;font-size:12px">讀取操作紀錄中...</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-const FB_URL = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
-const AUTH_KEY = "kms_logged_in_user_v1";
-const ACC_CACHE_KEY = "kms_accounts_cache_v2";
-
-const DEFAULT_ACCOUNTS = [
-  { username: "mia", password: "888", displayName: "Mia 專屬管理員", role: "boss" },
-  { username: "AA001", password: "888", displayName: "黃景鴻 A組長", role: "leader" },
-  { username: "BB001", password: "888", displayName: "許俊華 B組長", role: "leader" },
-  { username: "CC001", password: "888", displayName: "黃展豪 C組長", role: "leader" }
-];
-
-let accounts = [];
-
-async function syncAccountsFromCloud(){
-  try {
-    const cached = localStorage.getItem(ACC_CACHE_KEY);
-    if(cached) accounts = JSON.parse(cached);
-  } catch(e){}
-  if(!Array.isArray(accounts) || !accounts.length) accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
-
-  try {
-    const res = await fetch(`${FB_URL}/accounts.json`);
-    const data = await res.json();
-    if(Array.isArray(data) && data.length > 0){
-      accounts = data;
-      localStorage.setItem(ACC_CACHE_KEY, JSON.stringify(accounts));
-    } else {
-      await fetch(`${FB_URL}/accounts.json`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(accounts)
-      });
-    }
-  } catch(e){}
-}
-
-async function doLogin(){
-  const u = document.getElementById('loginUser').value.trim().toLowerCase();
-  const p = document.getElementById('loginPwd').value.trim();
-  const errEl = document.getElementById('loginErr');
-  if(!u || !p){ errEl.innerText = '請輸入帳號及密碼'; return; }
-
-  errEl.innerText = '驗證中...';
-  await syncAccountsFromCloud();
-  const found = accounts.find(a => a.username.toLowerCase() === u && a.password === p);
-  if(!found){
-    errEl.innerText = '帳號或密碼錯誤，請重試';
-    return;
-  }
-  localStorage.setItem(AUTH_KEY, JSON.stringify(found));
-  errEl.innerText = '';
-  initLoggedInView(found);
-}
-
-function doLogout(){
-  localStorage.removeItem(AUTH_KEY);
-  location.reload();
-}
-
-function initLoggedInView(user){
-  document.getElementById('loginOverlay').style.display = 'none';
-  document.getElementById('mainWrap').style.display = 'block';
-  document.getElementById('curUserDisplay').innerText = `${user.displayName} (${user.username})`;
-
-  if(user.role === 'boss'){
-    document.getElementById('payrollCard').style.display = 'flex';
-    document.getElementById('bossAdminSection').style.display = 'block';
-    renderAccountsAdmin();
-    loadAuditLogs();
-  } else {
-    document.getElementById('payrollCard').style.display = 'none';
-    document.getElementById('bossAdminSection').style.display = 'none';
-  }
-}
-
-function renderAccountsAdmin(){
-  const box = document.getElementById('accountsContainer');
-  box.innerHTML = accounts.map((a, idx) => `
-    <div class="acc-row">
-      <input type="text" value="${a.displayName}" placeholder="顯示名稱 (如: 黃景鴻 A組長)" onchange="accounts[${idx}].displayName=this.value.trim()">
-      <input type="text" value="${a.username}" placeholder="登入帳號" ${a.role==='boss'?'readonly':''} onchange="accounts[${idx}].username=this.value.trim()">
-      <input type="text" value="${a.password}" placeholder="登入密碼" onchange="accounts[${idx}].password=this.value.trim()">
-      <select onchange="accounts[${idx}].role=this.value" ${a.role==='boss'?'disabled':''}>
-        <option value="leader" ${a.role==='leader'?'selected':''}>組長 (無糧單)</option>
-        <option value="boss" ${a.role==='boss'?'selected':''}>管理員 (全權)</option>
-      </select>
-      ${a.role==='boss' ? '<span style="font-size:11px;color:#64748b">管理員</span>' : `<button type="button" class="btn btn-red" onclick="removeAccountRow(${idx})">刪除</button>`}
-    </div>
-  `).join('');
-}
-
-function addAccountRow(){
-  accounts.push({ username: 'DD001', password: '888', displayName: '新組長', role: 'leader' });
-  renderAccountsAdmin();
-}
-
-function removeAccountRow(idx){
-  if(confirm('確定刪除此組長帳號嗎？')){
-    accounts.splice(idx, 1);
-    renderAccountsAdmin();
-  }
-}
-
-async function saveAccounts(){
-  try {
-    localStorage.setItem(ACC_CACHE_KEY, JSON.stringify(accounts));
-    await fetch(`${FB_URL}/accounts.json`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(accounts)
-    });
-    alert('所有帳號及密碼已儲存並同步到雲端！');
-  } catch(e){
-    alert('雲端儲存失敗，請檢查網絡連線');
-  }
-}
-
-async function loadAuditLogs(){
-  const box = document.getElementById('auditLogList');
-  try {
-    const res = await fetch(`${FB_URL}/auditLogs.json`);
-    const data = await res.json();
-    if(!data || typeof data !== 'object'){
-      box.innerHTML = '<div style="padding:12px;color:#94a3b8;font-size:12px">暫無組長修改紀錄</div>';
-      return;
-    }
-    const list = Object.values(data).sort((a,b) => (b.ts || 0) - (a.ts || 0)).slice(0, 100);
-    box.innerHTML = list.map(item => `
-      <div class="log-item">
-        <span class="log-time">${item.timeStr || ''}</span>
-        <span class="log-who ${item.role==='boss'?'is-boss':''}">${item.who || '未知'}</span>
-        <span class="log-mod">[${item.module || ''}]</span>
-        <span class="log-act">${item.action || ''}</span>
-      </div>
-    `).join('');
-  } catch(e){
-    box.innerHTML = '<div style="padding:12px;color:#dc2626;font-size:12px">讀取紀錄失敗</div>';
-  }
-}
-
-window.onload = async function(){
-  await syncAccountsFromCloud();
-  try {
-    const saved = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
-    if(saved && saved.username){
-      const valid = accounts.find(a => a.username.toLowerCase() === saved.username.toLowerCase() && a.password === saved.password);
-      if(valid){
-        initLoggedInView(valid);
-        return;
-      }
-    }
-  } catch(e){}
-};
+    <p>PDD (東區 / TST) ・
