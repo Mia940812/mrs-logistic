@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ming Yeung Logistics - 營運管理總控制台</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
+body{margin:0;padding:14px;background:#f1f5f9;color:#1e293b}
+.wrap{max-width:880px;margin:auto}
+.header{background:linear-gradient(135deg,#0f172a 0%,#1e3a8a 60%,#1d4ed8 100%);color:#fff;padding:22px;border-radius:14px;margin-bottom:16px;box-shadow:0 6px 18px rgba(30,58,138,.22)}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px}
+.header h1{margin:0;font-size:21px;font-weight:800;letter-spacing:.3px}
+.header p{margin:5px 0 0;font-size:13px;opacity:.88}
+.sync-pill{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
+
+.date-bar{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.2);flex-wrap:wrap;gap:10px}
+.date-ctrl{display:flex;align-items:center;gap:6px}
+.date-ctrl input{padding:6px 10px;border-radius:6px;border:none;font-weight:800;color:#1e3a8a;font-size:14px;background:#fff}
+.d-btn{background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:6px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.d-btn:hover{background:rgba(255,255,255,.3)}
+
+.live-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.l-card{background:#fff;padding:14px 10px;border-radius:12px;border:1px solid #cbd5e1;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.l-num{font-size:24px;font-weight:800;color:#1e3a8a}
+.l-lbl{font-size:12px;color:#475569;font-weight:700;margin-top:4px}
+.l-sub{font-size:10px;color:#94a3b8;margin-top:2px}
+
+.nav-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.nav-card{display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;background:#fff;border:2px solid #e2e8f0;border-radius:12px;padding:18px;transition:all .15s;box-shadow:0 2px 8px rgba(0,0,0,.05);cursor:pointer;text-align:left}
+.nav-card:hover{border-color:#1e3a8a;transform:translateY(-2px);box-shadow:0 6px 16px rgba(30,58,138,.12)}
+.nav-top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.nav-icon{font-size:28px}
+.nav-arrow{font-size:16px;color:#94a3b8;font-weight:800}
+.nav-title{font-size:17px;font-weight:800;color:#0f172a;margin-bottom:5px}
+.nav-desc{font-size:12.5px;color:#475569;line-height:1.55}
+.tag-sync{display:inline-block;margin-top:10px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;background:#dcfce7;color:#166534;align-self:flex-start}
+.tag-lock{display:inline-block;margin-top:10px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;align-self:flex-start}
+
+/* 密碼驗證彈窗 */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:999;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
+.modal-bg.show{display:flex}
+.modal-box{background:#fff;max-width:360px;width:100%;padding:24px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.3);text-align:center}
+.m-icon{font-size:36px;margin-bottom:8px}
+.m-title{font-size:18px;font-weight:800;color:#1e3a8a;margin-bottom:4px}
+.m-sub{font-size:12px;color:#64748b;margin-bottom:14px}
+.m-inp{width:100%;padding:11px 12px;font-size:16px;border:2px solid #cbd5e1;border-radius:8px;text-align:center;font-weight:700;letter-spacing:1px;margin-bottom:10px}
+.m-inp:focus{outline:none;border-color:#1e3a8a}
+.m-btns{display:flex;gap:8px}
+.m-btn{flex:1;padding:10px;border:none;border-radius:8px;font-size:14px;font-weight:800;cursor:pointer}
+.m-btn-ok{background:#1e3a8a;color:#fff}
+.m-btn-cancel{background:#e2e8f0;color:#334155}
+.m-err{color:#dc2626;font-size:12px;font-weight:700;margin-top:8px;min-height:18px}
+
+@media(max-width:620px){
+  .live-grid{grid-template-columns:repeat(2,1fr)}
+  .nav-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <h1>Ming Yeung Logistics — 營運管理總控制台</h1>
+        <p>PDD (東區 / TST) ・ SF (康怡 / 柴灣) 調度與營運中樞</p>
+      </div>
+      <span class="sync-pill">🔄 排更・進度・報數 數據已互通</span>
+    </div>
+    <div class="date-bar">
+      <div class="date-ctrl">
+        <button type="button" class="d-btn" onclick="shiftDashDate(-1)">◀ 前一日</button>
+        <input type="date" id="dashDate" onchange="refreshDashboard()">
+        <button type="button" class="d-btn" onclick="shiftDashDate(1)">後一日 ▶</button>
+      </div>
+      <button type="button" class="d-btn" onclick="refreshDashboard()">↻ 刷新即時數據</button>
+    </div>
+  </div>
+
+  <div class="live-grid">
+    <div class="l-card">
+      <div class="l-num" id="dWorking" style="color:#059669">0 人</div>
+      <div class="l-lbl">當日返工步兵</div>
+      <div class="l-sub" id="dWorkingSub">WD / AM / PM</div>
+    </div>
+    <div class="l-card">
+      <div class="l-num" id="dDelivered">0 件</div>
+      <div class="l-lbl">全區已派貨總數</div>
+      <div class="l-sub" id="dDeliveredSub">完成率 0%</div>
+    </div>
+    <div class="l-card">
+      <div class="l-num" id="dT3" style="color:#7c3aed">0 件</div>
+      <div class="l-lbl">當日新增 T3 總數</div>
+      <div class="l-sub">進度表 / 報數同步</div>
+    </div>
+    <div class="l-card">
+      <div class="l-num" id="dRoutes" style="color:#d97706">0 條</div>
+      <div class="l-lbl">圍欄車線編排數</div>
+      <div class="l-sub" id="dRoutesSub">已完成 0 條</div>
+    </div>
+  </div>
+
+  <div class="nav-grid">
+    <a class="nav-card" href="roster.html">
+      <div>
+        <div class="nav-top-row"><span class="nav-icon">📅</span><span class="nav-arrow">➔</span></div>
+        <div class="nav-title">1. 每日排更及步兵檔案庫</div>
+        <div class="nav-desc">逐日編排 WD / AM / PM / Off / SL / NL、臨時調區、管理步兵資料及本月出勤統計。</div>
+      </div>
+      <span class="tag-sync">🔄 名單與排更自動同步至報數及進度表</span>
+    </a>
+
+    <a class="nav-card" href="work-progress.html">
+      <div>
+        <div class="nav-top-row"><span class="nav-icon">🚚</span><span class="nav-arrow">➔</span></div>
+        <div class="nav-title">2. 每日工作進度及圍欄車線</div>
+        <div class="nav-desc">編排負責圍欄、地點屋苑、車線順序、點選步兵工作位置順序、追蹤到貨進度及獨立匯出 T3。</div>
+      </div>
+      <span class="tag-sync">🔄 自動讀取排更步兵名單 ＋ T3 可同步報數</span>
+    </a>
+
+    <a class="nav-card" href="daily-report.html">
+      <div>
+        <div class="nav-top-row"><span class="nav-icon">📦</span><span class="nav-arrow">➔</span></div>
+        <div class="nav-title">3. 每日營運報數及異常件</div>
+        <div class="nav-desc">一鍵帶入今日當值步兵、填寫派貨件數、上傳步兵派貨截圖、紀錄 T3、錯分及問題件。</div>
+      </div>
+      <span class="tag-sync">🔄 自動帶入排更當值名單 ＋ 匯入進度表 T3</span>
+    </a>
+
+    <button type="button" class="nav-card" onclick="openPayrollGate()">
+      <div>
+        <div class="nav-top-row"><span class="nav-icon">💰</span><span class="nav-arrow">🔒</span></div>
+        <div class="nav-title">4. 步兵月結糧單系統</div>
+        <div class="nav-desc">原版獨立薪金結算系統（不與日常數據互通，需管理員密碼權限方可進入）。</div>
+      </div>
+      <span class="tag-lock">🔐 需密碼權限進入（專屬管理員）</span>
+    </button>
+  </div>
+</div>
+
+<!-- 控制台糧單密碼驗證彈窗 -->
+<div class="modal-bg" id="pwdModal">
+  <div class="modal-box">
+    <div class="m-icon">🔐</div>
+    <div class="m-title">進入糧單系統權限驗證</div>
+    <div class="m-sub">此為私人財務專區，請輸入管理員密碼</div>
+    <input type="password" id="gatePwdInput" class="m-inp" placeholder="請輸入密碼" onkeydown="if(event.key==='Enter') verifyPayrollGate()">
+    <div class="m-btns">
+      <button type="button" class="m-btn m-btn-cancel" onclick="closePayrollGate()">取消</button>
+      <button type="button" class="m-btn m-btn-ok" onclick="verifyPayrollGate()">確認進入</button>
+    </div>
+    <div class="m-err" id="gatePwdErr"></div>
+  </div>
+</div>
+
+<script>
+const GATE_PWD = "Mia8880";
+
+function getTodayStr(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function shiftDashDate(offset){
+  const inp = document.getElementById('dashDate');
+  const d = new Date(inp.value || getTodayStr());
+  d.setDate(d.getDate() + offset);
+  inp.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  refreshDashboard();
+}
+
+function refreshDashboard(){
+  const dt = document.getElementById('dashDate').value || getTodayStr();
+  document.getElementById('dashDate').value = dt;
+
+  // 1. 讀取排更返工人數
+  let workingCnt = 0, restCnt = 0;
+  try {
+    const rRaw = localStorage.getItem('kms_daily_roster_v2');
+    if(rRaw){
+      const rDb = JSON.parse(rRaw);
+      const dayMap = (rDb.daily && rDb.daily[dt]) ? rDb.daily[dt] : {};
+      (rDb.staff || []).forEach(s => {
+        const st = dayMap[s.id] ? dayMap[s.id].status : 'WD';
+        if(['WD','AM','PM','CUSTOM'].includes(st)) workingCnt++;
+        else restCnt++;
+      });
+    }
+  } catch(e){}
+
+  // 2. 讀取報數派貨總數 & T3
+  let delSum = 0, inSum = 0, repT3 = 0;
+  try {
+    const repRaw = localStorage.getItem('kms_daily_report_v3');
+    if(repRaw){
+      const repDb = JSON.parse(repRaw);
+      if(repDb[dt] && repDb[dt].areas){
+        Object.values(repDb[dt].areas).forEach(a => {
+          inSum += (+a.inTotal || 0);
+          repT3 += (+a.inT3 || 0);
+          (a.rows || []).forEach(r => delSum += (+r.del || 0));
+        });
+      }
+    }
+  } catch(e){}
+
+  // 3. 讀取工作進度車線數 & T3
+  let routeCnt = 0, doneCnt = 0, progT3 = 0;
+  try {
+    const pRaw = localStorage.getItem('kms_daily_work_progress_v1');
+    if(pRaw){
+      const pDb = JSON.parse(pRaw);
+      if(Array.isArray(pDb[dt])){
+        routeCnt = pDb[dt].length;
+        pDb[dt].forEach(it => {
+          if(it.status === '已完成') doneCnt++;
+          progT3 += (+it.t3Qty || 0);
+        });
+      }
+    }
+  } catch(e){}
+
+  const rate = inSum > 0 ? Math.round((delSum / inSum) * 100) : 0;
+  document.getElementById('dWorking').innerText = workingCnt + ' 人';
+  document.getElementById('dWorkingSub').innerText = `休假/射波 ${restCnt} 人`;
+  document.getElementById('dDelivered').innerText = delSum + ' 件';
+  document.getElementById('dDeliveredSub').innerText = `總到貨 ${inSum} 件 (${rate}%)`;
+  document.getElementById('dT3').innerText = Math.max(repT3, progT3) + ' 件';
+  document.getElementById('dRoutes').innerText = routeCnt + ' 條';
+  document.getElementById('dRoutesSub').innerText = `已完成 ${doneCnt} 條`;
+}
+
+function openPayrollGate(){
+  document.getElementById('gatePwdInput').value = '';
+  document.getElementById('gatePwdErr').innerText = '';
+  document.getElementById('pwdModal').classList.add('show');
+  setTimeout(() => document.getElementById('gatePwdInput').focus(), 80);
+}
+
+function closePayrollGate(){
+  document.getElementById('pwdModal').classList.remove('show');
+}
+
+function verifyPayrollGate(){
+  const val = document.getElementById('gatePwdInput').value;
+  if(val === GATE_PWD){
+    closePayrollGate();
+    window.location.href = 'settlement-v5.html';
+  } else {
+    document.getElementById('gatePwdErr').innerText = '❌ 密碼錯誤，無權進入糧單系統';
+    document.getElementById('gatePwdInput').value = '';
+    document.getElementById('gatePwdInput').focus();
+  }
+}
+
+window.onload = function(){
+  document.getElementById('dashDate').value = getTodayStr();
+  refreshDashboard();
+};
+</script>
+</body>
+</html>
