@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
 body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
-.wrap{max-width:960px;margin:auto;background:#fff;padding:16px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.wrap{max-width:980px;margin:auto;background:#fff;padding:16px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
 .nav{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
 .pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
 .pill.cur{background:#1e3a8a;color:#fff}
@@ -26,13 +26,16 @@ input,select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-siz
 .btn-slate{background:#475569}
 .btn-red{background:#dc2626}
 .btn-out{background:#fff;color:#1e3a8a;border:1px solid #93c5fd}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}
 .kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center}
-.kpi-t{font-size:12px;font-weight:800;color:#1e3a8a}
+.kpi.rest-kpi{background:#fffbeb;border-color:#fcd34d}
+.kpi-t{font-size:11px;font-weight:800;color:#1e3a8a}
 .kpi-n{font-size:18px;font-weight:800;color:#059669;margin-top:2px}
+.kpi.rest-kpi .kpi-n{color:#b45309}
 .sec{border:1px solid #cbd5e1;border-radius:8px;margin-bottom:12px;overflow:hidden}
 .sec-hd{background:#1e3a8a;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;font-weight:800;font-size:13px}
 .sec-hd.sf{background:#0f172a}
+.sec-hd.rest{background:#b45309}
 .row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-bottom:1px solid #e2e8f0;flex-wrap:wrap}
 .info{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-width:150px;flex:1}
 .tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#e2e8f0;color:#334155;font-weight:700}
@@ -41,19 +44,20 @@ input,select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-siz
 .pay-d{background:#dcfce7;color:#166534}
 .split-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#ede9fe;color:#5b21b6;font-weight:800}
 .ctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
 .card{border:1px solid #cbd5e1;border-radius:8px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:6px}
-.c-meta{font-size:12px;color:#475569;line-height:1.5}
+.c-meta{font-size:12px;color:#475569;line-height:1.55}
 table{width:100%;border-collapse:collapse}
 th,td{border:1px solid #cbd5e1;padding:6px;text-align:center;font-size:12px}
 th{background:#f8fafc;color:#1e3a8a}
 .modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:99;align-items:center;justify-content:center;padding:12px}
 .modal-bg.show{display:flex}
-.modal{background:#fff;border-radius:8px;max-width:420px;width:100%;padding:16px;max-height:90vh;overflow-y:auto}
+.modal{background:#fff;border-radius:8px;max-width:460px;width:100%;padding:16px;max-height:92vh;overflow-y:auto}
 .frow{margin-bottom:8px}
 .frow label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:3px}
 .frow input,.frow select{width:100%}
-@media(max-width:600px){.kpis{grid-template-columns:repeat(2,1fr)}.ctrl{width:100%;justify-content:flex-start}}
+.sub-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:6px;padding:10px;margin-bottom:8px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.ctrl{width:100%;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -71,7 +75,7 @@ th{background:#f8fafc;color:#1e3a8a}
   <div class="hd">
     <div>
       <div class="co">Ming Yeung Logistics — 每日排更系統</div>
-      <div style="font-size:12px;color:#475569">PDD (東區 / TST) ・ SF (康怡 / 柴灣) ・ 身份證・計糧週期・備註</div>
+      <div style="font-size:12px;color:#475569">PDD (東區 / TST) ・ SF (康怡 / 柴灣) ・ 休息板塊・出糧戶口</div>
     </div>
     <div style="display:flex;gap:6px;align-items:center">
       <button type="button" class="btn btn-out" style="padding:4px 8px;font-size:11px" onclick="pullCloud()">↻ 刷新雲端</button>
@@ -104,6 +108,7 @@ th{background:#f8fafc;color:#1e3a8a}
       <div class="kpi"><div class="kpi-t">PDD - TST</div><div class="kpi-n" id="c_PDD-TST">0 人</div></div>
       <div class="kpi"><div class="kpi-t">SF - 康怡</div><div class="kpi-n" id="c_SF-康怡">0 人</div></div>
       <div class="kpi"><div class="kpi-t">SF - 柴灣</div><div class="kpi-n" id="c_SF-柴灣">0 人</div></div>
+      <div class="kpi rest-kpi"><div class="kpi-t">💤 休息</div><div class="kpi-n" id="c_休息">0 人</div></div>
     </div>
 
     <div id="areasBox"></div>
@@ -131,20 +136,54 @@ th{background:#f8fafc;color:#1e3a8a}
     <h3 id="modalTitle" style="margin:0 0 10px;color:#1e3a8a">新增步兵</h3>
     <div class="frow"><label>姓名 *</label><input type="text" id="mName" placeholder="輸入姓名"></div>
     <div class="frow"><label>身份證號碼</label><input type="text" id="mIdNo" placeholder="例如 A123456(7)"></div>
-    <div class="frow"><label>區域</label>
+    <div class="frow"><label>預設區域</label>
       <select id="mArea">
         <option value="PDD-東區">PDD - 東區</option>
         <option value="PDD-TST">PDD - TST</option>
         <option value="SF-康怡">SF - 康怡</option>
         <option value="SF-柴灣">SF - 柴灣</option>
+        <option value="休息">休息</option>
       </select>
     </div>
     <div class="frow"><label>職級</label>
       <select id="mType"><option value="FT">FT (全職)</option><option value="PT">PT (兼職)</option><option value="替更">替更</option></select>
     </div>
-    <div class="frow"><label>計糧方式</label>
+    <div class="frow"><label>計糧週期</label>
       <select id="mPay"><option value="月薪糧">月薪糧</option><option value="星期糧">星期糧</option><option value="日薪">日薪</option></select>
     </div>
+
+    <div class="sub-box">
+      <div class="frow" style="margin-bottom:6px">
+        <label style="color:#1e3a8a">出糧戶口方式</label>
+        <select id="mPayoutMethod" onchange="togglePayoutFields()">
+          <option value="現金">現金</option>
+          <option value="Alipay">Alipay</option>
+          <option value="FPS">FPS</option>
+          <option value="銀行轉賬">銀行轉賬</option>
+        </select>
+      </div>
+
+      <div id="bankSelectBox" style="display:none" class="frow">
+        <label>選擇銀行</label>
+        <select id="mBankName" onchange="toggleOtherBank()">
+          <option value="恒生銀行 024">恒生銀行 024</option>
+          <option value="滙豐銀行 004">滙豐銀行 004</option>
+          <option value="中國銀行 012">中國銀行 012</option>
+          <option value="其他銀行">其他銀行</option>
+        </select>
+      </div>
+
+      <div id="otherBankBox" style="display:none" class="frow">
+        <label>其他銀行備註 *</label>
+        <input type="text" id="mOtherBank" placeholder="請填寫銀行名稱或分行備註">
+      </div>
+
+      <div id="acctNoBox" style="display:none" class="frow">
+        <label>戶口號碼 / 賬號</label>
+        <input type="text" id="mAcctNo" placeholder="輸入銀行戶口號碼 / FPS 號碼 / Alipay 賬號">
+      </div>
+    </div>
+
     <div class="frow"><label>電話</label><input type="tel" id="mPhone" placeholder="聯絡電話"></div>
     <div class="frow"><label>備註</label><input type="text" id="mNote" placeholder="步兵檔案備註"></div>
     <div style="display:flex;gap:8px;margin-top:12px">
@@ -156,13 +195,38 @@ th{background:#f8fafc;color:#1e3a8a}
 
 <script>
 const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
-const AREAS = ["PDD-東區","PDD-TST","SF-康怡","SF-柴灣"];
+const WORK_AREAS = ["PDD-東區","PDD-TST","SF-康怡","SF-柴灣"];
+const ALL_BOARDS = ["PDD-東區","PDD-TST","SF-康怡","SF-柴灣","休息"];
 let user = { username:"guest", displayName:"操作人員", role:"leader" };
-let db = { staff:[{id:"w1",name:"示範步兵A",idNo:"",area:"PDD-東區",type:"FT",payCycle:"月薪糧",phone:"",note:""}], daily:{} };
+let db = { staff:[{id:"w1",name:"示範步兵A",idNo:"",area:"PDD-東區",type:"FT",payCycle:"月薪糧",payoutMethod:"現金",bankName:"",otherBank:"",acctNo:"",phone:"",note:""}], daily:{} };
 let editIdx = -1;
 
 function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function pCls(p){ return p==="星期糧"?"pay-w":(p==="日薪"?"pay-d":"pay-m"); }
+
+function formatPayoutText(s){
+  const m = s.payoutMethod || "現金";
+  if(m === "現金") return "現金";
+  let label = m;
+  if(m === "銀行轉賬"){
+    const b = s.bankName || "銀行轉賬";
+    label = (b === "其他銀行" && s.otherBank) ? `其他銀行 (${s.otherBank})` : b;
+  }
+  return s.acctNo ? `${label}・戶口：${s.acctNo}` : label;
+}
+
+function togglePayoutFields(){
+  const m = document.getElementById("mPayoutMethod").value;
+  document.getElementById("bankSelectBox").style.display = (m === "銀行轉賬") ? "block" : "none";
+  document.getElementById("acctNoBox").style.display = (m !== "現金") ? "block" : "none";
+  toggleOtherBank();
+}
+
+function toggleOtherBank(){
+  const m = document.getElementById("mPayoutMethod").value;
+  const b = document.getElementById("mBankName").value;
+  document.getElementById("otherBankBox").style.display = (m === "銀行轉賬" && b === "其他銀行") ? "block" : "none";
+}
 
 function save(act){
   try{ localStorage.setItem("kms_daily_roster_v2", JSON.stringify(db)); }catch(e){}
@@ -182,7 +246,15 @@ function pullCloud(){
   fetch(FB+"/roster.json").then(r=>r.json()).then(d=>{
     if(d && Array.isArray(d.staff)){
       db = d; if(!db.daily) db.daily={};
-      db.staff.forEach(s=>{ if(!s.payCycle) s.payCycle="月薪糧"; if(s.idNo===undefined) s.idNo=""; if(s.note===undefined) s.note=""; });
+      db.staff.forEach(s=>{
+        if(!s.payCycle) s.payCycle="月薪糧";
+        if(!s.payoutMethod) s.payoutMethod="現金";
+        if(s.idNo===undefined) s.idNo="";
+        if(s.bankName===undefined) s.bankName="恒生銀行 024";
+        if(s.otherBank===undefined) s.otherBank="";
+        if(s.acctNo===undefined) s.acctNo="";
+        if(s.note===undefined) s.note="";
+      });
       try{ localStorage.setItem("kms_daily_roster_v2", JSON.stringify(db)); }catch(e){}
       document.getElementById("saveStatus").innerText = "☁️ 雲端最新";
       renderDaily();
@@ -192,9 +264,17 @@ function pullCloud(){
 
 function getRec(dt, s){
   if(!db.daily[dt]) db.daily[dt]={};
-  if(!db.daily[dt][s.id]) db.daily[dt][s.id]={area:s.area,status:"WD",note:"",extraShifts:[]};
+  if(!db.daily[dt][s.id]){
+    const defBoard = ALL_BOARDS.includes(s.area) ? s.area : "PDD-東區";
+    db.daily[dt][s.id]={area:defBoard,status:(defBoard==="休息"?"OFF":"WD"),note:"",extraShifts:[]};
+  }
   if(!Array.isArray(db.daily[dt][s.id].extraShifts)) db.daily[dt][s.id].extraShifts=[];
   return db.daily[dt][s.id];
+}
+
+function getEffectiveBoard(r){
+  if(["OFF","SL","NL"].includes(r.status) || r.area === "休息") return "休息";
+  return WORK_AREAS.includes(r.area) ? r.area : "PDD-東區";
 }
 
 function showTab(n){
@@ -218,26 +298,32 @@ function renderDaily(){
   document.getElementById("sCnt").innerText = db.staff.length;
   document.getElementById("wkDay").innerText = "星期" + ["日","一","二","三","四","五","六"][new Date(dt).getDay()];
 
-  const grp = {"PDD-東區":[],"PDD-TST":[],"SF-康怡":[],"SF-柴灣":[]};
+  const grp = {"PDD-東區":[],"PDD-TST":[],"SF-康怡":[],"SF-柴灣":[],"休息":[]};
   db.staff.forEach(s=>{
     const r = getRec(dt, s);
-    grp[AREAS.includes(r.area)?r.area:s.area].push({s,r,ex:-1});
-    r.extraShifts.forEach((x,i)=>grp[AREAS.includes(x.area)?x.area:"SF-康怡"].push({s,r:x,ex:i}));
+    grp[getEffectiveBoard(r)].push({s,r,ex:-1});
+    r.extraShifts.forEach((x,i)=>{
+      const b = (["OFF","SL","NL"].includes(x.status) || x.area==="休息") ? "休息" : (WORK_AREAS.includes(x.area)?x.area:"SF-康怡");
+      grp[b].push({s,r:x,ex:i});
+    });
   });
 
   let html = "";
-  AREAS.forEach(a=>{
+  ALL_BOARDS.forEach(a=>{
     const list = grp[a];
-    const act = list.filter(x=>["WD","AM","PM"].includes(x.r.status)).length;
-    document.getElementById("c_"+a).innerText = act + " 人";
-    html += `<div class="sec"><div class="sec-hd ${a.startsWith("SF")?"sf":""}"><span>📍 ${a}</span><span>當值：${act} 人</span></div>`;
-    if(!list.length) html += `<div style="padding:10px;color:#94a3b8;font-size:12px">暫無步兵</div>`;
+    const isRest = (a === "休息");
+    const cnt = isRest ? list.length : list.filter(x=>["WD","AM","PM"].includes(x.r.status)).length;
+    document.getElementById("c_"+a).innerText = cnt + " 人";
+    const hdCls = isRest ? "rest" : (a.startsWith("SF") ? "sf" : "");
+    html += `<div class="sec"><div class="sec-hd ${hdCls}"><span>${isRest?"💤 ":"📍 "}${a}</span><span>${isRest?"休息人數：":"當值："}${cnt} 人</span></div>`;
+    if(!list.length) html += `<div style="padding:10px;color:#94a3b8;font-size:12px">${isRest?"暫無休息步兵":"暫無步兵"}</div>`;
     list.forEach(x=>{
       const pc = x.s.payCycle || "月薪糧";
       html += `<div class="row"><div class="info"><strong>${x.s.name}</strong><span class="tag">${x.s.type}</span><span class="tag ${pCls(pc)}">${pc}</span>${x.ex>=0?'<span class="split-tag">跨區</span>':''}</div><div class="ctrl">`+
-        `<select onchange="updRec('${dt}','${x.s.id}',${x.ex},'area',this.value)">${AREAS.map(k=>`<option value="${k}"${x.r.area===k?" selected":""}>${k}</option>`).join("")}</select>`+
+        `<select onchange="updRec('${dt}','${x.s.id}',${x.ex},'area',this.value)">${ALL_BOARDS.map(k=>`<option value="${k}"${getEffectiveBoard(x.r)===k?" selected":""}>${k}</option>`).join("")}</select>`+
         `<select onchange="updRec('${dt}','${x.s.id}',${x.ex},'status',this.value)">${["WD","AM","PM","OFF","SL","NL"].map(k=>`<option value="${k}"${x.r.status===k?" selected":""}>${k}</option>`).join("")}</select>`+
         `<input type="text" value="${x.r.note||""}" placeholder="當日備註" style="width:110px" onchange="updRec('${dt}','${x.s.id}',${x.ex},'note',this.value)">`+
+        (!isRest ? `<button type="button" class="btn btn-out" style="padding:4px 7px;font-size:11px" onclick="moveToRest('${dt}','${x.s.id}',${x.ex})">移去休息</button>` : `<button type="button" class="btn btn-out" style="padding:4px 7px;font-size:11px" onclick="moveBackWork('${dt}','${x.s.id}',${x.ex})">調返出勤</button>`)+
         (x.ex<0?`<button type="button" class="btn btn-out" style="padding:4px 7px;font-size:11px" onclick="addEx('${dt}','${x.s.id}')">+跨區</button>`:`<button type="button" class="btn btn-red" style="padding:4px 7px;font-size:11px" onclick="rmEx('${dt}','${x.s.id}',${x.ex})">刪</button>`)+
       `</div></div>`;
     });
@@ -248,11 +334,35 @@ function renderDaily(){
 
 function updRec(dt, id, ex, k, v){
   const s = db.staff.find(x=>x.id===id), r = getRec(dt, s), t = ex>=0?r.extraShifts[ex]:r;
-  t[k] = v; save(`(${dt}) ${s.name} ${k}→${v}`); if(k!=="note") renderDaily();
+  t[k] = v;
+  if(k === "area" && v === "休息" && ["WD","AM","PM"].includes(t.status)) t.status = "OFF";
+  if(k === "area" && v !== "休息" && ["OFF","SL","NL"].includes(t.status)) t.status = "WD";
+  if(k === "status" && ["OFF","SL","NL"].includes(v)) t.area = "休息";
+  if(k === "status" && ["WD","AM","PM"].includes(v) && t.area === "休息") t.area = WORK_AREAS.includes(s.area)?s.area:"PDD-東區";
+  save(`(${dt}) ${s.name} ${k}→${v}`);
+  if(k!=="note") renderDaily();
 }
+
+function moveToRest(dt, id, ex){
+  const s = db.staff.find(x=>x.id===id), r = getRec(dt, s), t = ex>=0?r.extraShifts[ex]:r;
+  t.area = "休息";
+  if(["WD","AM","PM"].includes(t.status)) t.status = "OFF";
+  save(`(${dt}) ${s.name} 移入休息`);
+  renderDaily();
+}
+
+function moveBackWork(dt, id, ex){
+  const s = db.staff.find(x=>x.id===id), r = getRec(dt, s), t = ex>=0?r.extraShifts[ex]:r;
+  const target = WORK_AREAS.includes(s.area) ? s.area : "PDD-東區";
+  t.area = target;
+  if(["OFF","SL","NL"].includes(t.status)) t.status = "WD";
+  save(`(${dt}) ${s.name} 調返 ${target}`);
+  renderDaily();
+}
+
 function addEx(dt, id){
   const s = db.staff.find(x=>x.id===id), r = getRec(dt, s);
-  r.extraShifts.push({area:AREAS.find(a=>a!==r.area)||"SF-康怡",status:"PM",note:"跨區"});
+  r.extraShifts.push({area:WORK_AREAS.find(a=>a!==r.area)||"SF-康怡",status:"PM",note:"跨區"});
   save(`(${dt}) ${s.name} 新增跨區`); renderDaily();
 }
 function rmEx(dt, id, ex){
@@ -273,7 +383,8 @@ function renderStaff(){
         `</div>`+
       `</div>`+
       `<div class="c-meta">`+
-        `<div>📍 區域：${s.area}</div>`+
+        `<div>📍 預設板塊：${s.area}</div>`+
+        `<div>💳 出糧戶口：${formatPayoutText(s)}</div>`+
         `<div>🪪 身份證：${s.idNo||"-"}</div>`+
         `<div>📞 電話：${s.phone||"-"}</div>`+
         `<div>📝 備註：${s.note||"-"}</div>`+
@@ -294,9 +405,9 @@ function renderStat(){
         if(["WD","AM","PM"].includes(st)) wd++; else if(st==="OFF") off++; else if(st==="SL") sl++; else if(st==="NL") nl++;
       }
     });
-    return `<tr><td><strong>${s.name}</strong></td><td>${s.idNo||"-"}</td><td>${s.area}</td><td>${s.payCycle||"月薪糧"}</td><td>${wd}</td><td>${off}</td><td>${sl}</td><td>${nl}</td><td>${s.note||""}</td></tr>`;
+    return `<tr><td><strong>${s.name}</strong></td><td>${s.idNo||"-"}</td><td>${formatPayoutText(s)}</td><td>${s.payCycle||"月薪糧"}</td><td>${wd}</td><td>${off}</td><td>${sl}</td><td>${nl}</td><td>${s.note||""}</td></tr>`;
   }).join("");
-  document.getElementById("statBox").innerHTML = `<table><thead><tr><th>姓名</th><th>身份證</th><th>區域</th><th>計糧</th><th>出勤</th><th>Off</th><th>SL</th><th>NL</th><th>備註</th></tr></thead><tbody>${rows}</tbody></table>`;
+  document.getElementById("statBox").innerHTML = `<table><thead><tr><th>姓名</th><th>身份證</th><th>出糧戶口</th><th>計糧</th><th>出勤</th><th>Off</th><th>SL</th><th>NL</th><th>備註</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function openModal(idx){
@@ -309,6 +420,10 @@ function openModal(idx){
     document.getElementById("mArea").value = s.area || "PDD-東區";
     document.getElementById("mType").value = s.type || "FT";
     document.getElementById("mPay").value = s.payCycle || "月薪糧";
+    document.getElementById("mPayoutMethod").value = s.payoutMethod || "現金";
+    document.getElementById("mBankName").value = s.bankName || "恒生銀行 024";
+    document.getElementById("mOtherBank").value = s.otherBank || "";
+    document.getElementById("mAcctNo").value = s.acctNo || "";
     document.getElementById("mPhone").value = s.phone || "";
     document.getElementById("mNote").value = s.note || "";
   }else{
@@ -318,9 +433,14 @@ function openModal(idx){
     document.getElementById("mArea").value = "PDD-東區";
     document.getElementById("mType").value = "FT";
     document.getElementById("mPay").value = "月薪糧";
+    document.getElementById("mPayoutMethod").value = "現金";
+    document.getElementById("mBankName").value = "恒生銀行 024";
+    document.getElementById("mOtherBank").value = "";
+    document.getElementById("mAcctNo").value = "";
     document.getElementById("mPhone").value = "";
     document.getElementById("mNote").value = "";
   }
+  togglePayoutFields();
   document.getElementById("mBg").classList.add("show");
 }
 
@@ -329,12 +449,21 @@ function closeModal(){ document.getElementById("mBg").classList.remove("show"); 
 function saveStaffModal(){
   const nm = document.getElementById("mName").value.trim();
   if(!nm) return alert("請填姓名");
+  const payoutMethod = document.getElementById("mPayoutMethod").value;
+  const bankName = (payoutMethod === "銀行轉賬") ? document.getElementById("mBankName").value : "";
+  const otherBank = (payoutMethod === "銀行轉賬" && bankName === "其他銀行") ? document.getElementById("mOtherBank").value.trim() : "";
+  const acctNo = (payoutMethod !== "現金") ? document.getElementById("mAcctNo").value.trim() : "";
+
   const data = {
     name: nm,
     idNo: document.getElementById("mIdNo").value.trim(),
     area: document.getElementById("mArea").value,
     type: document.getElementById("mType").value,
     payCycle: document.getElementById("mPay").value,
+    payoutMethod: payoutMethod,
+    bankName: bankName,
+    otherBank: otherBank,
+    acctNo: acctNo,
     phone: document.getElementById("mPhone").value.trim(),
     note: document.getElementById("mNote").value.trim()
   };
@@ -342,11 +471,11 @@ function saveStaffModal(){
     const oldName = db.staff[editIdx].name;
     db.staff[editIdx] = Object.assign({}, db.staff[editIdx], data);
     closeModal();
-    save(`編輯步兵資料：${oldName} → ${nm} (${data.payCycle})`);
+    save(`編輯步兵資料：${oldName} → ${nm} (${formatPayoutText(data)})`);
   }else{
     db.staff.push(Object.assign({ id: "w_" + Date.now() }, data));
     closeModal();
-    save(`新增步兵：${nm} (${data.payCycle})`);
+    save(`新增步兵：${nm} (${formatPayoutText(data)})`);
   }
   renderDaily();
   renderStaff();
@@ -360,9 +489,9 @@ function copyYest(){
 
 function copyWA(){
   const dt=document.getElementById("wDate").value; let t=`📅【每日更表】${dt}\n`;
-  AREAS.forEach(a=>{
-    t+=`\n📍${a}\n`;
-    db.staff.forEach(s=>{ const r=getRec(dt,s); if(r.area===a) t+=`• ${s.name} [${s.payCycle||"月薪糧"}]：${r.status}${r.note?" ("+r.note+")":""}\n`; });
+  ALL_BOARDS.forEach(a=>{
+    t+=`\n${a==="休息"?"💤":"📍"}${a}\n`;
+    db.staff.forEach(s=>{ const r=getRec(dt,s); if(getEffectiveBoard(r)===a) t+=`• ${s.name} [${s.payCycle||"月薪糧"}]：${r.status}${r.note?" ("+r.note+")":""}\n`; });
   });
   if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>alert("已複製！")); else alert(t);
 }
