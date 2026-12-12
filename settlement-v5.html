@@ -17,6 +17,7 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:13px}
 .badge{font-size:11px;color:#059669;background:#ecfdf5;padding:4px 8px;border-radius:4px;font-weight:700}
 .restore-bar{background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .top-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;background:#f8fafc;padding:10px;border-radius:8px;border:1px solid #cbd5e1}
+.paid-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;background:#ecfdf5;border:1px solid #6ee7b7;padding:10px;border-radius:8px}
 .f{display:flex;flex-direction:column}
 .f label{font-size:11px;font-weight:700;color:#475569;margin-bottom:3px}
 input,select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:12px;background:#fff;width:100%}
@@ -34,8 +35,11 @@ th{background:#eff6ff;color:#1e3a8a;font-weight:800}
 .sig-wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 canvas.sig{width:100%;height:95px;border:1px dashed #94a3b8;border-radius:6px;background:#fff;touch-action:none}
 .hist-item{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:8px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.p-tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:4px}
+.p-yes{background:#dcfce7;color:#166534}
+.p-no{background:#fee2e2;color:#b91c1c}
 @media print{.nav,.no-print,.restore-bar,.hist-sec{display:none!important}body{background:#fff;padding:0}.wrap{box-shadow:none;padding:0}}
-@media(max-width:680px){.top-grid,.adj-grid,.sig-wrap{grid-template-columns:1fr}}
+@media(max-width:680px){.top-grid,.paid-grid,.adj-grid,.sig-wrap{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -95,6 +99,27 @@ canvas.sig{width:100%;height:95px;border:1px dashed #94a3b8;border-radius:6px;ba
     <div class="f"><label>結算單號</label><input type="text" id="slipNo" placeholder="例如：202612-01"></div>
   </div>
 
+  <div class="paid-grid">
+    <div class="f">
+      <label style="color:#065f46">已出糧狀態</label>
+      <select id="paidStatus">
+        <option value="未出糧">未出糧</option>
+        <option value="已出糧">✅ 已出糧</option>
+      </select>
+    </div>
+    <div class="f">
+      <label style="color:#065f46">已出糧日期</label>
+      <input type="date" id="paidDate">
+    </div>
+    <div class="f">
+      <label style="color:#065f46">步兵確認狀態</label>
+      <select id="workerConfirm">
+        <option value="未確認">待步兵確認</option>
+        <option value="步兵已確認">✅ 步兵已確認</option>
+      </select>
+    </div>
+  </div>
+
   <div class="no-print" style="margin-bottom:8px;display:flex;gap:6px;flex-wrap:wrap">
     <button type="button" class="btn" onclick="addSlipRow()">+ 新增結算項目行</button>
     <button type="button" class="btn btn-out" onclick="loadFromRoster()">📥 帶入排更步兵資料</button>
@@ -139,7 +164,7 @@ canvas.sig{width:100%;height:95px;border:1px dashed #94a3b8;border-radius:6px;ba
 
   <div class="sig-wrap">
     <div>
-      <div style="font-size:12px;font-weight:700;margin-bottom:4px">外包步兵簽署（可手寫）</div>
+      <div style="font-size:12px;font-weight:700;margin-bottom:4px">外包步兵簽署 / 確認（可手寫）</div>
       <canvas class="sig" id="sigWorker"></canvas>
       <button type="button" class="btn btn-out no-print" style="padding:3px 8px;font-size:11px;margin-top:4px" onclick="clearSig('sigWorker')">清除簽名</button>
     </div>
@@ -191,10 +216,7 @@ function applyAreaMode(){
 }
 
 function renderRows(){
-  if(!slipRows.length){
-    addSlipRow();
-    return;
-  }
+  if(!slipRows.length){ addSlipRow(); return; }
   document.getElementById("slipTbody").innerHTML = slipRows.map((r,i)=>{
     const sub = (+r.qty||0) * (+r.rate||0);
     return `<tr>`+
@@ -236,6 +258,9 @@ function collectFormData(){
     restStatus: document.getElementById("restStatus").value,
     payMethod: document.getElementById("payMethod").value,
     slipNo: document.getElementById("slipNo").value.trim(),
+    paidStatus: document.getElementById("paidStatus").value,
+    paidDate: document.getElementById("paidDate").value,
+    workerConfirm: document.getElementById("workerConfirm").value,
     rows: JSON.parse(JSON.stringify(slipRows)),
     carFee: +document.getElementById("carFee").value || 0,
     bonusFee: +document.getElementById("bonusFee").value || 0,
@@ -262,7 +287,7 @@ function saveSettlementRecord(){
     .then(()=>document.getElementById("saveStatus").innerText="☁️ 已存雲端")
     .catch(()=>document.getElementById("saveStatus").innerText="⚠️ 已存本機");
   renderSavedSlips();
-  alert(`已儲存「${data.wName}」結算單（實付 $${data.grandTotal.toFixed(2)}）！`);
+  alert(`已儲存「${data.wName}」結算單（${data.paidStatus}・${data.workerConfirm}・實付 $${data.grandTotal.toFixed(2)}）！`);
 }
 
 function loadSlipById(id){
@@ -277,6 +302,9 @@ function loadSlipById(id){
   document.getElementById("restStatus").value = s.restStatus || "正常出勤";
   document.getElementById("payMethod").value = s.payMethod || "FPS 轉數快";
   document.getElementById("slipNo").value = s.slipNo || "";
+  document.getElementById("paidStatus").value = s.paidStatus || "未出糧";
+  document.getElementById("paidDate").value = s.paidDate || "";
+  document.getElementById("workerConfirm").value = s.workerConfirm || "未確認";
   document.getElementById("carFee").value = s.carFee || 0;
   document.getElementById("bonusFee").value = s.bonusFee || 0;
   document.getElementById("fineFee").value = s.fineFee || 0;
@@ -302,6 +330,9 @@ function newBlankSlip(){
   currentSlipId = null;
   document.getElementById("wName").value = "";
   document.getElementById("slipNo").value = "";
+  document.getElementById("paidStatus").value = "未出糧";
+  document.getElementById("paidDate").value = "";
+  document.getElementById("workerConfirm").value = "未確認";
   document.getElementById("carFee").value = 0;
   document.getElementById("bonusFee").value = 0;
   document.getElementById("fineFee").value = 0;
@@ -320,26 +351,30 @@ function renderSavedSlips(){
     box.innerHTML = `<div style="padding:12px;color:#94a3b8;font-size:12px">暫無已儲存糧單紀錄</div>`;
     return;
   }
-  box.innerHTML = savedSlips.map(s=>`
-    <div class="hist-item">
-      <div>
-        <strong>${s.wName||"未填姓名"}</strong> ・ <span style="color:#475569">${s.payType||""} (${s.dStart||""} ~ ${s.dEnd||""})</span>
-        <div style="font-size:11px;color:#64748b;margin-top:2px">實付：<strong style="color:#059669">$${(+s.grandTotal||0).toFixed(2)}</strong> ・ 支付：${s.payMethod||""} ・ 儲存時間：${s.savedAt||""}</div>
+  box.innerHTML = savedSlips.map(s=>{
+    const isPaid = s.paidStatus === "已出糧";
+    const isConf = s.workerConfirm === "步兵已確認";
+    return `
+      <div class="hist-item">
+        <div>
+          <strong>${s.wName||"未填姓名"}</strong> ・ <span style="color:#475569">${s.payType||""} (${s.dStart||""} ~ ${s.dEnd||""})</span>
+          <span class="p-tag ${isPaid?"p-yes":"p-no"}">${isPaid?("✅ 已出糧"+(s.paidDate?" "+s.paidDate:"")):"未出糧"}</span>
+          <span class="p-tag ${isConf?"p-yes":"p-no"}">${isConf?"✅ 步兵已確認":"待步兵確認"}</span>
+          <div style="font-size:11px;color:#64748b;margin-top:2px">實付：<strong style="color:#059669">$${(+s.grandTotal||0).toFixed(2)}</strong> ・ 支付：${s.payMethod||""} ・ 儲存時間：${s.savedAt||""}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="loadSlipById('${s.id}')">載入修改</button>
+          <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="deleteSlipById('${s.id}')">刪</button>
+        </div>
       </div>
-      <div style="display:flex;gap:6px">
-        <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="loadSlipById('${s.id}')">載入修改</button>
-        <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="deleteSlipById('${s.id}')">刪</button>
-      </div>
-    </div>
-  `).join("");
+    `;
+  }).join("");
 }
 
 function scanAllLegacyStorage(){
   const msgEl = document.getElementById("restoreMsg");
   msgEl.innerText = "🔍 正在掃描本機及雲端舊資料...";
   const namesSet = new Set();
-
-  // 1. 掃描 localStorage 所有 key
   const foundSlips = [];
   try{
     for(let i=0;i<localStorage.length;i++){
@@ -348,38 +383,25 @@ function scanAllLegacyStorage(){
       if(!raw) continue;
       let parsed = null;
       try{ parsed = JSON.parse(raw); }catch(e){ continue; }
-      if(k === SLIP_KEY && Array.isArray(parsed)){
-        parsed.forEach(x=>foundSlips.push(x));
-      }
-      if(parsed && Array.isArray(parsed.staff)){
-        parsed.staff.forEach(st=>{ if(st && st.name) namesSet.add(st.name); });
-      }
+      if(k === SLIP_KEY && Array.isArray(parsed)) parsed.forEach(x=>foundSlips.push(x));
+      if(parsed && Array.isArray(parsed.staff)) parsed.staff.forEach(st=>{ if(st && st.name) namesSet.add(st.name); });
       if(Array.isArray(parsed)){
         parsed.forEach(item=>{
-          if(item && (item.grandTotal !== undefined || item.wName || item.rows)){
-            foundSlips.push(item);
-          }
+          if(item && (item.grandTotal !== undefined || item.wName || item.rows)) foundSlips.push(item);
           if(item && item.name) namesSet.add(item.name);
         });
       }
     }
   }catch(e){}
 
-  // 2. 掃描 Firebase roster 同 settlementSlips
   Promise.all([
     fetch(FB+"/roster.json").then(r=>r.json()).catch(()=>null),
     fetch(FB+"/settlementSlips.json").then(r=>r.json()).catch(()=>null)
   ]).then(([rosterData, cloudSlips])=>{
-    if(rosterData && Array.isArray(rosterData.staff)){
-      rosterData.staff.forEach(st=>{ if(st && st.name) namesSet.add(st.name); });
-    }
+    if(rosterData && Array.isArray(rosterData.staff)) rosterData.staff.forEach(st=>{ if(st && st.name) namesSet.add(st.name); });
     if(cloudSlips && typeof cloudSlips === "object"){
-      Object.values(cloudSlips).forEach(cs=>{
-        if(cs && (cs.wName || cs.grandTotal !== undefined)) foundSlips.push(cs);
-      });
+      Object.values(cloudSlips).forEach(cs=>{ if(cs && (cs.wName || cs.grandTotal !== undefined)) foundSlips.push(cs); });
     }
-
-    // 合併去重
     const map = {};
     foundSlips.forEach((s,idx)=>{
       const key = s.id || ((s.wName||"")+"_"+(s.dStart||"")+"_"+idx);
@@ -387,11 +409,8 @@ function scanAllLegacyStorage(){
     });
     savedSlips = Object.values(map).sort((a,b)=>(b.id||"").localeCompare(a.id||""));
     try{ localStorage.setItem(SLIP_KEY, JSON.stringify(savedSlips)); }catch(e){}
-
-    // 填入步兵下拉選單提示
     document.getElementById("workerDatalist").innerHTML = Array.from(namesSet).map(n=>`<option value="${n}">`).join("");
     renderSavedSlips();
-
     msgEl.innerText = `✅ 已還原：找到 ${savedSlips.length} 份已存結算單、${namesSet.size} 位步兵姓名（輸入步兵名時可揀選）`;
   });
 }
