@@ -115,9 +115,7 @@ function todayStr() {
 
 function calcTotal() {
   let sum = 0;
-  document.querySelectorAll(".r-amt").forEach(function(i) {
-    sum += (+i.value || 0);
-  });
+  document.querySelectorAll(".r-amt").forEach(function(i) { sum += (+i.value || 0); });
   document.getElementById("totalAmt").innerText = "$" + sum.toFixed(2);
   return sum;
 }
@@ -139,11 +137,7 @@ function addRow(cat, desc, amt) {
     '<button type="button" class="btn-red">刪</button>';
 
   div.querySelector(".r-amt").addEventListener("input", calcTotal);
-  div.querySelector(".btn-red").addEventListener("click", function() {
-    div.remove();
-    calcTotal();
-  });
-
+  div.querySelector(".btn-red").addEventListener("click", function() { div.remove(); calcTotal(); });
   document.getElementById("rowsBox").appendChild(div);
   calcTotal();
 }
@@ -158,21 +152,124 @@ function renderImgs() {
     img.src = src;
     const del = document.createElement("span");
     del.innerText = "×";
-    del.addEventListener("click", function() {
-      draftImgs.splice(i, 1);
-      renderImgs();
-    });
-    wrap.appendChild(img);
-    wrap.appendChild(del);
-    box.appendChild(wrap);
+    del.addEventListener("click", function() { draftImgs.splice(i, 1); renderImgs(); });
+    wrap.appendChild(img); wrap.appendChild(del); box.appendChild(wrap);
   });
 }
 
 function onFiles(e) {
-  const files = Array.from((e.target && e.target.files) || []);
-  files.forEach(function(file) {
+  Array.from((e.target && e.target.files) || []).forEach(function(file) {
     const r = new FileReader();
     r.onload = function(ev) {
       const img = new Image();
       img.onload = function() {
-        
+        const c = document.createElement("canvas");
+        let w = img.width, h = img.height;
+        if (w > 640) { h = Math.round(h * 640 / w); w = 640; }
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        draftImgs.push(c.toDataURL("image/jpeg", 0.6));
+        renderImgs();
+      };
+      img.src = ev.target.result;
+    };
+    r.readAsDataURL(file);
+  });
+  if (e.target) e.target.value = "";
+}
+
+function buildClaimObj() {
+  const items = [];
+  document.querySelectorAll(".item-row").forEach(function(row) {
+    const cat = row.querySelector(".r-cat").value;
+    const desc = row.querySelector(".r-desc").value.trim();
+    const amt = +row.querySelector(".r-amt").value || 0;
+    if (desc || amt > 0) items.push({ cat: cat, desc: desc, amt: amt });
+  });
+  return {
+    id: "CLM_" + Date.now(),
+    date: document.getElementById("cDate").value || todayStr(),
+    area: document.getElementById("cArea").value,
+    who: curUser.displayName,
+    items: items,
+    total: calcTotal(),
+    note: document.getElementById("cNote").value.trim(),
+    imgs: draftImgs.slice()
+  };
+}
+
+function renderClaims() {
+  const box = document.getElementById("listBox");
+  if (!claims || !claims.length) { box.innerHTML = '<div style="color:#94a3b8;font-size:12px">暫無紀錄</div>'; return; }
+  box.innerHTML = claims.slice(0, 20).map(function(c) {
+    const itemTxt = (c.items || []).map(function(x) { return x.cat + ": " + (x.desc || "-") + " ($" + (+x.amt || 0).toFixed(2) + ")"; }).join(" / ");
+    return '<div class="rec-card"><div style="display:flex;justify-content:space-between;font-weight:800"><span>' + (c.date || "") + " ・ " + (c.area || "") + " ・ " + (c.who || "") + '</span><span style="color:#059669">$' + (+c.total || 0).toFixed(2) + '</span></div>' +
+      (itemTxt ? '<div style="color:#475569;margin-top:4px">' + itemTxt + '</div>' : "") +
+      (c.note ? '<div style="color:#64748b;margin-top:2px">備註：' + c.note + '</div>' : "") + '</div>';
+  }).join("");
+}
+
+async function submitClaim() {
+  const obj = buildClaimObj();
+  if (obj.total <= 0 && obj.items.length === 0) { alert("請先填寫報銷項目及金額"); return; }
+  claims.unshift(obj);
+  try { localStorage.setItem(CLAIM_KEY, JSON.stringify(claims)); } catch (e) {}
+  renderClaims();
+  draftImgs = []; renderImgs(); document.getElementById("cNote").value = ""; document.getElementById("rowsBox").innerHTML = ""; addRow();
+  document.getElementById("syncTag").innerText = "☁️ 同步中...";
+  try {
+    await fetch(FB_URL + "/claims/" + obj.id + ".json", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj) });
+    await fetch(FB_URL + "/auditLogs.json", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        ts: Date.now(), timeStr: todayStr() + " " + new Date().toTimeString().slice(0, 5),
+        who: curUser.displayName + " (" + curUser.username + ")", role: curUser.role, module: "Claim 錢",
+        action: "(" + obj.date + ") [" + obj.area + "] 提交報銷 $" + obj.total.toFixed(2)
+      })
+    });
+    document.getElementById("syncTag").innerText = "☁️ 已同步雲端";
+  } catch (e) { document.getElementById("syncTag").innerText = "⚠️ 已存本機"; }
+  alert("已提交 Claim $" + obj.total.toFixed(2) + "！");
+}
+
+function copyClaimText() {
+  const obj = buildClaimObj();
+  let t = "🧾【報銷 Claim 申請】\n日期：" + obj.date + "｜區域：" + obj.area + "｜申請人：" + obj.who + "\n";
+  obj.items.forEach(function(x) { t += "• [" + x.cat + "] " + (x.desc || "開支") + "：$" + x.amt.toFixed(2) + "\n"; });
+  t += "合計：$" + obj.total.toFixed(2) + (obj.note ? "\n備註：" + obj.note : "");
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function() { alert("已複製報銷內容！"); }).catch(function() { alert(t); });
+  else alert(t);
+}
+
+async function loadClaims() {
+  try { const local = JSON.parse(localStorage.getItem(CLAIM_KEY) || "null"); if (Array.isArray(local)) claims = local; } catch (e) {}
+  renderClaims();
+  try {
+    const res = await fetch(FB_URL + "/claims.json");
+    const data = await res.json();
+    if (data && typeof data === "object") {
+      claims = Object.values(data).sort(function(a, b) { return String(b.id || "").localeCompare(String(a.id || "")); });
+      try { localStorage.setItem(CLAIM_KEY, JSON.stringify(claims)); } catch (e) {}
+      renderClaims();
+    }
+  } catch (e) {}
+}
+
+(function initPage() {
+  try { const u = JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); if (u && u.displayName) curUser = u; } catch (e) {}
+  document.getElementById("userBadge").innerText = "👤 " + curUser.displayName;
+  document.getElementById("cWho").value = curUser.displayName;
+  document.getElementById("cDate").value = todayStr();
+  document.getElementById("addRowBtn").addEventListener("click", function() { addRow(); });
+  document.getElementById("camBtn").addEventListener("click", function() { document.getElementById("camInp").click(); });
+  document.getElementById("galBtn").addEventListener("click", function() { document.getElementById("galInp").click(); });
+  document.getElementById("camInp").addEventListener("change", onFiles);
+  document.getElementById("galInp").addEventListener("change", onFiles);
+  document.getElementById("submitBtn").addEventListener("click", submitClaim);
+  document.getElementById("copyBtn").addEventListener("click", copyClaimText);
+  addRow();
+  loadClaims();
+})();
+</script>
+</body>
+</html>
