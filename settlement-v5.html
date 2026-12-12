@@ -16,6 +16,8 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
 .co-en{font-size:16px;font-weight:800;color:#1e3a8a}
 .co-zh{font-size:14px;font-weight:700;color:#334155;margin-top:2px}
 .io-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.sync-bar{background:#fefce8;border:1px solid #facc15;border-radius:8px;padding:10px;margin-bottom:12px}
+.sync-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:8px}
 .top-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-bottom:12px}
 .f{display:flex;flex-direction:column;margin-bottom:10px}
 .f:last-child{margin-bottom:0}
@@ -55,12 +57,12 @@ input,select{padding:8px 9px;border:1px solid #cbd5e1;border-radius:6px;font-siz
 .sig-wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;background:#fff;touch-action:none}
 .hist-item{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:8px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-.p-tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:4px}
-.p-yes{background:#dcfce7;color:#166534}
-.p-no{background:#fee2e2;color:#b91c1c}
+.hist-item.dup{border-color:#f59e0b;background:#fffbeb}
+.dup-tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:4px;background:#fef3c7;color:#92400e;margin-left:6px}
 
-@media print{.nav,.no-print,.io-bar,.hist-sec{display:none!important}body{background:#fff;padding:0}.wrap{box-shadow:none;padding:0}}
+@media print{.nav,.no-print,.io-bar,.sync-bar,.hist-sec{display:none!important}body{background:#fff;padding:0}.wrap{box-shadow:none;padding:0}}
 @media(max-width:680px){
+  .sync-grid{grid-template-columns:1fr}
   .pdd-grid{grid-template-columns:1fr 1fr 1fr}
   .pdd-grid .tag-pdd{grid-column:1 / -1;text-align:left;padding:3px 8px}
   .sf-grid{grid-template-columns:1fr 1fr}
@@ -100,6 +102,28 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
         📥 匯入檔案
         <input type="file" accept=".json,.txt,application/json" style="display:none" onchange="importBackupFile(this.files[0]);this.value=''">
       </label>
+    </div>
+  </div>
+
+  <div class="sync-bar no-print">
+    <div style="font-size:12px;font-weight:800;color:#92400e">🔄 同名 / 重覆步兵資料同步（將舊記錄搬去今日新增步兵）</div>
+    <div class="sync-grid">
+      <div class="f" style="margin:0">
+        <label>1. 揀選來源記錄（本身舊有記錄）</label>
+        <select id="syncSourceSelect"></select>
+      </div>
+      <div class="f" style="margin:0">
+        <label>2. 揀選目標記錄（今日新增步兵）</label>
+        <select id="syncTargetSelect"></select>
+      </div>
+      <button type="button" class="btn btn-amber" onclick="syncWorkerDataToTarget()">🔄 搬資料去目標</button>
+    </div>
+    <div style="margin-top:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:#78350f">
+      <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:700">
+        <input type="checkbox" id="deleteSourceAfterSync" style="width:auto">
+        搬完後順便刪走來源舊記錄（避免 Double）
+      </label>
+      <span id="dupHintText" style="font-weight:700"></span>
     </div>
   </div>
 
@@ -254,6 +278,141 @@ let savedSlips = [];
 let staffList = [];
 let currentSlipId = null;
 
+function cleanNameKey(nm){
+  return String(nm || "").replace(/\s+/g, "").toLowerCase();
+}
+
+function getDuplicateNameSet(){
+  const counts = {};
+  savedSlips.forEach(s=>{
+    const k = cleanNameKey(s.wName);
+    if(k) counts[k] = (counts[k] || 0) + 1;
+  });
+  const dupSet = new Set();
+  Object.entries(counts).forEach(([k, c])=>{ if(c > 1) dupSet.add(k); });
+  return dupSet;
+}
+
+function refreshSyncSelectors(){
+  const srcSel = document.getElementById("syncSourceSelect");
+  const tgtSel = document.getElementById("syncTargetSelect");
+  const dupSet = getDuplicateNameSet();
+
+  const opts = savedSlips.map(s=>{
+    const isDup = dupSet.has(cleanNameKey(s.wName));
+    const lbl = `${isDup ? "⚠️ " : ""}${s.wName || "未填姓名"} (${s.m1||""}/${s.d1||""}~${s.m2||""}/${s.d2||""}・$${(+s.grandTotal||0).toFixed(2)}・${s.id})`;
+    return `<option value="${s.id}">${lbl}</option>`;
+  }).join("");
+
+  srcSel.innerHTML = opts || `<option value="">暫無記錄</option>`;
+  tgtSel.innerHTML = opts || `<option value="">暫無記錄</option>`;
+
+  const dupNames = [];
+  savedSlips.forEach(s=>{
+    if(dupSet.has(cleanNameKey(s.wName)) && s.wName && !dupNames.includes(s.wName)){
+      dupNames.push(s.wName);
+    }
+  });
+
+  if(dupNames.length){
+    document.getElementById("dupHintText").innerText = `偵測到重覆步兵：${dupNames.join("、")}`;
+    const firstDup = savedSlips.find(s=>dupSet.has(cleanNameKey(s.wName)));
+    const sameList = savedSlips.filter(s=>cleanNameKey(s.wName) === cleanNameKey(firstDup.wName));
+    if(sameList.length >= 2){
+      const oldest = sameList[sameList.length - 1];
+      const newest = sameList[0];
+      srcSel.value = oldest.id;
+      tgtSel.value = newest.id;
+    }
+  } else {
+    document.getElementById("dupHintText").innerText = "";
+  }
+}
+
+function calcProfileTotals(p){
+  const rDel = +p.sfP_del || 0;
+  const rPic = +p.sfP_pic || 0;
+  const rLoc = +p.sfP_loc || 0;
+  const rPod = +p.sfP_pod || 0;
+  const rows = Array.isArray(p.dayRows) ? p.dayRows : [];
+  let basicSum = 0;
+  rows.forEach(r=>{
+    if(r.unit === "休息") return;
+    if(r.unit === "日薪" || r.unit === "實習" || r.unit === "試工"){
+      basicSum += (+r.qty || 0) * (+r.price || 0);
+      return;
+    }
+    if(r.dayArea === "PDD") basicSum += (+r.qty || 0) * (+r.price || 0);
+    else if(r.dayArea === "SF") basicSum += (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
+    else basicSum += ((+r.qty || 0) * (+r.price || 0)) + (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
+  });
+  const grandTotal = basicSum + (+p.tr||0) + (+p.bn||0) - (+p.fa||0) - (+p.ld||0) - (+p.od||0);
+  return { basicSum, grandTotal };
+}
+
+function syncWorkerDataToTarget(){
+  const srcId = document.getElementById("syncSourceSelect").value;
+  const tgtId = document.getElementById("syncTargetSelect").value;
+  if(!srcId || !tgtId) return alert("請先揀選來源同目標記錄");
+  if(srcId === tgtId) return alert("來源同目標唔可以揀同一份記錄");
+
+  const src = savedSlips.find(x=>x.id===srcId);
+  const tgt = savedSlips.find(x=>x.id===tgtId);
+  if(!src || !tgt) return alert("搵唔到選定嘅記錄");
+
+  const delSource = document.getElementById("deleteSourceAfterSync").checked;
+  if(!confirm(`確定將「${src.wName || src.id}」嘅資料同步搬去今日新增記錄「${tgt.wName || tgt.id}」嗎？${delSource ? "\n（同時會刪走來源舊記錄）" : ""}`)) return;
+
+  const merged = Object.assign({}, tgt, {
+    y1: src.y1 || tgt.y1,
+    m1: src.m1 || tgt.m1,
+    d1: src.d1 || tgt.d1,
+    y2: src.y2 || tgt.y2,
+    m2: src.m2 || tgt.m2,
+    d2: src.d2 || tgt.d2,
+    dStart: src.dStart || tgt.dStart,
+    dEnd: src.dEnd || tgt.dEnd,
+    wa: src.wa || tgt.wa,
+    pm: src.pm || tgt.pm,
+    remark: src.remark || tgt.remark,
+    sfP_del: src.sfP_del !== undefined ? src.sfP_del : tgt.sfP_del,
+    sfP_pic: src.sfP_pic !== undefined ? src.sfP_pic : tgt.sfP_pic,
+    sfP_loc: src.sfP_loc !== undefined ? src.sfP_loc : tgt.sfP_loc,
+    sfP_pod: src.sfP_pod !== undefined ? src.sfP_pod : tgt.sfP_pod,
+    dayRows: Array.isArray(src.dayRows) && src.dayRows.length ? JSON.parse(JSON.stringify(src.dayRows)) : (tgt.dayRows || []),
+    lp: src.lp !== undefined ? src.lp : tgt.lp,
+    la: src.la !== undefined ? src.la : tgt.la,
+    ld: src.ld !== undefined ? src.ld : tgt.ld,
+    afterLoanBal: src.afterLoanBal !== undefined ? src.afterLoanBal : ((+src.lp||0) + (+src.la||0) - (+src.ld||0)),
+    tr: src.tr !== undefined ? src.tr : tgt.tr,
+    bn: src.bn !== undefined ? src.bn : tgt.bn,
+    fa: src.fa !== undefined ? src.fa : tgt.fa,
+    fineReason: src.fineReason || tgt.fineReason || "",
+    od: src.od !== undefined ? src.od : tgt.od,
+    sigWorker: src.sigWorker || tgt.sigWorker || "",
+    sigAdmin: src.sigAdmin || tgt.sigAdmin || MIA_SIG_DATA_URL,
+    savedAt: new Date().toISOString().slice(0,16).replace("T"," ")
+  });
+
+  const calc = calcProfileTotals(merged);
+  merged.basicSum = calc.basicSum;
+  merged.grandTotal = calc.grandTotal;
+
+  savedSlips = savedSlips.map(x=>x.id===tgtId ? merged : x);
+  if(delSource){
+    savedSlips = savedSlips.filter(x=>x.id!==srcId);
+    fetch(FB+"/settlementSlips/"+srcId+".json",{method:"DELETE"}).catch(()=>{});
+  }
+
+  safeSaveLocalSlips(savedSlips);
+  fetch(FB+"/settlementSlips/"+tgtId+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(merged)}).catch(()=>{});
+
+  renderSavedSlips();
+  refreshSyncSelectors();
+  loadSlipById(tgtId);
+  alert(`已完成同步！資料已搬去「${merged.wName}」（實付 $${merged.grandTotal.toFixed(2)}）。`);
+}
+
 function safeSaveLocalSlips(list){
   try{
     localStorage.setItem(SLIP_KEY, JSON.stringify(list));
@@ -358,15 +517,9 @@ function calcSingleDayAmount(r){
   const rLoc = +document.getElementById("sfP_loc").value || 0;
   const rPod = +document.getElementById("sfP_pod").value || 0;
 
-  let amt = 0;
-  if(r.dayArea === "PDD"){
-    amt = pddQty * pddPrice;
-  } else if(r.dayArea === "SF"){
-    amt = (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
-  } else {
-    amt = (pddQty * pddPrice) + (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
-  }
-  return amt;
+  if(r.dayArea === "PDD") return pddQty * pddPrice;
+  if(r.dayArea === "SF") return (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
+  return (pddQty * pddPrice) + (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
 }
 
 function renderDays(){
@@ -577,6 +730,7 @@ function saveSettlementRecord(){
   safeSaveLocalSlips(savedSlips);
   fetch(FB+"/settlementSlips/"+data.id+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}).catch(()=>{});
   renderSavedSlips();
+  refreshSyncSelectors();
   alert(`已儲存「${data.wName}」結算單（實付 $${data.grandTotal.toFixed(2)}）！`);
 }
 
@@ -652,27 +806,32 @@ function deleteSlipById(id){
   safeSaveLocalSlips(savedSlips);
   fetch(FB+"/settlementSlips/"+id+".json",{method:"DELETE"}).catch(()=>{});
   renderSavedSlips();
+  refreshSyncSelectors();
 }
 
 function renderSavedSlips(){
   const box = document.getElementById("savedSlipsBox");
+  const dupSet = getDuplicateNameSet();
   document.getElementById("ioSummary").innerText = `📂 已存 ${savedSlips.length} 份結算單・可匯出留底或匯入備份檔`;
   if(!savedSlips.length){
     box.innerHTML = `<div style="padding:12px;color:#94a3b8;font-size:12px">暫無已儲存糧單紀錄（可按上方「📥 匯入檔案」還原備份）</div>`;
     return;
   }
-  box.innerHTML = savedSlips.map(s=>`
-    <div class="hist-item">
-      <div>
-        <strong>${s.wName||"未填姓名"}</strong> ・ <span style="color:#475569">${s.m1||""}/${s.d1||""} ~ ${s.m2||""}/${s.d2||""}</span>
-        <div style="font-size:11px;color:#64748b;margin-top:2px">實付：<strong style="color:#059669">$${(+s.grandTotal||0).toFixed(2)}</strong> ・ 借糧後餘額：$${(+s.afterLoanBal||0).toFixed(2)} ・ 支付：${s.pm||""}</div>
+  box.innerHTML = savedSlips.map(s=>{
+    const isDup = dupSet.has(cleanNameKey(s.wName));
+    return `
+      <div class="hist-item ${isDup?"dup":""}">
+        <div>
+          <strong>${s.wName||"未填姓名"}</strong>${isDup?`<span class="dup-tag">⚠️ 重覆記錄</span>`:""} ・ <span style="color:#475569">${s.m1||""}/${s.d1||""} ~ ${s.m2||""}/${s.d2||""}</span>
+          <div style="font-size:11px;color:#64748b;margin-top:2px">實付：<strong style="color:#059669">$${(+s.grandTotal||0).toFixed(2)}</strong> ・ 借糧後餘額：$${(+s.afterLoanBal||0).toFixed(2)} ・ 支付：${s.pm||""} ・ 編號：${s.id}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="loadSlipById('${s.id}')">載入修改</button>
+          <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="deleteSlipById('${s.id}')">刪</button>
+        </div>
       </div>
-      <div style="display:flex;gap:6px">
-        <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="loadSlipById('${s.id}')">載入修改</button>
-        <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="deleteSlipById('${s.id}')">刪</button>
-      </div>
-    </div>
-  `).join("");
+    `;
+  }).join("");
 }
 
 function exportJsonFile(){
@@ -736,6 +895,7 @@ function importBackupFile(file){
       savedSlips.forEach(s=>{ if(s.wName) names.add(s.wName); });
       rebuildWorkerDropdown(names);
       renderSavedSlips();
+      refreshSyncSelectors();
 
       const targetId = (parsed && parsed.currentId && map[parsed.currentId]) ? parsed.currentId : list[0].id;
       loadSlipById(targetId);
@@ -807,6 +967,7 @@ function scanAllStorageAndRoster(){
     savedSlips.forEach(s=>{ if(s.wName) namesSet.add(s.wName); });
     rebuildWorkerDropdown(namesSet);
     renderSavedSlips();
+    refreshSyncSelectors();
   });
 }
 
