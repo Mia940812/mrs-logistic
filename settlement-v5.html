@@ -248,7 +248,6 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
 const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 const SLIP_KEY = "kms_settlement_slips_v5";
 
-// Mia 手寫簽名 SVG（透明底、保留筆觸與心心細節）[span_2](start_span)[span_2](end_span)
 const MIA_SIG_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420">
   <path d="M92 385 C155 340, 225 280, 345 148 C356 136, 362 145, 355 170 C342 215, 336 255, 342 272 C348 286, 362 275, 376 248 C392 216, 405 190, 412 192 C417 194, 410 228, 412 248 C414 264, 426 264, 444 236 C468 198, 502 142, 536 92 C542 84, 546 92, 534 128 C514 188, 496 244, 504 260 C512 274, 536 256, 562 226 C586 198, 608 176, 616 180 C622 183, 610 218, 612 242 C614 260, 628 264, 652 242 C682 214, 718 182, 742 178 C762 175, 768 194, 752 218 C734 244, 704 264, 684 258 C668 253, 672 230, 694 216" fill="none" stroke="#111827" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M598 92 C520 56, 405 56, 354 96 C318 124, 336 164, 428 194 C540 230, 652 268, 672 292 C688 312, 658 332, 578 326 C445 316, 265 282, 162 272 C104 266, 74 286, 86 308 C98 328, 152 324, 248 288 C395 232, 575 162, 692 142 C768 130, 818 158, 820 206 C822 254, 772 294, 718 288 C684 284, 676 262, 696 242" fill="none" stroke="#111827" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -262,6 +261,130 @@ let staffList = [];
 let currentSlipId = null;
 
 function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+
+function pad2(v){ return String(v || "").padStart(2, "0"); }
+
+function buildDateFromYMD(y, m, d, fallback){
+  if(!y || !m || !d) return fallback || today();
+  return `${String(y).trim()}-${pad2(String(m).trim())}-${pad2(String(d).trim())}`;
+}
+
+function addDaysToDate(dateStr, offsetDays){
+  const parts = (dateStr || today()).split("-");
+  if(parts.length !== 3) return dateStr || today();
+  const dt = new Date(+parts[0], (+parts[1]) - 1, (+parts[2]) + offsetDays);
+  return dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
+}
+
+function normalizeLegacyProfile(key, prof){
+  const wName = (prof.wn || prof.name || "").trim();
+  const dStart = buildDateFromYMD(prof.y1, prof.m1, prof.d1, today());
+  const dEnd = buildDateFromYMD(prof.y2, prof.m2, prof.d2, dStart);
+  const daysNum = +prof.days || 1;
+  const payType = daysNum >= 25 ? "月薪糧" : (daysNum >= 5 ? "星期糧" : "日薪");
+  const pmMap = { "FPS":"FPS 轉數快", "銀行轉賬":"銀行轉帳", "銀行轉帳":"銀行轉帳", "現金":"現金", "Alipay":"AlipayHK" };
+  const payMethod = pmMap[prof.pm] || prof.pm || "FPS 轉數快";
+
+  const rawRows = Array.isArray(prof.rows) ? prof.rows : [];
+  const rows = rawRows.map((r, idx)=>{
+    const dayAreaRaw = r.dayArea || prof.wa || "PDD";
+    const area = dayAreaRaw.includes("SF") && !dayAreaRaw.includes("PDD") ? "SF" : "PDD";
+    const unitRaw = r.unit || "計件";
+    const unit = unitRaw === "計件" ? "件" : (unitRaw === "休息" ? "日薪" : unitRaw);
+    const sfDel = +r.sfDel || 0;
+    const sfPic = +r.sfPic || 0;
+    const sfLoc = +r.sfLoc || 0;
+    const sfPod = +r.sfPod || 0;
+    let qty = +r.qty || 0;
+    let rate = +r.price || 0;
+    let sfSub = "-";
+
+    if(unitRaw === "休息"){
+      qty = 0;
+      rate = 0;
+    } else if(area === "SF" && sfDel > 0 && qty === 0){
+      qty = sfDel;
+      sfSub = "派件";
+      if(+prof.sfP_del) rate = +prof.sfP_del;
+    } else if(area === "SF" && sfPic > 0 && qty === 0){
+      qty = sfPic;
+      sfSub = "收件";
+      if(+prof.sfP_pic) rate = +prof.sfP_pic;
+    } else if(area === "SF" && sfLoc > 0 && qty === 0){
+      qty = sfLoc;
+      sfSub = "智能櫃";
+      if(+prof.sfP_loc) rate = +prof.sfP_loc;
+    } else if(area === "SF" && sfPod > 0 && qty === 0){
+      qty = sfPod;
+      sfSub = "簽單發還";
+      if(+prof.sfP_pod) rate = +prof.sfP_pod;
+    }
+
+    return {
+      date: addDaysToDate(dStart, idx),
+      area,
+      sfSub,
+      unit,
+      qty,
+      rate
+    };
+  });
+
+  const carFee = +prof.tr || 0;
+  const bonusFee = +prof.bn || 0;
+  const fineFee = +prof.fa || 0;
+  const fineReason = (prof.fineReason || "").trim();
+  const prevLoanAmt = +prof.lp || 0;
+  const loanFee = +prof.la || 0;
+  const loanDeduct = +prof.ld || 0;
+  const afterLoanBal = prevLoanAmt + loanFee - loanDeduct;
+  const itemSum = rows.reduce((acc,x)=>acc+((+x.qty||0)*(+x.rate||0)), 0);
+  const grandTotal = itemSum + carFee + bonusFee - fineFee - loanDeduct;
+  const noteParts = [prof.remark, prof.od ? `其他扣除 $${prof.od}` : ""].filter(Boolean);
+
+  return {
+    id: key || ("prof_" + Date.now()),
+    savedAt: "2026-12-11 備份",
+    wName,
+    payType,
+    dStart,
+    dEnd,
+    areaMode: prof.wa || "PDD",
+    restStatus: "正常出勤",
+    payMethod,
+    slipNo: "",
+    uniformRate: prof.defPrice ? String(prof.defPrice) : "",
+    prevLoanAmt,
+    loanFee,
+    afterLoanBal,
+    loanDeduct,
+    paidStatus: "未出糧",
+    paidDate: "",
+    workerConfirm: "未確認",
+    rows: rows.length ? rows : [{ date: dStart, area: "PDD", sfSub: "-", unit: "件", qty: 0, rate: 0 }],
+    carFee,
+    bonusFee,
+    fineFee,
+    fineReason,
+    slipNote: noteParts.join("・"),
+    itemSum,
+    grandTotal,
+    sigWorker: prof.workerSig || "",
+    sigAdmin: MIA_SIG_DATA_URL
+  };
+}
+
+function extractSlipsFromParsed(parsed){
+  if(!parsed) return [];
+  if(Array.isArray(parsed)) return parsed;
+  if(Array.isArray(parsed.slips)) return parsed.slips;
+  if(parsed.profiles && typeof parsed.profiles === "object"){
+    return Object.entries(parsed.profiles)
+      .filter(([k, p]) => p && k !== "p1" && ((p.wn && p.wn.trim()) || (p.name && p.name.trim() !== "預設步兵 1")))
+      .map(([k, p]) => normalizeLegacyProfile(k, p));
+  }
+  return [];
+}
 
 function getWorkerName(){
   const c = document.getElementById("wNameCustom").value.trim();
@@ -561,7 +684,7 @@ function importBackupFile(file){
   rd.onload = function(ev){
     try{
       const parsed = JSON.parse(ev.target.result);
-      const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.slips) ? parsed.slips : []);
+      const list = extractSlipsFromParsed(parsed);
       if(!list.length) return alert("檔案入面搵唔到結算單紀錄");
       const map = {};
       savedSlips.forEach(x=>{ map[x.id] = x; });
@@ -576,6 +699,7 @@ function importBackupFile(file){
       savedSlips.forEach(s=>{ if(s.wName) names.add(s.wName); });
       rebuildWorkerDropdown(names);
       renderSavedSlips();
+      if(savedSlips.length && !getWorkerName()) loadSlipById(savedSlips[0].id);
       alert(`已成功匯入 ${list.length} 份結算單紀錄！`);
     }catch(err){
       alert("檔案格式唔啱，請揀返之前匯出嘅 .json 備份檔。");
