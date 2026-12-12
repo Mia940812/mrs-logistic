@@ -12,16 +12,17 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
 .pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
 .pill.cur{background:#1e3a8a;color:#fff}
 .chip{margin-left:auto;font-size:11px;font-weight:800;color:#1e3a8a;background:#eff6ff;padding:4px 8px;border-radius:5px;border:1px solid #bfdbfe}
-.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:12px;flex-wrap:wrap;gap:8px}
-.co{font-size:18px;font-weight:800;color:#1e3a8a}
-.badge{font-size:11px;color:#059669;background:#ecfdf5;padding:4px 8px;border-radius:4px;font-weight:700}
+.hd{text-align:center;border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:14px}
+.co-en{font-size:16px;font-weight:800;color:#1e3a8a}
+.co-zh{font-size:14px;font-weight:700;color:#334155;margin-top:2px}
 .io-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-.top-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;background:#f8fafc;padding:10px;border-radius:8px;border:1px solid #cbd5e1}
-.unit-bar{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;background:#f0f9ff;border:1px solid #7dd3fc;padding:10px;border-radius:8px;margin-bottom:12px}
-.loan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;background:#fffbeb;border:1px solid #fcd34d;padding:10px;border-radius:8px}
-.paid-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;background:#ecfdf5;border:1px solid #6ee7b7;padding:10px;border-radius:8px}
-.f{display:flex;flex-direction:column}
+.top-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-bottom:12px}
+.f{display:flex;flex-direction:column;margin-bottom:10px}
+.f:last-child{margin-bottom:0}
 .f label{font-size:12px;font-weight:700;color:#334155;margin-bottom:4px}
+.date-row{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:6px}
+.end-row{display:grid;grid-template-columns:1.1fr 1fr 1fr 90px;gap:6px;align-items:center}
+.days-pill{background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;border-radius:6px;padding:7px 6px;text-align:center;font-size:12px;font-weight:800}
 input,select{padding:8px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px;background:#fff;width:100%;color:#0f172a}
 .btn{padding:7px 12px;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;background:#1e3a8a}
 .btn-green{background:#059669}
@@ -29,12 +30,25 @@ input,select{padding:8px 9px;border:1px solid #cbd5e1;border-radius:6px;font-siz
 .btn-red{background:#dc2626}
 .btn-out{background:#fff;color:#1e3a8a;border:1px solid #93c5fd}
 
-.tbl-wrap{width:100%;overflow-x:auto;margin-bottom:12px}
-table{width:100%;border-collapse:collapse;min-width:680px}
-th,td{border:1px solid #cbd5e1;padding:6px;text-align:center;font-size:13px}
-th{background:#eff6ff;color:#1e3a8a;font-weight:800}
-td input,td select{padding:6px;font-size:13px}
+.sec-banner{background:#e2e8f0;color:#1e293b;font-weight:800;font-size:13px;padding:7px 10px;border-radius:6px;margin:12px 0 10px}
+.sf-rate-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:12px}
+.sf-rate-title{font-size:12px;font-weight:800;color:#1e293b;margin-bottom:8px}
+.day-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px;background:#fff}
+.day-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.day-date{font-weight:800;color:#1e3a8a;font-size:14px;min-width:52px}
+.day-ctrl{display:flex;gap:6px;flex:1;justify-content:flex-end;flex-wrap:wrap}
+.day-ctrl select{width:auto;min-width:95px;padding:5px 8px;font-size:13px}
+.day-amt{font-weight:800;color:#0f172a;font-size:14px;min-width:72px;text-align:right}
+.rest-bar{text-align:center;color:#94a3b8;font-size:12px;padding:6px 0;letter-spacing:2px}
+.pdd-grid{display:grid;grid-template-columns:44px 1fr 1fr 1fr;gap:8px;align-items:end}
+.sf-grid{display:grid;grid-template-columns:36px repeat(4,1fr) 1.1fr;gap:6px;align-items:end}
+.tag-pdd{background:#fef3c7;color:#92400e;font-size:11px;font-weight:800;padding:5px 4px;border-radius:4px;text-align:center}
+.tag-sf{background:#dbeafe;color:#1e40af;font-size:11px;font-weight:800;padding:5px 4px;border-radius:4px;text-align:center}
+.mini-lbl{font-size:11px;color:#475569;margin-bottom:3px;font-weight:700}
+.sub-input{background:#f1f5f9;font-weight:800;color:#0f172a}
+.sum-bar{background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;padding:9px 12px;font-size:12px;font-weight:800;color:#1e3a8a;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 
+.loan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;background:#fffbeb;border:1px solid #fcd34d;padding:10px;border-radius:8px}
 .adj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .adj-box{border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#f8fafc}
 .tot-box{background:#eff6ff;border:2px solid #1e3a8a;border-radius:8px;padding:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
@@ -46,18 +60,12 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
 .p-no{background:#fee2e2;color:#b91c1c}
 
 @media print{.nav,.no-print,.io-bar,.hist-sec{display:none!important}body{background:#fff;padding:0}.wrap{box-shadow:none;padding:0}}
-
-@media(max-width:720px){
-  .top-grid,.paid-grid,.loan-grid,.adj-grid,.sig-wrap{grid-template-columns:1fr}
-  .tbl-wrap{overflow-x:visible}
-  table,thead,tbody,tr,th,td{display:block;width:100%;min-width:0}
-  thead{display:none}
-  tr{border:1px solid #93c5fd;border-radius:8px;padding:10px;margin-bottom:10px;background:#f8fafc}
-  td{border:none;padding:5px 0;text-align:left}
-  td::before{content:attr(data-lbl);display:block;font-size:12px;font-weight:800;color:#1e3a8a;margin-bottom:3px}
-  td.sub-td{background:#eff6ff;padding:8px;border-radius:6px;margin-top:4px;font-size:15px}
-  td.del-td{text-align:right;padding-top:6px}
-  td.del-td::before{display:none}
+@media(max-width:680px){
+  .pdd-grid{grid-template-columns:1fr 1fr 1fr}
+  .pdd-grid .tag-pdd{grid-column:1 / -1;text-align:left;padding:3px 8px}
+  .sf-grid{grid-template-columns:1fr 1fr}
+  .sf-grid .tag-sf{grid-column:1 / -1;text-align:left;padding:3px 8px}
+  .loan-grid,.adj-grid,.sig-wrap{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -75,14 +83,11 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
   </div>
 
   <div class="hd">
-    <div>
-      <div class="co">物流外包合約服務費結算單</div>
-      <div style="font-size:12px;color:#475569">Ming Yeung Logistics Company Limited</div>
-    </div>
-    <div class="no-print" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+    <div class="co-en">Ming Yeung logistics Company Limited</div>
+    <div class="co-zh">物流外包合約服務費結算單</div>
+    <div class="no-print" style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
       <button type="button" class="btn btn-amber" onclick="saveSettlementRecord()">💾 儲存此糧單</button>
       <button type="button" class="btn btn-green" onclick="window.print()">🖨️ 列印 / 存 PDF</button>
-      <span class="badge" id="saveStatus">☁️ 已就緒</span>
     </div>
   </div>
 
@@ -93,63 +98,91 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
       <button type="button" class="btn btn-out" onclick="exportCsvFile()">📊 匯出報表 (.csv)</button>
       <label class="btn btn-green" style="cursor:pointer;margin:0">
         📥 匯入檔案
-        <input type="file" accept=".json,.txt" style="display:none" onchange="importBackupFile(this.files[0]);this.value=''">
+        <input type="file" accept=".json,.txt,application/json" style="display:none" onchange="importBackupFile(this.files[0]);this.value=''">
       </label>
     </div>
   </div>
 
-  <div class="top-grid">
+  <div class="top-box">
     <div class="f">
-      <label>步兵姓名（下拉揀已存步兵）</label>
-      <div style="display:flex;gap:4px">
-        <select id="wNameSelect" onchange="onWorkerDropdownChange()">
+      <label>結算開始日期</label>
+      <div class="date-row">
+        <select id="y1" onchange="rebuildDaysFromDates()"><option value="2026">2026年</option><option value="2027">2027年</option></select>
+        <select id="m1" onchange="rebuildDaysFromDates()"></select>
+        <select id="d1" onchange="rebuildDaysFromDates()"></select>
+      </div>
+    </div>
+
+    <div class="f">
+      <label>結算結束日期</label>
+      <div class="end-row">
+        <select id="y2" onchange="rebuildDaysFromDates()"><option value="2026">2026年</option><option value="2027">2027年</option></select>
+        <select id="m2" onchange="rebuildDaysFromDates()"></select>
+        <select id="d2" onchange="rebuildDaysFromDates()"></select>
+        <div class="days-pill">共 <span id="daysCountText">7</span> 日</div>
+      </div>
+    </div>
+
+    <div class="f">
+      <label>步兵 / 收款人姓名</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <select id="wNameSelect" style="flex:1;min-width:180px" onchange="onWorkerDropdownChange()">
           <option value="">-- 請揀已存步兵 --</option>
         </select>
-        <button type="button" class="btn btn-out no-print" style="padding:0 9px;white-space:nowrap" onclick="promptCustomWorkerName()">手打</button>
+        <input type="text" id="wn" placeholder="或直接輸入步兵姓名" style="flex:1;min-width:180px" onchange="syncWorkerFromCustom()">
       </div>
-      <input type="text" id="wNameCustom" placeholder="或直接輸入步兵姓名" style="margin-top:5px" onchange="syncWorkerFromCustom()">
     </div>
 
-    <div class="f"><label>計糧週期</label>
-      <select id="payType"><option value="月薪糧">月薪糧</option><option value="星期糧">星期糧</option><option value="日薪">日薪</option></select>
-    </div>
-    <div class="f"><label>開始日期</label><input type="date" id="dStart"></div>
-    <div class="f"><label>結束日期</label><input type="date" id="dEnd"></div>
-    <div class="f"><label>工作區域</label>
-      <select id="areaMode" onchange="applyAreaMode()">
+    <div class="f">
+      <label>預設工作區域</label>
+      <select id="wa" onchange="applyDefaultArea()">
         <option value="PDD">PDD</option>
         <option value="SF">SF</option>
-        <option value="PDD+SF">PDD + SF（開兩行）</option>
+        <option value="PDD+SF">PDD+SF</option>
       </select>
     </div>
-    <div class="f"><label>出勤 / 休息狀態</label>
-      <select id="restStatus"><option value="正常出勤">正常出勤</option><option value="休息 OFF">休息 OFF</option><option value="病假 SL">病假 SL</option><option value="事假 NL">事假 NL</option></select>
+
+    <div class="f">
+      <label>支付方式</label>
+      <select id="pm">
+        <option value="FPS">FPS</option>
+        <option value="銀行轉賬">銀行轉賬</option>
+        <option value="現金">現金</option>
+        <option value="Alipay">Alipay</option>
+      </select>
     </div>
-    <div class="f"><label>支付方式</label>
-      <select id="payMethod"><option value="FPS 轉數快">FPS 轉數快</option><option value="銀行轉帳">銀行轉帳</option><option value="現金">現金</option><option value="AlipayHK">AlipayHK</option></select>
+
+    <div class="f">
+      <label>備註</label>
+      <input type="text" id="remark" placeholder="例如：ID: Z083135(3)">
     </div>
-    <div class="f"><label>結算單號</label><input type="text" id="slipNo" placeholder="例如：202612-01"></div>
   </div>
 
-  <div class="unit-bar no-print">
-    <div class="f" style="min-width:160px;flex:1">
-      <label style="color:#0369a1">統一單價 ($)</label>
-      <input type="number" step="0.1" id="uniformRate" placeholder="輸入統一單價，例如 3.5">
-    </div>
-    <button type="button" class="btn" onclick="applyUniformRate()">⚡ 套用至全部行</button>
-    <button type="button" class="btn btn-out" onclick="addSlipRow()">+ 新增結算項目行</button>
-    <button type="button" class="btn btn-out" onclick="loadFromRoster()">📥 帶入排更步兵資料</button>
-    <button type="button" class="btn btn-out" onclick="newBlankSlip()">🧹 清空開新單</button>
+  <div class="sec-banner">一、每日基本服務費計算</div>
+
+  <div class="sf-rate-box">
+    <div class="sf-rate-title">SF 服務項目單價設定（輸入後自動套用至所有 SF 項目）：</div>
+    <div class="f"><label>派件單價 ($)</label><input type="number" step="0.1" id="sfP_del" value="8" onchange="syncSfRatesToRows()"></div>
+    <div class="f"><label>收件單價 ($)</label><input type="number" step="0.1" id="sfP_pic" value="8" onchange="syncSfRatesToRows()"></div>
+    <div class="f"><label>智能櫃單價 ($)</label><input type="number" step="0.1" id="sfP_loc" value="1.5" onchange="syncSfRatesToRows()"></div>
+    <div class="f"><label>簽單發還單價 ($)</label><input type="number" step="0.1" id="sfP_pod" value="2" onchange="syncSfRatesToRows()"></div>
+  </div>
+
+  <div id="daysContainer"></div>
+
+  <div class="sum-bar" id="basicSummaryBar">
+    <div>PDD合計: 0件 ($0.00) | SF合計: 派0 / 收0 / 櫃0 / 簽0 ($0.00)</div>
+    <div>基本服務費合計: $0.00</div>
   </div>
 
   <div class="loan-grid">
     <div class="f">
       <label style="color:#92400e">原本借糧金額 ($)</label>
-      <input type="number" step="0.1" id="prevLoanAmt" value="0" onchange="recalcLoanBalance()">
+      <input type="number" step="0.1" id="lp" value="0" onchange="recalcLoanBalance()">
     </div>
     <div class="f">
       <label style="color:#92400e">今次借糧 ($)</label>
-      <input type="number" step="0.1" id="loanFee" value="0" onchange="recalcLoanBalance();calcTotal()">
+      <input type="number" step="0.1" id="la" value="0" onchange="recalcLoanBalance();calcTotal()">
     </div>
     <div class="f">
       <label style="color:#92400e">借糧後餘額 ($)</label>
@@ -157,62 +190,23 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
     </div>
   </div>
 
-  <div class="paid-grid">
-    <div class="f">
-      <label style="color:#065f46">已出糧狀態</label>
-      <select id="paidStatus">
-        <option value="未出糧">未出糧</option>
-        <option value="已出糧">✅ 已出糧</option>
-      </select>
-    </div>
-    <div class="f">
-      <label style="color:#065f46">已出糧日期</label>
-      <input type="date" id="paidDate">
-    </div>
-    <div class="f">
-      <label style="color:#065f46">步兵確認狀態</label>
-      <select id="workerConfirm">
-        <option value="未確認">待步兵確認</option>
-        <option value="步兵已確認">✅ 步兵已確認</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="tbl-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th style="width:120px">日期</th>
-          <th style="width:90px">區域</th>
-          <th style="width:115px">SF 子項目</th>
-          <th style="width:90px">單位</th>
-          <th style="width:85px">數量</th>
-          <th style="width:90px">單價 ($)</th>
-          <th style="width:95px">小計 ($)</th>
-          <th class="no-print" style="width:52px">刪</th>
-        </tr>
-      </thead>
-      <tbody id="slipTbody"></tbody>
-    </table>
-  </div>
-
   <div class="adj-grid">
     <div class="adj-box">
-      <div class="f"><label>車費津貼 ($)</label><input type="number" step="0.1" id="carFee" value="0" onchange="calcTotal()"></div>
-      <div class="f" style="margin-top:8px"><label>Bonus ($)</label><input type="number" step="0.1" id="bonusFee" value="0" onchange="calcTotal()"></div>
+      <div class="f"><label>車津 ($)</label><input type="number" step="0.1" id="tr" value="0" onchange="calcTotal()"></div>
+      <div class="f" style="margin-top:8px"><label>Bonus ($)</label><input type="number" step="0.1" id="bn" value="0" onchange="calcTotal()"></div>
     </div>
     <div class="adj-box">
-      <div class="f"><label>扣款 / 罰款金額 ($)</label><input type="number" step="0.1" id="fineFee" value="0" onchange="calcTotal()"></div>
-      <div class="f" style="margin-top:8px"><label>罰款 / 扣款原因</label><input type="text" id="fineReason" placeholder="例如：漏掃 / 遲到 / 異常"></div>
+      <div class="f"><label>罰款金額 ($)</label><input type="number" step="0.1" id="fa" value="0" onchange="calcTotal()"></div>
+      <div class="f" style="margin-top:8px"><label>違規原因備註</label><input type="text" id="fineReason" placeholder="如違規請填原因"></div>
     </div>
     <div class="adj-box">
-      <div class="f"><label>借糧扣除 ($)</label><input type="number" step="0.1" id="loanDeduct" value="0" onchange="recalcLoanBalance();calcTotal()"></div>
-      <div class="f" style="margin-top:8px"><label>備註</label><input type="text" id="slipNote" placeholder="其他結算備註"></div>
+      <div class="f"><label>借糧扣除 ($)</label><input type="number" step="0.1" id="ld" value="0" onchange="recalcLoanBalance();calcTotal()"></div>
+      <div class="f" style="margin-top:8px"><label>其他扣除 ($)</label><input type="number" step="0.1" id="od" value="0" onchange="calcTotal()"></div>
     </div>
   </div>
 
   <div class="tot-box">
-    <div>項目小計：<strong id="subTotalText">$0.00</strong></div>
+    <div>基本服務費合計：<strong id="basicTotalText">$0.00</strong></div>
     <div style="font-size:18px;color:#059669">實付服務費總額：<strong id="grandTotalText">$0.00</strong></div>
   </div>
 
@@ -220,7 +214,7 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
     <div>
       <div style="font-size:12px;font-weight:700;margin-bottom:4px">外包步兵簽署 / 確認（可手寫）</div>
       <canvas class="sig" id="sigWorker"></canvas>
-      <div class="no-print" style="display:flex;gap:6px;margin-top:4px">
+      <div class="no-print" style="margin-top:4px">
         <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="clearSig('sigWorker')">清除簽名</button>
       </div>
     </div>
@@ -255,149 +249,255 @@ const MIA_SIG_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 42
 </svg>`;
 const MIA_SIG_DATA_URL = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(MIA_SIG_SVG);
 
-let slipRows = [];
+let dayRows = [];
 let savedSlips = [];
 let staffList = [];
 let currentSlipId = null;
 
-function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-
-function pad2(v){ return String(v || "").padStart(2, "0"); }
-
-function buildDateFromYMD(y, m, d, fallback){
-  if(!y || !m || !d) return fallback || today();
-  return `${String(y).trim()}-${pad2(String(m).trim())}-${pad2(String(d).trim())}`;
+function safeSaveLocalSlips(list){
+  try{
+    localStorage.setItem(SLIP_KEY, JSON.stringify(list));
+  }catch(e){
+    try{
+      const slim = list.map(s=>Object.assign({}, s, {
+        sigWorker: (s.sigWorker && s.sigWorker.length > 4000) ? "" : (s.sigWorker || ""),
+        sigAdmin: (s.sigAdmin && s.sigAdmin.length > 4000) ? "" : (s.sigAdmin || "")
+      }));
+      localStorage.setItem(SLIP_KEY, JSON.stringify(slim));
+    }catch(e2){}
+  }
 }
 
-function addDaysToDate(dateStr, offsetDays){
-  const parts = (dateStr || today()).split("-");
-  if(parts.length !== 3) return dateStr || today();
-  const dt = new Date(+parts[0], (+parts[1]) - 1, (+parts[2]) + offsetDays);
-  return dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
+function populateDateSelects(){
+  const mOpts = Array.from({length:12}, (_,i)=>`<option value="${i+1}">${i+1}月</option>`).join("");
+  const dOpts = Array.from({length:31}, (_,i)=>`<option value="${i+1}">${i+1}日</option>`).join("");
+  document.getElementById("m1").innerHTML = mOpts;
+  document.getElementById("m2").innerHTML = mOpts;
+  document.getElementById("d1").innerHTML = dOpts;
+  document.getElementById("d2").innerHTML = dOpts;
+
+  const now = new Date();
+  document.getElementById("y1").value = String(now.getFullYear());
+  document.getElementById("m1").value = String(now.getMonth() + 1);
+  document.getElementById("d1").value = String(now.getDate());
+  document.getElementById("y2").value = String(now.getFullYear());
+  document.getElementById("m2").value = String(now.getMonth() + 1);
+  document.getElementById("d2").value = String(now.getDate());
 }
 
-function normalizeLegacyProfile(key, prof){
-  const wName = (prof.wn || prof.name || "").trim();
-  const dStart = buildDateFromYMD(prof.y1, prof.m1, prof.d1, today());
-  const dEnd = buildDateFromYMD(prof.y2, prof.m2, prof.d2, dStart);
-  const daysNum = +prof.days || 1;
-  const payType = daysNum >= 25 ? "月薪糧" : (daysNum >= 5 ? "星期糧" : "日薪");
-  const pmMap = { "FPS":"FPS 轉數快", "銀行轉賬":"銀行轉帳", "銀行轉帳":"銀行轉帳", "現金":"現金", "Alipay":"AlipayHK" };
-  const payMethod = pmMap[prof.pm] || prof.pm || "FPS 轉數快";
+function getStartDateObj(){
+  return new Date(+document.getElementById("y1").value, (+document.getElementById("m1").value)-1, +document.getElementById("d1").value);
+}
 
-  const rawRows = Array.isArray(prof.rows) ? prof.rows : [];
-  const rows = rawRows.map((r, idx)=>{
-    const dayAreaRaw = r.dayArea || prof.wa || "PDD";
-    const area = dayAreaRaw.includes("SF") && !dayAreaRaw.includes("PDD") ? "SF" : "PDD";
-    const unitRaw = r.unit || "計件";
-    const unit = unitRaw === "計件" ? "件" : (unitRaw === "休息" ? "日薪" : unitRaw);
-    const sfDel = +r.sfDel || 0;
-    const sfPic = +r.sfPic || 0;
-    const sfLoc = +r.sfLoc || 0;
-    const sfPod = +r.sfPod || 0;
-    let qty = +r.qty || 0;
-    let rate = +r.price || 0;
-    let sfSub = "-";
+function getEndDateObj(){
+  return new Date(+document.getElementById("y2").value, (+document.getElementById("m2").value)-1, +document.getElementById("d2").value);
+}
 
-    if(unitRaw === "休息"){
-      qty = 0;
-      rate = 0;
-    } else if(area === "SF" && sfDel > 0 && qty === 0){
-      qty = sfDel;
-      sfSub = "派件";
-      if(+prof.sfP_del) rate = +prof.sfP_del;
-    } else if(area === "SF" && sfPic > 0 && qty === 0){
-      qty = sfPic;
-      sfSub = "收件";
-      if(+prof.sfP_pic) rate = +prof.sfP_pic;
-    } else if(area === "SF" && sfLoc > 0 && qty === 0){
-      qty = sfLoc;
-      sfSub = "智能櫃";
-      if(+prof.sfP_loc) rate = +prof.sfP_loc;
-    } else if(area === "SF" && sfPod > 0 && qty === 0){
-      qty = sfPod;
-      sfSub = "簽單發還";
-      if(+prof.sfP_pod) rate = +prof.sfP_pod;
-    }
-
-    return {
-      date: addDaysToDate(dStart, idx),
-      area,
-      sfSub,
-      unit,
-      qty,
-      rate
-    };
-  });
-
-  const carFee = +prof.tr || 0;
-  const bonusFee = +prof.bn || 0;
-  const fineFee = +prof.fa || 0;
-  const fineReason = (prof.fineReason || "").trim();
-  const prevLoanAmt = +prof.lp || 0;
-  const loanFee = +prof.la || 0;
-  const loanDeduct = +prof.ld || 0;
-  const afterLoanBal = prevLoanAmt + loanFee - loanDeduct;
-  const itemSum = rows.reduce((acc,x)=>acc+((+x.qty||0)*(+x.rate||0)), 0);
-  const grandTotal = itemSum + carFee + bonusFee - fineFee - loanDeduct;
-  const noteParts = [prof.remark, prof.od ? `其他扣除 $${prof.od}` : ""].filter(Boolean);
-
+function makeBlankDayRow(dateObj, defaultArea){
   return {
-    id: key || ("prof_" + Date.now()),
-    savedAt: "2026-12-11 備份",
-    wName,
-    payType,
-    dStart,
-    dEnd,
-    areaMode: prof.wa || "PDD",
-    restStatus: "正常出勤",
-    payMethod,
-    slipNo: "",
-    uniformRate: prof.defPrice ? String(prof.defPrice) : "",
-    prevLoanAmt,
-    loanFee,
-    afterLoanBal,
-    loanDeduct,
-    paidStatus: "未出糧",
-    paidDate: "",
-    workerConfirm: "未確認",
-    rows: rows.length ? rows : [{ date: dStart, area: "PDD", sfSub: "-", unit: "件", qty: 0, rate: 0 }],
-    carFee,
-    bonusFee,
-    fineFee,
-    fineReason,
-    slipNote: noteParts.join("・"),
-    itemSum,
-    grandTotal,
-    sigWorker: prof.workerSig || "",
-    sigAdmin: MIA_SIG_DATA_URL
+    m: dateObj.getMonth() + 1,
+    d: dateObj.getDate(),
+    dayArea: defaultArea || document.getElementById("wa").value || "PDD",
+    unit: "計件",
+    price: 4,
+    qty: 0,
+    sfDel: 0,
+    sfPic: 0,
+    sfLoc: 0,
+    sfPod: 0
   };
 }
 
-function extractSlipsFromParsed(parsed){
-  if(!parsed) return [];
-  if(Array.isArray(parsed)) return parsed;
-  if(Array.isArray(parsed.slips)) return parsed.slips;
-  if(parsed.profiles && typeof parsed.profiles === "object"){
-    return Object.entries(parsed.profiles)
-      .filter(([k, p]) => p && k !== "p1" && ((p.wn && p.wn.trim()) || (p.name && p.name.trim() !== "預設步兵 1")))
-      .map(([k, p]) => normalizeLegacyProfile(k, p));
+function rebuildDaysFromDates(){
+  const s = getStartDateObj();
+  const e = getEndDateObj();
+  let diff = Math.round((e - s) / 86400000) + 1;
+  if(isNaN(diff) || diff < 1) diff = 1;
+  if(diff > 62) diff = 62;
+  document.getElementById("daysCountText").innerText = String(diff);
+
+  const defArea = document.getElementById("wa").value || "PDD";
+  const nextRows = [];
+  for(let i=0; i<diff; i++){
+    const dt = new Date(s.getFullYear(), s.getMonth(), s.getDate() + i);
+    const prev = dayRows[i];
+    nextRows.push(Object.assign(makeBlankDayRow(dt, defArea), prev ? {
+      dayArea: prev.dayArea || defArea,
+      unit: prev.unit || "計件",
+      price: prev.price !== undefined ? prev.price : 4,
+      qty: prev.qty || 0,
+      sfDel: prev.sfDel || 0,
+      sfPic: prev.sfPic || 0,
+      sfLoc: prev.sfLoc || 0,
+      sfPod: prev.sfPod || 0
+    } : {}));
   }
-  return [];
+  dayRows = nextRows;
+  renderDays();
+}
+
+function applyDefaultArea(){
+  const defArea = document.getElementById("wa").value || "PDD";
+  dayRows.forEach(r=>{ r.dayArea = defArea; });
+  renderDays();
+}
+
+function syncSfRatesToRows(){
+  calcTotal();
+}
+
+function calcSingleDayAmount(r){
+  if(r.unit === "休息") return 0;
+  if(r.unit === "日薪" || r.unit === "實習" || r.unit === "試工"){
+    return (+r.qty || 0) * (+r.price || 0);
+  }
+  const pddPrice = +r.price || 0;
+  const pddQty = +r.qty || 0;
+  const rDel = +document.getElementById("sfP_del").value || 0;
+  const rPic = +document.getElementById("sfP_pic").value || 0;
+  const rLoc = +document.getElementById("sfP_loc").value || 0;
+  const rPod = +document.getElementById("sfP_pod").value || 0;
+
+  let amt = 0;
+  if(r.dayArea === "PDD"){
+    amt = pddQty * pddPrice;
+  } else if(r.dayArea === "SF"){
+    amt = (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
+  } else {
+    amt = (pddQty * pddPrice) + (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
+  }
+  return amt;
+}
+
+function renderDays(){
+  const box = document.getElementById("daysContainer");
+  box.innerHTML = dayRows.map((r, i)=>{
+    const amt = calcSingleDayAmount(r);
+    const isRest = r.unit === "休息";
+    const showPdd = !isRest && (r.dayArea === "PDD" || r.dayArea === "PDD+SF");
+    const showSf = !isRest && (r.dayArea === "SF" || r.dayArea === "PDD+SF");
+    const pddSub = ((+r.qty||0) * (+r.price||0)).toFixed(2);
+    const rDel = +document.getElementById("sfP_del").value || 0;
+    const rPic = +document.getElementById("sfP_pic").value || 0;
+    const rLoc = +document.getElementById("sfP_loc").value || 0;
+    const rPod = +document.getElementById("sfP_pod").value || 0;
+    const sfSub = ((+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod).toFixed(2);
+
+    let bodyHtml = "";
+    if(isRest){
+      bodyHtml = `<div class="rest-bar">—— 當日休息 ——</div>`;
+    } else {
+      if(showPdd){
+        bodyHtml += `
+          <div class="pdd-grid" style="${showSf?'margin-bottom:8px':''}">
+            <div class="tag-pdd">PDD</div>
+            <div><div class="mini-lbl">單價 ($)</div><input type="number" step="0.1" value="${r.price||0}" onchange="dayRows[${i}].price=+this.value;renderDays()"></div>
+            <div><div class="mini-lbl">派件數量</div><input type="number" step="0.1" value="${r.qty||0}" onchange="dayRows[${i}].qty=+this.value;renderDays()"></div>
+            <div><div class="mini-lbl">PDD小計 ($)</div><input type="text" class="sub-input" readonly value="${pddSub}"></div>
+          </div>`;
+      }
+      if(showSf){
+        bodyHtml += `
+          <div class="sf-grid">
+            <div class="tag-sf">SF</div>
+            <div><div class="mini-lbl">派件</div><input type="number" step="0.1" value="${r.sfDel||0}" onchange="dayRows[${i}].sfDel=+this.value;renderDays()"></div>
+            <div><div class="mini-lbl">收件</div><input type="number" step="0.1" value="${r.sfPic||0}" onchange="dayRows[${i}].sfPic=+this.value;renderDays()"></div>
+            <div><div class="mini-lbl">智能櫃</div><input type="number" step="0.1" value="${r.sfLoc||0}" onchange="dayRows[${i}].sfLoc=+this.value;renderDays()"></div>
+            <div><div class="mini-lbl">簽單發還</div><input type="number" step="0.1" value="${r.sfPod||0}" onchange="dayRows[${i}].sfPod=+this.value;renderDays()"></div>
+            <div><div class="mini-lbl">SF小計 ($)</div><input type="text" class="sub-input" readonly value="${sfSub}"></div>
+          </div>`;
+      }
+    }
+
+    return `
+      <div class="day-card">
+        <div class="day-hd">
+          <div class="day-date">${r.m}/${r.d}</div>
+          <div class="day-ctrl">
+            <select onchange="dayRows[${i}].dayArea=this.value;renderDays()">
+              <option value="PDD"${r.dayArea==="PDD"?" selected":""}>PDD</option>
+              <option value="SF"${r.dayArea==="SF"?" selected":""}>SF</option>
+              <option value="PDD+SF"${r.dayArea==="PDD+SF"?" selected":""}>PDD+SF</option>
+            </select>
+            <select onchange="dayRows[${i}].unit=this.value;renderDays()">
+              <option value="計件"${r.unit==="計件"?" selected":""}>計件</option>
+              <option value="休息"${r.unit==="休息"?" selected":""}>休息</option>
+              <option value="日薪"${r.unit==="日薪"?" selected":""}>日薪</option>
+              <option value="實習"${r.unit==="實習"?" selected":""}>實習</option>
+              <option value="試工"${r.unit==="試工"?" selected":""}>試工</option>
+            </select>
+          </div>
+          <div class="day-amt">$${amt.toFixed(2)}</div>
+        </div>
+        ${bodyHtml}
+      </div>
+    `;
+  }).join("");
+  calcTotal();
+}
+
+function recalcLoanBalance(){
+  const prev = +document.getElementById("lp").value || 0;
+  const borrow = +document.getElementById("la").value || 0;
+  const deduct = +document.getElementById("ld").value || 0;
+  const bal = prev + borrow - deduct;
+  document.getElementById("afterLoanBal").value = bal.toFixed(2).replace(/\.00$/,"");
+}
+
+function calcTotal(){
+  let pddQtySum = 0, pddAmtSum = 0;
+  let sfDelSum = 0, sfPicSum = 0, sfLocSum = 0, sfPodSum = 0, sfAmtSum = 0;
+  let basicSum = 0;
+
+  const rDel = +document.getElementById("sfP_del").value || 0;
+  const rPic = +document.getElementById("sfP_pic").value || 0;
+  const rLoc = +document.getElementById("sfP_loc").value || 0;
+  const rPod = +document.getElementById("sfP_pod").value || 0;
+
+  dayRows.forEach(r=>{
+    const amt = calcSingleDayAmount(r);
+    basicSum += amt;
+    if(r.unit === "休息") return;
+    if(r.dayArea === "PDD" || r.dayArea === "PDD+SF"){
+      const q = +r.qty || 0;
+      pddQtySum += q;
+      pddAmtSum += q * (+r.price || 0);
+    }
+    if(r.dayArea === "SF" || r.dayArea === "PDD+SF"){
+      sfDelSum += +r.sfDel || 0;
+      sfPicSum += +r.sfPic || 0;
+      sfLocSum += +r.sfLoc || 0;
+      sfPodSum += +r.sfPod || 0;
+      sfAmtSum += (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
+    }
+  });
+
+  document.getElementById("basicSummaryBar").innerHTML = `
+    <div>PDD合計: ${pddQtySum}件 ($${pddAmtSum.toFixed(2)}) | SF合計: 派${sfDelSum} / 收${sfPicSum} / 櫃${sfLocSum} / 簽${sfPodSum} ($${sfAmtSum.toFixed(2)})</div>
+    <div>基本服務費合計: $${basicSum.toFixed(2)}</div>
+  `;
+
+  const tr = +document.getElementById("tr").value || 0;
+  const bn = +document.getElementById("bn").value || 0;
+  const fa = +document.getElementById("fa").value || 0;
+  const ld = +document.getElementById("ld").value || 0;
+  const od = +document.getElementById("od").value || 0;
+  const grand = basicSum + tr + bn - fa - ld - od;
+
+  document.getElementById("basicTotalText").innerText = "$" + basicSum.toFixed(2);
+  document.getElementById("grandTotalText").innerText = "$" + grand.toFixed(2);
+  return { basicSum, grand };
 }
 
 function getWorkerName(){
-  const c = document.getElementById("wNameCustom").value.trim();
-  const s = document.getElementById("wNameSelect").value.trim();
-  return c || s;
+  return (document.getElementById("wn").value || document.getElementById("wNameSelect").value || "").trim();
 }
 
 function setWorkerName(name){
   const nm = (name || "").trim();
-  document.getElementById("wNameCustom").value = nm;
+  document.getElementById("wn").value = nm;
   const sel = document.getElementById("wNameSelect");
-  const exists = Array.from(sel.options).some(o=>o.value===nm);
-  if(nm && !exists){
+  if(nm && !Array.from(sel.options).some(o=>o.value===nm)){
     const opt = document.createElement("option");
     opt.value = nm; opt.textContent = nm;
     sel.appendChild(opt);
@@ -407,25 +507,19 @@ function setWorkerName(name){
 
 function onWorkerDropdownChange(){
   const nm = document.getElementById("wNameSelect").value;
-  document.getElementById("wNameCustom").value = nm;
+  document.getElementById("wn").value = nm;
   const st = staffList.find(x=>x.name === nm);
-  if(st){
-    if(st.payCycle) document.getElementById("payType").value = st.payCycle;
-    if(st.payoutMethod){
-      const map = { "FPS":"FPS 轉數快", "銀行轉賬":"銀行轉帳", "現金":"現金", "Alipay":"AlipayHK" };
-      if(map[st.payoutMethod]) document.getElementById("payMethod").value = map[st.payoutMethod];
-    }
+  if(st && st.payoutMethod){
+    const map = { "FPS":"FPS", "銀行轉賬":"銀行轉賬", "現金":"現金", "Alipay":"Alipay" };
+    if(map[st.payoutMethod]) document.getElementById("pm").value = map[st.payoutMethod];
   }
 }
 
 function syncWorkerFromCustom(){
-  const nm = document.getElementById("wNameCustom").value.trim();
+  const nm = document.getElementById("wn").value.trim();
   const sel = document.getElementById("wNameSelect");
-  const found = Array.from(sel.options).find(o=>o.value === nm);
-  sel.value = found ? nm : "";
+  sel.value = Array.from(sel.options).some(o=>o.value===nm) ? nm : "";
 }
-
-function promptCustomWorkerName(){ document.getElementById("wNameCustom").focus(); }
 
 function rebuildWorkerDropdown(namesSet){
   const sel = document.getElementById("wNameSelect");
@@ -436,110 +530,39 @@ function rebuildWorkerDropdown(namesSet){
   if(cur) setWorkerName(cur);
 }
 
-function applyUniformRate(){
-  const val = document.getElementById("uniformRate").value;
-  if(val === "" || isNaN(+val)) return alert("請先輸入有效嘅統一單價");
-  const rate = +val;
-  if(!slipRows.length) addSlipRow();
-  slipRows.forEach(r=>{ r.rate = rate; });
-  renderRows();
-  alert(`已將全部 ${slipRows.length} 行單價設為 $${rate}`);
-}
-
-function addSlipRow(preset){
-  const mode = document.getElementById("areaMode").value;
-  const defArea = mode === "SF" ? "SF" : "PDD";
-  const uRate = document.getElementById("uniformRate").value;
-  const initRate = (preset && preset.rate !== undefined) ? preset.rate : (uRate !== "" && !isNaN(+uRate) ? +uRate : 0);
-  slipRows.push(Object.assign({
-    date: document.getElementById("dStart").value || today(),
-    area: defArea,
-    sfSub: defArea === "SF" ? "派件" : "-",
-    unit: "件",
-    qty: 0,
-    rate: initRate
-  }, preset || {}));
-  renderRows();
-}
-
-function applyAreaMode(){
-  const mode = document.getElementById("areaMode").value;
-  if(mode === "PDD+SF" && slipRows.length <= 1){
-    slipRows = [
-      { date: document.getElementById("dStart").value || today(), area:"PDD", sfSub:"-", unit:"件", qty:0, rate:0 },
-      { date: document.getElementById("dStart").value || today(), area:"SF", sfSub:"派件", unit:"件", qty:0, rate:0 }
-    ];
-  }
-  renderRows();
-}
-
-function renderRows(){
-  if(!slipRows.length){ addSlipRow(); return; }
-  document.getElementById("slipTbody").innerHTML = slipRows.map((r,i)=>{
-    const sub = (+r.qty||0) * (+r.rate||0);
-    return `<tr>`+
-      `<td data-lbl="日期"><input type="date" value="${r.date||""}" onchange="slipRows[${i}].date=this.value"></td>`+
-      `<td data-lbl="區域"><select onchange="slipRows[${i}].area=this.value"><option value="PDD"${r.area==="PDD"?" selected":""}>PDD</option><option value="SF"${r.area==="SF"?" selected":""}>SF</option></select></td>`+
-      `<td data-lbl="SF 子項目"><select onchange="slipRows[${i}].sfSub=this.value">${["-","派件","收件","智能櫃","簽單發還"].map(s=>`<option value="${s}"${r.sfSub===s?" selected":""}>${s}</option>`).join("")}</select></td>`+
-      `<td data-lbl="單位"><select onchange="slipRows[${i}].unit=this.value">${["件","日薪","實習","試工"].map(u=>`<option value="${u}"${r.unit===u?" selected":""}>${u}</option>`).join("")}</select></td>`+
-      `<td data-lbl="數量"><input type="number" step="0.1" value="${r.qty||0}" onchange="slipRows[${i}].qty=this.value;renderRows()"></td>`+
-      `<td data-lbl="單價 ($)"><input type="number" step="0.1" value="${r.rate||0}" onchange="slipRows[${i}].rate=this.value;renderRows()"></td>`+
-      `<td class="sub-td" data-lbl="小計 ($)"><strong>$${sub.toFixed(2)}</strong></td>`+
-      `<td class="del-td no-print"><button type="button" class="btn btn-red" style="padding:5px 9px;font-size:12px" onclick="slipRows.splice(${i},1);renderRows()">刪</button></td>`+
-    `</tr>`;
-  }).join("");
-  calcTotal();
-}
-
-function recalcLoanBalance(){
-  const prev = +document.getElementById("prevLoanAmt").value || 0;
-  const borrow = +document.getElementById("loanFee").value || 0;
-  const deduct = +document.getElementById("loanDeduct").value || 0;
-  const bal = prev + borrow - deduct;
-  document.getElementById("afterLoanBal").value = bal.toFixed(1).replace(/\.0$/,"");
-}
-
-function calcTotal(){
-  const itemSum = slipRows.reduce((acc,r)=>acc+((+r.qty||0)*(+r.rate||0)), 0);
-  const car = +document.getElementById("carFee").value || 0;
-  const bonus = +document.getElementById("bonusFee").value || 0;
-  const fine = +document.getElementById("fineFee").value || 0;
-  const loanDeduct = +document.getElementById("loanDeduct").value || 0;
-  const grand = itemSum + car + bonus - fine - loanDeduct;
-  document.getElementById("subTotalText").innerText = "$" + itemSum.toFixed(2);
-  document.getElementById("grandTotalText").innerText = "$" + grand.toFixed(2);
-  return { itemSum, grand };
-}
-
 function collectFormData(){
-  const totals = calcTotal();
+  const t = calcTotal();
   return {
     id: currentSlipId || ("slip_" + Date.now()),
-    savedAt: today() + " " + new Date().toTimeString().slice(0,5),
+    savedAt: new Date().toISOString().slice(0,16).replace("T"," "),
     wName: getWorkerName(),
-    payType: document.getElementById("payType").value,
-    dStart: document.getElementById("dStart").value,
-    dEnd: document.getElementById("dEnd").value,
-    areaMode: document.getElementById("areaMode").value,
-    restStatus: document.getElementById("restStatus").value,
-    payMethod: document.getElementById("payMethod").value,
-    slipNo: document.getElementById("slipNo").value.trim(),
-    uniformRate: document.getElementById("uniformRate").value,
-    prevLoanAmt: +document.getElementById("prevLoanAmt").value || 0,
-    loanFee: +document.getElementById("loanFee").value || 0,
+    y1: document.getElementById("y1").value,
+    m1: document.getElementById("m1").value,
+    d1: document.getElementById("d1").value,
+    y2: document.getElementById("y2").value,
+    m2: document.getElementById("m2").value,
+    d2: document.getElementById("d2").value,
+    dStart: `${document.getElementById("y1").value}-${String(document.getElementById("m1").value).padStart(2,"0")}-${String(document.getElementById("d1").value).padStart(2,"0")}`,
+    dEnd: `${document.getElementById("y2").value}-${String(document.getElementById("m2").value).padStart(2,"0")}-${String(document.getElementById("d2").value).padStart(2,"0")}`,
+    wa: document.getElementById("wa").value,
+    pm: document.getElementById("pm").value,
+    remark: document.getElementById("remark").value.trim(),
+    sfP_del: +document.getElementById("sfP_del").value || 0,
+    sfP_pic: +document.getElementById("sfP_pic").value || 0,
+    sfP_loc: +document.getElementById("sfP_loc").value || 0,
+    sfP_pod: +document.getElementById("sfP_pod").value || 0,
+    dayRows: JSON.parse(JSON.stringify(dayRows)),
+    lp: +document.getElementById("lp").value || 0,
+    la: +document.getElementById("la").value || 0,
     afterLoanBal: +document.getElementById("afterLoanBal").value || 0,
-    loanDeduct: +document.getElementById("loanDeduct").value || 0,
-    paidStatus: document.getElementById("paidStatus").value,
-    paidDate: document.getElementById("paidDate").value,
-    workerConfirm: document.getElementById("workerConfirm").value,
-    rows: JSON.parse(JSON.stringify(slipRows)),
-    carFee: +document.getElementById("carFee").value || 0,
-    bonusFee: +document.getElementById("bonusFee").value || 0,
-    fineFee: +document.getElementById("fineFee").value || 0,
+    tr: +document.getElementById("tr").value || 0,
+    bn: +document.getElementById("bn").value || 0,
+    fa: +document.getElementById("fa").value || 0,
     fineReason: document.getElementById("fineReason").value.trim(),
-    slipNote: document.getElementById("slipNote").value.trim(),
-    itemSum: totals.itemSum,
-    grandTotal: totals.grand,
+    ld: +document.getElementById("ld").value || 0,
+    od: +document.getElementById("od").value || 0,
+    basicSum: t.basicSum,
+    grandTotal: t.grand,
     sigWorker: document.getElementById("sigWorker").toDataURL(),
     sigAdmin: document.getElementById("sigAdmin").toDataURL()
   };
@@ -551,77 +574,84 @@ function saveSettlementRecord(){
   currentSlipId = data.id;
   const idx = savedSlips.findIndex(x=>x.id===data.id);
   if(idx >= 0) savedSlips[idx] = data; else savedSlips.unshift(data);
-  try{ localStorage.setItem(SLIP_KEY, JSON.stringify(savedSlips)); }catch(e){}
-  document.getElementById("saveStatus").innerText = "☁️ 同步中...";
-  fetch(FB+"/settlementSlips/"+data.id+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})
-    .then(()=>document.getElementById("saveStatus").innerText="☁️ 已存雲端")
-    .catch(()=>document.getElementById("saveStatus").innerText="⚠️ 已存本機");
+  safeSaveLocalSlips(savedSlips);
+  fetch(FB+"/settlementSlips/"+data.id+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}).catch(()=>{});
   renderSavedSlips();
-  alert(`已儲存「${data.wName}」結算單（${data.paidStatus}・${data.workerConfirm}・實付 $${data.grandTotal.toFixed(2)}）！`);
+  alert(`已儲存「${data.wName}」結算單（實付 $${data.grandTotal.toFixed(2)}）！`);
+}
+
+function applyProfileToForm(p, id){
+  currentSlipId = id || null;
+  setWorkerName(p.wName || p.wn || p.name || "");
+  if(p.y1) document.getElementById("y1").value = String(p.y1);
+  if(p.m1) document.getElementById("m1").value = String(+p.m1);
+  if(p.d1) document.getElementById("d1").value = String(+p.d1);
+  if(p.y2) document.getElementById("y2").value = String(p.y2);
+  if(p.m2) document.getElementById("m2").value = String(+p.m2);
+  if(p.d2) document.getElementById("d2").value = String(+p.d2);
+  document.getElementById("wa").value = p.wa || "PDD";
+  document.getElementById("pm").value = p.pm || "FPS";
+  document.getElementById("remark").value = p.remark || "";
+  document.getElementById("sfP_del").value = p.sfP_del !== undefined ? p.sfP_del : 8;
+  document.getElementById("sfP_pic").value = p.sfP_pic !== undefined ? p.sfP_pic : 8;
+  document.getElementById("sfP_loc").value = p.sfP_loc !== undefined ? p.sfP_loc : 1.5;
+  document.getElementById("sfP_pod").value = p.sfP_pod !== undefined ? p.sfP_pod : 2;
+  document.getElementById("lp").value = p.lp || 0;
+  document.getElementById("la").value = p.la || 0;
+  document.getElementById("ld").value = p.ld || 0;
+  document.getElementById("tr").value = p.tr || 0;
+  document.getElementById("bn").value = p.bn || 0;
+  document.getElementById("fa").value = p.fa || 0;
+  document.getElementById("fineReason").value = p.fineReason || "";
+  document.getElementById("od").value = p.od || 0;
+
+  const s = getStartDateObj();
+  const e = getEndDateObj();
+  let diff = Math.round((e - s) / 86400000) + 1;
+  if(isNaN(diff) || diff < 1) diff = 1;
+  document.getElementById("daysCountText").innerText = String(diff);
+
+  const srcRows = Array.isArray(p.dayRows) ? p.dayRows : (Array.isArray(p.rows) ? p.rows : []);
+  dayRows = [];
+  for(let i=0; i<diff; i++){
+    const dt = new Date(s.getFullYear(), s.getMonth(), s.getDate() + i);
+    const r = srcRows[i] || {};
+    dayRows.push({
+      m: r.m || (dt.getMonth() + 1),
+      d: r.d || dt.getDate(),
+      dayArea: r.dayArea || p.wa || "PDD",
+      unit: r.unit || "計件",
+      price: r.price !== undefined ? r.price : (p.defPrice || 4),
+      qty: r.qty || 0,
+      sfDel: r.sfDel || 0,
+      sfPic: r.sfPic || 0,
+      sfLoc: r.sfLoc || 0,
+      sfPod: r.sfPod || 0
+    });
+  }
+
+  if(p.afterLoanBal !== undefined) document.getElementById("afterLoanBal").value = p.afterLoanBal;
+  else recalcLoanBalance();
+
+  renderDays();
+  restoreCanvasImg("sigWorker", p.sigWorker || p.workerSig || "");
+  if(p.sigAdmin) restoreCanvasImg("sigAdmin", p.sigAdmin);
+  else loadMiaSignature();
 }
 
 function loadSlipById(id){
   const s = savedSlips.find(x=>x.id===id);
   if(!s) return;
-  currentSlipId = s.id;
-  setWorkerName(s.wName || "");
-  document.getElementById("payType").value = s.payType || "月薪糧";
-  document.getElementById("dStart").value = s.dStart || today();
-  document.getElementById("dEnd").value = s.dEnd || today();
-  document.getElementById("areaMode").value = s.areaMode || "PDD";
-  document.getElementById("restStatus").value = s.restStatus || "正常出勤";
-  document.getElementById("payMethod").value = s.payMethod || "FPS 轉數快";
-  document.getElementById("slipNo").value = s.slipNo || "";
-  document.getElementById("uniformRate").value = s.uniformRate || "";
-  document.getElementById("prevLoanAmt").value = s.prevLoanAmt || 0;
-  document.getElementById("loanFee").value = s.loanFee || 0;
-  document.getElementById("afterLoanBal").value = s.afterLoanBal || 0;
-  document.getElementById("loanDeduct").value = s.loanDeduct || 0;
-  document.getElementById("paidStatus").value = s.paidStatus || "未出糧";
-  document.getElementById("paidDate").value = s.paidDate || "";
-  document.getElementById("workerConfirm").value = s.workerConfirm || "未確認";
-  document.getElementById("carFee").value = s.carFee || 0;
-  document.getElementById("bonusFee").value = s.bonusFee || 0;
-  document.getElementById("fineFee").value = s.fineFee || 0;
-  document.getElementById("fineReason").value = s.fineReason || "";
-  document.getElementById("slipNote").value = s.slipNote || "";
-  slipRows = Array.isArray(s.rows) && s.rows.length ? JSON.parse(JSON.stringify(s.rows)) : [];
-  renderRows();
-  restoreCanvasImg("sigWorker", s.sigWorker);
-  if(s.sigAdmin) restoreCanvasImg("sigAdmin", s.sigAdmin);
-  else loadMiaSignature();
+  applyProfileToForm(s, s.id);
   window.scrollTo({ top:0, behavior:"smooth" });
 }
 
 function deleteSlipById(id){
   if(!confirm("確定刪除此份已存結算單嗎？")) return;
   savedSlips = savedSlips.filter(x=>x.id!==id);
-  try{ localStorage.setItem(SLIP_KEY, JSON.stringify(savedSlips)); }catch(e){}
+  safeSaveLocalSlips(savedSlips);
   fetch(FB+"/settlementSlips/"+id+".json",{method:"DELETE"}).catch(()=>{});
   renderSavedSlips();
-}
-
-function newBlankSlip(){
-  currentSlipId = null;
-  setWorkerName("");
-  document.getElementById("slipNo").value = "";
-  document.getElementById("uniformRate").value = "";
-  document.getElementById("prevLoanAmt").value = 0;
-  document.getElementById("loanFee").value = 0;
-  document.getElementById("afterLoanBal").value = 0;
-  document.getElementById("loanDeduct").value = 0;
-  document.getElementById("paidStatus").value = "未出糧";
-  document.getElementById("paidDate").value = "";
-  document.getElementById("workerConfirm").value = "未確認";
-  document.getElementById("carFee").value = 0;
-  document.getElementById("bonusFee").value = 0;
-  document.getElementById("fineFee").value = 0;
-  document.getElementById("fineReason").value = "";
-  document.getElementById("slipNote").value = "";
-  slipRows = [];
-  clearSig("sigWorker");
-  loadMiaSignature();
-  renderRows();
 }
 
 function renderSavedSlips(){
@@ -631,24 +661,18 @@ function renderSavedSlips(){
     box.innerHTML = `<div style="padding:12px;color:#94a3b8;font-size:12px">暫無已儲存糧單紀錄（可按上方「📥 匯入檔案」還原備份）</div>`;
     return;
   }
-  box.innerHTML = savedSlips.map(s=>{
-    const isPaid = s.paidStatus === "已出糧";
-    const isConf = s.workerConfirm === "步兵已確認";
-    return `
-      <div class="hist-item">
-        <div>
-          <strong>${s.wName||"未填姓名"}</strong> ・ <span style="color:#475569">${s.payType||""} (${s.dStart||""} ~ ${s.dEnd||""})</span>
-          <span class="p-tag ${isPaid?"p-yes":"p-no"}">${isPaid?("✅ 已出糧"+(s.paidDate?" "+s.paidDate:"")):"未出糧"}</span>
-          <span class="p-tag ${isConf?"p-yes":"p-no"}">${isConf?"✅ 步兵已確認":"待步兵確認"}</span>
-          <div style="font-size:11px;color:#64748b;margin-top:2px">實付：<strong style="color:#059669">$${(+s.grandTotal||0).toFixed(2)}</strong> ・ 借糧後餘額：$${(+s.afterLoanBal||0).toFixed(2)} ・ 支付：${s.payMethod||""} ・ 儲存時間：${s.savedAt||""}</div>
-        </div>
-        <div style="display:flex;gap:6px">
-          <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="loadSlipById('${s.id}')">載入修改</button>
-          <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="deleteSlipById('${s.id}')">刪</button>
-        </div>
+  box.innerHTML = savedSlips.map(s=>`
+    <div class="hist-item">
+      <div>
+        <strong>${s.wName||"未填姓名"}</strong> ・ <span style="color:#475569">${s.m1||""}/${s.d1||""} ~ ${s.m2||""}/${s.d2||""}</span>
+        <div style="font-size:11px;color:#64748b;margin-top:2px">實付：<strong style="color:#059669">$${(+s.grandTotal||0).toFixed(2)}</strong> ・ 借糧後餘額：$${(+s.afterLoanBal||0).toFixed(2)} ・ 支付：${s.pm||""}</div>
       </div>
-    `;
-  }).join("");
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="loadSlipById('${s.id}')">載入修改</button>
+        <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="deleteSlipById('${s.id}')">刪</button>
+      </div>
+    </div>
+  `).join("");
 }
 
 function exportJsonFile(){
@@ -656,26 +680,25 @@ function exportJsonFile(){
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url; a.download = `結算單備份_${today()}.json`; a.click(); URL.revokeObjectURL(url);
+  a.href = url; a.download = `結算單備份_${new Date().toISOString().slice(0,10)}.json`; a.click(); URL.revokeObjectURL(url);
 }
 
 function exportCsvFile(){
-  const headers = ["單號","步兵姓名","計糧週期","開始日期","結束日期","支付方式","原本借糧","今次借糧","借糧扣除","借糧後餘額","已出糧狀態","已出糧日期","步兵確認","項目小計","車費津貼","Bonus","扣款罰款","實付總額","備註"];
+  const headers = ["步兵姓名","開始日期","結束日期","預設區域","支付方式","原本借糧","今次借糧","借糧扣除","借糧後餘額","車津","Bonus","罰款","基本服務費","實付總額","備註"];
   const lines = [headers.join(",")];
   savedSlips.forEach(s=>{
     const vals = [
-      s.slipNo||"", s.wName||"", s.payType||"", s.dStart||"", s.dEnd||"", s.payMethod||"",
-      (+s.prevLoanAmt||0).toFixed(2), (+s.loanFee||0).toFixed(2), (+s.loanDeduct||0).toFixed(2), (+s.afterLoanBal||0).toFixed(2),
-      s.paidStatus||"未出糧", s.paidDate||"", s.workerConfirm||"未確認",
-      (+s.itemSum||0).toFixed(2), (+s.carFee||0).toFixed(2), (+s.bonusFee||0).toFixed(2), (+s.fineFee||0).toFixed(2),
-      (+s.grandTotal||0).toFixed(2), (s.slipNote||"").replace(/,/g," ")
+      s.wName||"", s.dStart||"", s.dEnd||"", s.wa||"", s.pm||"",
+      (+s.lp||0).toFixed(2), (+s.la||0).toFixed(2), (+s.ld||0).toFixed(2), (+s.afterLoanBal||0).toFixed(2),
+      (+s.tr||0).toFixed(2), (+s.bn||0).toFixed(2), (+s.fa||0).toFixed(2),
+      (+s.basicSum||0).toFixed(2), (+s.grandTotal||0).toFixed(2), (s.remark||"").replace(/,/g," ")
     ];
     lines.push(vals.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(","));
   });
   const blob = new Blob(["\uFEFF" + lines.join("\n")], { type:"text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  a.href = url; a.download = `結算單報表_${today()}.csv`; a.click(); URL.revokeObjectURL(url);
+  a.href = url; a.download = `結算單報表_${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(url);
 }
 
 function importBackupFile(file){
@@ -683,26 +706,42 @@ function importBackupFile(file){
   const rd = new FileReader();
   rd.onload = function(ev){
     try{
-      const parsed = JSON.parse(ev.target.result);
-      const list = extractSlipsFromParsed(parsed);
+      const rawText = String(ev.target.result || "").replace(/^\uFEFF/, "").trim();
+      const parsed = JSON.parse(rawText);
+      const list = [];
+
+      if(Array.isArray(parsed)){
+        parsed.forEach((item,idx)=>list.push(Object.assign({ id:"imp_"+Date.now()+"_"+idx }, item)));
+      } else if(Array.isArray(parsed.slips)){
+        parsed.slips.forEach((item,idx)=>list.push(Object.assign({ id:"imp_"+Date.now()+"_"+idx }, item)));
+      } else if(parsed && parsed.profiles && typeof parsed.profiles === "object"){
+        Object.entries(parsed.profiles).forEach(([k, p])=>{
+          if(!p || typeof p !== "object") return;
+          const nm = (p.wn || p.name || "").trim();
+          if(k === "p1" && !nm) return;
+          list.push(Object.assign({ id: k, wName: nm || k }, p));
+        });
+      }
+
       if(!list.length) return alert("檔案入面搵唔到結算單紀錄");
+
       const map = {};
       savedSlips.forEach(x=>{ map[x.id] = x; });
-      list.forEach((item,idx)=>{
-        const id = item.id || ("imp_" + Date.now() + "_" + idx);
-        map[id] = Object.assign({}, item, { id });
-      });
-      savedSlips = Object.values(map).sort((a,b)=>(b.id||"").localeCompare(a.id||""));
-      try{ localStorage.setItem(SLIP_KEY, JSON.stringify(savedSlips)); }catch(e){}
+      list.forEach(item=>{ map[item.id] = item; });
+      savedSlips = Object.values(map);
+      safeSaveLocalSlips(savedSlips);
+
       const names = new Set();
       staffList.forEach(s=>{ if(s.name) names.add(s.name); });
       savedSlips.forEach(s=>{ if(s.wName) names.add(s.wName); });
       rebuildWorkerDropdown(names);
       renderSavedSlips();
-      if(savedSlips.length && !getWorkerName()) loadSlipById(savedSlips[0].id);
+
+      const targetId = (parsed && parsed.currentId && map[parsed.currentId]) ? parsed.currentId : list[0].id;
+      loadSlipById(targetId);
       alert(`已成功匯入 ${list.length} 份結算單紀錄！`);
     }catch(err){
-      alert("檔案格式唔啱，請揀返之前匯出嘅 .json 備份檔。");
+      alert("檔案格式唔啱，請揀返 .json 備份檔。");
     }
   };
   rd.readAsText(file);
@@ -731,7 +770,7 @@ function scanAllStorageAndRoster(){
       }
       if(Array.isArray(parsed)){
         parsed.forEach(item=>{
-          if(item && (item.grandTotal !== undefined || item.wName || item.rows)) foundSlips.push(item);
+          if(item && (item.grandTotal !== undefined || item.wName || item.dayRows)) foundSlips.push(item);
           if(item && item.name) namesSet.add(item.name);
         });
       }
@@ -759,26 +798,16 @@ function scanAllStorageAndRoster(){
 
     const map = {};
     foundSlips.forEach((s,idx)=>{
-      const key = s.id || ((s.wName||"")+"_"+(s.dStart||"")+"_"+idx);
+      const key = s.id || ((s.wName||"")+"_"+idx);
       map[key] = Object.assign({ id: s.id || ("rest_"+idx) }, s);
     });
-    savedSlips = Object.values(map).sort((a,b)=>(b.id||"").localeCompare(a.id||""));
-    try{ localStorage.setItem(SLIP_KEY, JSON.stringify(savedSlips)); }catch(e){}
+    savedSlips = Object.values(map);
+    safeSaveLocalSlips(savedSlips);
 
     savedSlips.forEach(s=>{ if(s.wName) namesSet.add(s.wName); });
     rebuildWorkerDropdown(namesSet);
     renderSavedSlips();
   });
-}
-
-function loadFromRoster(){
-  const nm = getWorkerName();
-  if(!staffList.length) return alert("搵唔到排更步兵資料");
-  const found = nm ? staffList.find(s=>s.name.includes(nm)) : staffList[0];
-  if(!found) return alert("搵唔到符合嘅步兵");
-  setWorkerName(found.name);
-  onWorkerDropdownChange();
-  alert(`已帶入步兵「${found.name}」資料（計糧：${found.payCycle||"月薪糧"}）`);
 }
 
 function initSig(id){
@@ -831,9 +860,8 @@ function restoreCanvasImg(id, dataUrl){
 
 window.onload = function(){
   try{ const u=JSON.parse(localStorage.getItem("kms_logged_in_user_v1")||"null"); if(u&&u.displayName) document.getElementById("userBadge").innerText="👤 "+u.displayName; }catch(e){}
-  document.getElementById("dStart").value = today();
-  document.getElementById("dEnd").value = today();
-  renderRows();
+  populateDateSelects();
+  rebuildDaysFromDates();
   initSig("sigWorker");
   initSig("sigAdmin");
   loadMiaSignature();
