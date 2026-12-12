@@ -7,50 +7,389 @@
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
 body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
-.wrap{max-width:960px;margin:auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
-.pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
-.pill.cur{background:#1e3a8a;color:#fff}
-.chip{margin-left:auto;font-size:11px;font-weight:800;color:#1e3a8a;background:#eff6ff;padding:4px 8px;border-radius:5px;border:1px solid #bfdbfe}
-.hd{border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.wrap{max-width:980px;margin:auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.nav-top{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.nav-pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
+.nav-pill.cur{background:#1e3a8a;color:#fff}
+.user-chip{margin-left:auto;font-size:11px;font-weight:800;color:#1e3a8a;background:#eff6ff;padding:4px 8px;border-radius:5px;border:1px solid #bfdbfe}
+.hd{border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .co{font-size:18px;font-weight:800;color:#1e3a8a}
-.bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-input,select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff;width:100%}
-.btn{padding:7px 12px;border:none;border-radius:5px;font-size:12px;font-weight:700;color:#fff;background:#1e3a8a;cursor:pointer}
+.save-badge{font-size:11px;color:#059669;background:#ecfdf5;padding:4px 8px;border-radius:4px;font-weight:700}
+.ctrl-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+input,select,textarea{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff}
+.btn{padding:8px 12px;border:none;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;color:#fff;background:#1e3a8a}
 .btn-green{background:#059669}
 .btn-purple{background:#7c3aed}
+.btn-slate{background:#475569}
 .btn-outline{background:#fff;color:#1e3a8a;border:1px solid #93c5fd}
-.card{border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;background:#fff;overflow:hidden}
-.card-hd{background:#f8fafc;padding:8px 10px;border-bottom:1px solid #e2e8f0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.seq{background:#1e3a8a;color:#fff;font-size:11px;font-weight:800;padding:3px 7px;border-radius:4px}
-.ord-btn{background:#e2e8f0;border:none;border-radius:4px;padding:4px 7px;font-size:11px;font-weight:800;cursor:pointer}
-.del-btn{background:#fee2e2;color:#b91c1c;border:none;border-radius:4px;padding:4px 8px;font-size:11px;font-weight:800;cursor:pointer}
-.card-bd{padding:10px;display:grid;grid-template-columns:1fr 1.2fr 0.7fr 1.4fr 1fr;gap:8px;align-items:end}
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:14px}
+.kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:7px 4px;text-align:center}
+.kpi-num{font-size:17px;font-weight:800;color:#1e3a8a}
+.kpi-lbl{font-size:11px;color:#475569;font-weight:700;margin-top:2px}
+.fence-card{border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;background:#fff;overflow:hidden}
+.fence-top{background:#f8fafc;padding:8px 10px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seq-badge{background:#1e3a8a;color:#fff;font-weight:800;font-size:12px;padding:3px 8px;border-radius:4px}
+.ord-btn{background:#e2e8f0;border:none;border-radius:4px;padding:4px 7px;font-size:11px;font-weight:800;cursor:pointer;color:#334155}
+.del-btn{background:#fee2e2;color:#b91c1c;border:none;border-radius:4px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer}
+.fence-body{padding:10px;display:grid;grid-template-columns:1.1fr 1.1fr 0.75fr 1.5fr 1.1fr 0.75fr;gap:8px;align-items:end}
 .f{display:flex;flex-direction:column}
-.f label{font-size:11px;font-weight:700;color:#475569;margin-bottom:3px}
-.chips{padding:8px 10px;background:#f8fafc;border-top:1px dashed #cbd5e1;display:flex;gap:6px;flex-wrap:wrap}
-.chip-w{background:#e0e7ff;color:#1e3a8a;border:1px solid #a5b4fc;border-radius:12px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer}
-@media(max-width:720px){.card-bd{grid-template-columns:1fr 1fr}}
+.f label{font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;display:flex;justify-content:space-between}
+.pick-link{color:#1d4ed8;cursor:pointer;text-decoration:underline;font-weight:800}
+.quick-chips{padding:8px 10px;background:#f8fafc;border-top:1px dashed #cbd5e1;display:none;flex-wrap:wrap;gap:6px;align-items:center}
+.quick-chips.show{display:flex}
+.chip{background:#e0e7ff;color:#1e3a8a;border:1px solid #a5b4fc;border-radius:14px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.export-panel{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-top:14px}
+.export-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media print{.np,.nav-top,.ctrl-bar,.save-badge,.ord-btn,.del-btn,.export-panel,.quick-chips,.pick-link{display:none!important}body{background:#fff;padding:0}.wrap{box-shadow:none;padding:0}}
+@media(max-width:720px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.fence-body{grid-template-columns:1fr 1fr}.export-btns{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="nav">
-    <a class="pill" href="index.html">🏠 總控制台</a>
-    <a class="pill" href="roster.html">📅 每日排更</a>
-    <a class="pill cur" href="work-progress.html">🚚 工作進度</a>
-    <a class="pill" href="daily-report.html">📦 每日報數</a>
-    <a class="pill" href="claim.html">🧾 Claim 錢</a>
-    <span class="chip" id="userBadge">👤 操作人員</span>
+  <div class="nav-top">
+    <a class="nav-pill" href="index.html">🏠 總控制台</a>
+    <a class="nav-pill" href="roster.html">📅 每日排更</a>
+    <a class="nav-pill cur" href="work-progress.html">🚚 工作進度</a>
+    <a class="nav-pill" href="daily-report.html">📦 每日報數</a>
+    <a class="nav-pill" href="claim.html">🧾 Claim 錢</a>
+    <span class="user-chip" id="curUserBadge">👤 操作人員</span>
   </div>
 
   <div class="hd">
     <div>
       <div class="co">Ming Yeung Logistics — 每日工作進度及圍欄車線</div>
-      <div style="font-size:12px;color:#475569">圍欄地點・車線順序・步兵位置・T3 數量及狀態</div>
+      <div style="font-size:12px;color:#475569" id="printSub">圍欄地點・車線順序・步兵工作位置・T3 數量及進度</div>
     </div>
-    <span id="syncTag" style="font-size:11px;font-weight:700;color:#059669">☁️ 準備就緒</span>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11px" id="refreshBtn">↻ 刷新雲端</button>
+      <span class="save-badge" id="saveStatus">☁️ 準備就緒</span>
+    </div>
   </div>
 
-  <div class="bar">
-    <div
+  <div class="ctrl-bar">
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <button type="button" class="btn btn-outline" id="prevDayBtn">◀ 前一日</button>
+      <input type="date" id="progDate" style="font-weight:800;color:#1e3a8a">
+      <button type="button" class="btn btn-outline" id="nextDayBtn">後一日 ▶</button>
+      <select id="areaFilter" style="font-weight:700;color:#1e3a8a">
+        <option value="ALL">全部區域</option>
+        <option value="PDD-東區">PDD - 東區</option>
+        <option value="PDD-TST">PDD - TST</option>
+        <option value="SF-康怡">SF - 康怡</option>
+        <option value="SF-柴灣">SF - 柴灣</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="btn btn-outline" id="copyYestBtn">📋 複製昨日圍欄</button>
+      <button type="button" class="btn" id="addFenceBtn">+ 新增圍欄 / 地點</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-num" id="st_done" style="color:#059669">0</div><div class="kpi-lbl">已完成</div></div>
+    <div class="kpi"><div class="kpi-num" id="st_doing" style="color:#1e40af">0</div><div class="kpi-lbl">進行中</div></div>
+    <div class="kpi"><div class="kpi-num" id="st_wait" style="color:#d97706">0</div><div class="kpi-lbl">未到貨</div></div>
+    <div class="kpi"><div class="kpi-num" id="st_unassigned" style="color:#dc2626">0</div><div class="kpi-lbl">到貨未有人接</div></div>
+    <div class="kpi"><div class="kpi-num" id="st_nodata" style="color:#64748b">0</div><div class="kpi-lbl">當天沒有貨</div></div>
+    <div class="kpi" style="background:#f5f3ff;border-color:#c4b5fd"><div class="kpi-num" id="st_t3" style="color:#7c3aed">0</div><div class="kpi-lbl">新增 T3 總數</div></div>
+  </div>
+
+  <div id="cardsContainer"></div>
+
+  <div class="export-panel np">
+    <div style="font-size:13px;font-weight:800;color:#1e3a8a;margin-bottom:8px">📤 一鍵匯出 / 列印：</div>
+    <div class="export-btns">
+      <button type="button" class="btn btn-purple" id="expT3Btn">1️⃣ 匯出：屋苑位置 + T3 數量</button>
+      <button type="button" class="btn" id="expAllBtn">2️⃣ 合併匯出：T3 + 進度 + 步兵位置</button>
+      <button type="button" class="btn btn-green" onclick="window.print()">3️⃣ 列印 / 存 PDF</button>
+    </div>
+    <div id="previewBox" style="margin-top:10px;display:none">
+      <textarea id="exportOutput" style="width:100%;height:150px;font-size:12px;font-family:monospace"></textarea>
+    </div>
+  </div>
+</div>
+
+<script>
+const FB_URL = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
+const AUTH_KEY = "kms_logged_in_user_v1";
+const PROG_KEY = "kms_daily_work_progress_v1";
+const ROSTER_KEY = "kms_daily_roster_v2";
+const AREAS = ["PDD-東區", "PDD-TST", "SF-康怡", "SF-柴灣"];
+let curUser = { username: "guest", displayName: "操作人員", role: "leader" };
+let progDB = {};
+let rosterCache = null;
+let openChips = {};
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function logAction(txt) {
+  fetch(FB_URL + "/auditLogs.json", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ts: Date.now(),
+      timeStr: todayStr() + " " + new Date().toTimeString().slice(0, 5),
+      who: curUser.displayName + " (" + curUser.username + ")",
+      role: curUser.role,
+      module: "每日工作進度",
+      action: txt
+    })
+  }).catch(function() {});
+}
+
+function saveProg(actionTxt) {
+  try { localStorage.setItem(PROG_KEY, JSON.stringify(progDB)); } catch (e) {}
+  document.getElementById("saveStatus").innerText = "☁️ 同步中...";
+  fetch(FB_URL + "/progress.json", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(progDB)
+  }).then(function() {
+    document.getElementById("saveStatus").innerText = "☁️ 已同步雲端";
+  }).catch(function() {
+    document.getElementById("saveStatus").innerText = "⚠️ 已存本機";
+  });
+  if (actionTxt) logAction(actionTxt);
+}
+
+async function pullProg() {
+  try {
+    const [pRes, rRes] = await Promise.all([fetch(FB_URL + "/progress.json"), fetch(FB_URL + "/roster.json")]);
+    const [pData, rData] = await Promise.all([pRes.json(), rRes.json()]);
+    if (pData && typeof pData === "object") {
+      progDB = pData;
+      try { localStorage.setItem(PROG_KEY, JSON.stringify(progDB)); } catch (e) {}
+    }
+    if (rData && Array.isArray(rData.staff)) {
+      rosterCache = rData;
+      try { localStorage.setItem(ROSTER_KEY, JSON.stringify(rData)); } catch (e) {}
+    }
+    document.getElementById("saveStatus").innerText = "☁️ 雲端最新";
+    renderCards();
+  } catch (e) {}
+}
+
+function getDayList(dt) {
+  if (!Array.isArray(progDB[dt])) {
+    progDB[dt] = [
+      { id: "f1", area: "PDD-東區", routeOrder: "第1車線", fenceName: "圍欄 A", estateLoc: "太古城 / 康怡", workersOrder: "", status: "進行中", t3Qty: 0, note: "" }
+    ];
+  }
+  return progDB[dt];
+}
+
+function getActiveWorkers(dt, area) {
+  try {
+    const r = rosterCache || JSON.parse(localStorage.getItem(ROSTER_KEY) || "null");
+    if (!r || !Array.isArray(r.staff)) return [];
+    const dayMap = (r.daily && r.daily[dt]) ? r.daily[dt] : {};
+    return r.staff.filter(function(s) {
+      const rec = dayMap[s.id] || { area: s.area, status: "WD", extraShifts: [] };
+      const m1 = ["WD","AM","PM","CUSTOM"].includes(rec.status) && rec.area === area;
+      const m2 = Array.isArray(rec.extraShifts) && rec.extraShifts.some(function(ex) { return ["WD","AM","PM","CUSTOM"].includes(ex.status) && ex.area === area; });
+      return m1 || m2;
+    });
+  } catch (e) { return []; }
+}
+
+function renderCards() {
+  const dt = document.getElementById("progDate").value || todayStr();
+  document.getElementById("progDate").value = dt;
+  const filter = document.getElementById("areaFilter").value;
+  const list = getDayList(dt);
+
+  let cDone = 0, cDoing = 0, cWait = 0, cUn = 0, cNo = 0, cT3 = 0;
+  list.forEach(function(it) {
+    if (filter !== "ALL" && it.area !== filter) return;
+    if (it.status === "已完成") cDone++;
+    else if (it.status === "進行中") cDoing++;
+    else if (it.status === "未到貨") cWait++;
+    else if (it.status === "已到貨未有人接貨") cUn++;
+    else if (it.status === "當天沒有貨") cNo++;
+    cT3 += (+it.t3Qty || 0);
+  });
+
+  document.getElementById("st_done").innerText = cDone;
+  document.getElementById("st_doing").innerText = cDoing;
+  document.getElementById("st_wait").innerText = cWait;
+  document.getElementById("st_unassigned").innerText = cUn;
+  document.getElementById("st_nodata").innerText = cNo;
+  document.getElementById("st_t3").innerText = cT3;
+
+  let html = "";
+  list.forEach(function(item, idx) {
+    if (filter !== "ALL" && item.area !== filter) return;
+    const workers = getActiveWorkers(dt, item.area);
+    const chips = workers.length
+      ? workers.map(function(w) { return '<button type="button" class="chip" data-idx="' + idx + '" data-w="' + w.name + '">+ ' + w.name + '</button>'; }).join("")
+      : '<span style="font-size:11px;color:#64748b">（排更中此區暫無當值步兵）</span>';
+
+    html += '<div class="fence-card">' +
+      '<div class="fence-top">' +
+        '<span class="seq-badge">#' + (idx + 1) + '</span>' +
+        '<select class="f-sel" data-idx="' + idx + '" data-k="area">' +
+          AREAS.map(function(a) { return '<option value="' + a + '"' + (item.area===a?" selected":"") + '>' + a + '</option>'; }).join("") +
+        '</select>' +
+        '<input type="text" class="f-inp" data-idx="' + idx + '" data-k="routeOrder" value="' + (item.routeOrder||"") + '" placeholder="車線順序" style="width:120px">' +
+        '<div style="flex:1"></div>' +
+        '<button type="button" class="ord-btn" data-mv="' + idx + ':-1">▲</button>' +
+        '<button type="button" class="ord-btn" data-mv="' + idx + ':1">▼</button>' +
+        '<button type="button" class="del-btn" data-del="' + idx + '">刪</button>' +
+      '</div>' +
+      '<div class="fence-body">' +
+        '<div class="f"><label>圍欄編號</label><input type="text" class="f-inp" data-idx="' + idx + '" data-k="fenceName" value="' + (item.fenceName||"") + '" placeholder="如 03E"></div>' +
+        '<div class="f"><label>地點 / 屋苑</label><input type="text" class="f-inp" data-idx="' + idx + '" data-k="estateLoc" value="' + (item.estateLoc||"") + '" placeholder="屋苑名稱"></div>' +
+        '<div class="f"><label style="color:#7c3aed">新增 T3</label><input type="number" class="f-num" data-idx="' + idx + '" data-k="t3Qty" value="' + (item.t3Qty||0) + '"></div>' +
+        '<div class="f"><label><span>步兵工作位置</span><span class="pick-link" data-tog="' + idx + '">點選步兵</span></label><input type="text" class="f-inp" data-idx="' + idx + '" data-k="workersOrder" value="' + (item.workersOrder||"") + '" placeholder="順序"></div>' +
+        '<div class="f"><label>進度狀態</label><select class="f-sel" data-idx="' + idx + '" data-k="status">' +
+          ["進行中","已完成","未到貨","已到貨未有人接貨","當天沒有貨"].map(function(st) { return '<option value="' + st + '"' + (item.status===st?" selected":"") + '>' + st + '</option>'; }).join("") +
+        '</select></div>' +
+        '<div class="f"><label>備註</label><input type="text" class="f-inp" data-idx="' + idx + '" data-k="note" value="' + (item.note||"") + '" placeholder="備註"></div>' +
+      '</div>' +
+      '<div class="quick-chips' + (openChips[idx] ? " show" : "") + '" id="chips_' + idx + '">' + chips + '</div>' +
+    '</div>';
+  });
+
+  document.getElementById("cardsContainer").innerHTML = html || '<div style="padding:16px;color:#94a3b8;text-align:center">暫無圍欄紀錄</div>';
+
+  document.querySelectorAll(".f-sel").forEach(function(el) {
+    el.addEventListener("change", function() {
+      const it = list[+el.dataset.idx];
+      it[el.dataset.k] = el.value;
+      saveProg("(" + dt + ") [" + it.area + "] 改 " + el.dataset.k + " 為 " + el.value);
+      renderCards();
+    });
+  });
+
+  document.querySelectorAll(".f-inp").forEach(function(el) {
+    el.addEventListener("change", function() {
+      const it = list[+el.dataset.idx];
+      it[el.dataset.k] = el.value;
+      saveProg("(" + dt + ") [" + it.area + "] 修改 " + el.dataset.k + "：" + el.value);
+    });
+  });
+
+  document.querySelectorAll(".f-num").forEach(function(el) {
+    el.addEventListener("change", function() {
+      const it = list[+el.dataset.idx];
+      it[el.dataset.k] = +el.value || 0;
+      saveProg("(" + dt + ") [" + it.area + "] 改 T3 為 " + it.t3Qty);
+      renderCards();
+    });
+  });
+
+  document.querySelectorAll("[data-tog]").forEach(function(el) {
+    el.addEventListener("click", function() {
+      const i = +el.dataset.tog;
+      openChips[i] = !openChips[i];
+      document.getElementById("chips_" + i).classList.toggle("show");
+    });
+  });
+
+  document.querySelectorAll(".chip").forEach(function(el) {
+    el.addEventListener("click", function() {
+      const i = +el.dataset.idx;
+      const w = el.dataset.w;
+      const cur = (list[i].workersOrder || "").trim();
+      list[i].workersOrder = cur ? cur + " → " + w : w;
+      openChips[i] = true;
+      saveProg("(" + dt + ") 編排步兵：" + list[i].workersOrder);
+      renderCards();
+    });
+  });
+
+  document.querySelectorAll("[data-mv]").forEach(function(el) {
+    el.addEventListener("click", function() {
+      const parts = el.dataset.mv.split(":");
+      const i = +parts[0], dir = +parts[1];
+      const t = i + dir;
+      if (t < 0 || t >= list.length) return;
+      const tmp = list[i]; list[i] = list[t]; list[t] = tmp;
+      saveProg("(" + dt + ") 調整車線順序");
+      renderCards();
+    });
+  });
+
+  document.querySelectorAll("[data-del]").forEach(function(el) {
+    el.addEventListener("click", function() {
+      const i = +el.dataset.del;
+      list.splice(i, 1);
+      saveProg("(" + dt + ") 刪除圍欄紀錄");
+      renderCards();
+    });
+  });
+}
+
+function showExport(txt) {
+  const box = document.getElementById("previewBox");
+  const ta = document.getElementById("exportOutput");
+  ta.value = txt;
+  box.style.display = "block";
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function() { alert("已複製到剪貼簿！"); });
+}
+
+(function init() {
+  try { const u = JSON.parse(localStorage.getItem(AUTH_KEY) || "null"); if (u && u.displayName) curUser = u; } catch (e) {}
+  try { const raw = JSON.parse(localStorage.getItem(PROG_KEY) || "null"); if (raw && typeof raw === "object") progDB = raw; } catch (e) {}
+
+  document.getElementById("curUserBadge").innerText = "👤 " + curUser.displayName;
+  document.getElementById("progDate").value = todayStr();
+
+  document.getElementById("progDate").addEventListener("change", renderCards);
+  document.getElementById("areaFilter").addEventListener("change", renderCards);
+  document.getElementById("refreshBtn").addEventListener("click", pullProg);
+  document.getElementById("prevDayBtn").addEventListener("click", function() {
+    const d = new Date(document.getElementById("progDate").value); d.setDate(d.getDate() - 1);
+    document.getElementById("progDate").value = d.toISOString().slice(0, 10); renderCards();
+  });
+  document.getElementById("nextDayBtn").addEventListener("click", function() {
+    const d = new Date(document.getElementById("progDate").value); d.setDate(d.getDate() + 1);
+    document.getElementById("progDate").value = d.toISOString().slice(0, 10); renderCards();
+  });
+
+  document.getElementById("addFenceBtn").addEventListener("click", function() {
+    const dt = document.getElementById("progDate").value;
+    const list = getDayList(dt);
+    list.push({ id: "f_" + Date.now(), area: "PDD-東區", routeOrder: "第" + (list.length + 1) + "車線", fenceName: "", estateLoc: "", workersOrder: "", status: "未到貨", t3Qty: 0, note: "" });
+    saveProg("(" + dt + ") 新增圍欄");
+    renderCards();
+  });
+
+  document.getElementById("copyYestBtn").addEventListener("click", function() {
+    const dt = document.getElementById("progDate").value;
+    const d = new Date(dt); d.setDate(d.getDate() - 1);
+    const y = d.toISOString().slice(0, 10);
+    if (!Array.isArray(progDB[y])) { alert("昨日沒有紀錄"); return; }
+    progDB[dt] = progDB[y].map(function(it, i) { return Object.assign({}, it, { id: "f_" + Date.now() + "_" + i, t3Qty: 0, status: "未到貨" }); });
+    saveProg("(" + dt + ") 複製昨日圍欄");
+    renderCards();
+  });
+
+  document.getElementById("expT3Btn").addEventListener("click", function() {
+    const dt = document.getElementById("progDate").value;
+    const items = getDayList(dt).filter(function(it) { return (+it.t3Qty || 0) > 0; });
+    let t = "📦【新增 T3 數量】" + dt + "\n";
+    let sum = 0;
+    items.forEach(function(it) { t += "• [" + it.area + "] " + (it.estateLoc || it.fenceName || "未填") + "：" + it.t3Qty + " 件\n"; sum += (+it.t3Qty || 0); });
+    t += "合計：" + sum + " 件";
+    showExport(t);
+  });
+
+  document.getElementById("expAllBtn").addEventListener("click", function() {
+    const dt = document.getElementById("progDate").value;
+    let t = "🚚【每日工作進度】" + dt + "\n";
+    getDayList(dt).forEach(function(it, i) {
+      t += (i + 1) + ". [" + it.area + "] " + (it.estateLoc || it.fenceName || "未填") + "｜" + it.status + "｜T3:" + (it.t3Qty || 0) + (it.workersOrder ? "｜步兵:" + it.workersOrder : "") + "\n";
+    });
+    showExport(t);
+  });
+
+  renderCards();
+  pullProg();
+})();
+</script>
+</body>
+</html>
