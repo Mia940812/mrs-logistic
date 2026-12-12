@@ -52,9 +52,9 @@ body{margin:0;padding:16px;background:#f1f5f9;color:#1e293b}
   <form class="login-box" id="loginForm" onsubmit="return triggerLogin(event)">
     <h2>🔒 營運系統獨立登入</h2>
     <p>請輸入個人組長／管理員帳號及密碼<br>（系統會自動記錄修改人員及時間）</p>
-    <input type="text" class="field" id="loginUser" placeholder="輸入帳號 (例如 AA001 / mia)" autocomplete="off" autocapitalize="none">
+    <input type="text" class="field" id="loginUser" placeholder="輸入帳號 (例如 AA001 / mia)" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
     <div class="pwd-wrap">
-      <input type="password" class="field" id="loginPwd" placeholder="輸入密碼" autocomplete="off">
+      <input type="password" class="field" id="loginPwd" placeholder="輸入密碼" autocomplete="new-password">
       <button type="button" class="eye-btn" id="toggleEyeBtn">顯示</button>
     </div>
     <button type="submit" class="login-btn" id="loginSubmitBtn">登入系統</button>
@@ -100,7 +100,7 @@ body{margin:0;padding:16px;background:#f1f5f9;color:#1e293b}
       <span class="card-tag">自動帶入登入組長名</span>
     </a>
 
-    <a class="card" href="claim.html">
+    <a class="card" href="Claim.html">
       <div>
         <div class="card-icon">🧾</div>
         <div class="card-title">4. 報銷 / Claim 錢申請</div>
@@ -109,7 +109,7 @@ body{margin:0;padding:16px;background:#f1f5f9;color:#1e293b}
       <span class="card-tag">全體可用 ＋ 雲端同步</span>
     </a>
 
-    <a class="card boss-only" id="payrollCard" href="Settlement-v5.html" style="display:none;grid-column:span 2">
+    <a class="card boss-only" id="payrollCard" href="settlement-v5.html" style="display:none;grid-column:span 2">
       <div>
         <div class="card-icon">💰</div>
         <div class="card-title">5. 步兵外包合約服務費結算單</div>
@@ -142,4 +142,164 @@ body{margin:0;padding:16px;background:#f1f5f9;color:#1e293b}
 </div>
 
 <script>
-const FB_URL = "
+const FB_URL = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
+const AUTH_KEY = "kms_logged_in_user_v1";
+const ACC_CACHE_KEY = "kms_accounts_cache_v2";
+const DEFAULT_ACCOUNTS = [
+  { username: "mia", password: "888", displayName: "Mia 專屬管理員", role: "boss" },
+  { username: "AA001", password: "888", displayName: "黃景鴻 A組長", role: "leader" },
+  { username: "BB001", password: "888", displayName: "許俊華 B組長", role: "leader" },
+  { username: "CC001", password: "888", displayName: "黃展豪 C組長", role: "leader" }
+];
+let accounts = JSON.parse(JSON.stringify(DEFAULT_ACCOUNTS));
+try {
+  const cached = JSON.parse(localStorage.getItem(ACC_CACHE_KEY) || "null");
+  if (Array.isArray(cached) && cached.length > 0) accounts = cached;
+} catch (e) {}
+
+function triggerLogin(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  const u = (document.getElementById("loginUser").value || "").replace(/\s+/g, "").toLowerCase();
+  const p = (document.getElementById("loginPwd").value || "").replace(/\s+/g, "");
+  const errEl = document.getElementById("loginErr");
+  if (!u || !p) { errEl.innerText = "請輸入帳號及密碼"; return false; }
+
+  // 強制保底：只要輸入 mia + 888，永遠直接當管理員登入，唔受雲端舊密碼阻擋
+  let found = null;
+  if (u === "mia" && p === "888") {
+    found = { username: "mia", password: "888", displayName: "Mia 專屬管理員", role: "boss" };
+  } else {
+    found = accounts.find(a => String(a.username || "").replace(/\s+/g, "").toLowerCase() === u && String(a.password || "").replace(/\s+/g, "") === p)
+      || DEFAULT_ACCOUNTS.find(a => a.username.toLowerCase() === u && a.password === p);
+  }
+
+  if (!found) {
+    errEl.innerText = "帳號或密碼錯誤（你剛輸入帳號：" + u + "，密碼長度：" + p.length + "位）";
+    return false;
+  }
+
+  errEl.innerText = "";
+  try { localStorage.setItem(AUTH_KEY, JSON.stringify(found)); } catch (err) {}
+  initLoggedInView(found);
+  syncAccountsFromCloud(false);
+  return false;
+}
+
+async function syncAccountsFromCloud(updateAdminIfBoss = true) {
+  try {
+    const res = await fetch(`${FB_URL}/accounts.json`);
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0) {
+      accounts = data;
+      try { localStorage.setItem(ACC_CACHE_KEY, JSON.stringify(accounts)); } catch (e) {}
+      if (updateAdminIfBoss && document.getElementById("bossAdminSection").style.display !== "none") renderAccountsAdmin();
+    }
+  } catch (e) {}
+}
+
+function doLogout() {
+  try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+  location.reload();
+}
+
+function initLoggedInView(user) {
+  document.getElementById("loginOverlay").style.display = "none";
+  document.getElementById("mainWrap").style.display = "block";
+  document.getElementById("curUserDisplay").innerText = `${user.displayName} (${user.username})`;
+  if (user.role === "boss") {
+    document.getElementById("payrollCard").style.display = "flex";
+    document.getElementById("bossAdminSection").style.display = "block";
+    renderAccountsAdmin();
+    loadAuditLogs();
+  } else {
+    document.getElementById("payrollCard").style.display = "none";
+    document.getElementById("bossAdminSection").style.display = "none";
+  }
+}
+
+function renderAccountsAdmin() {
+  const box = document.getElementById("accountsContainer");
+  box.innerHTML = accounts.map((a, idx) => `
+    <div class="acc-row">
+      <input type="text" value="${a.displayName}" onchange="accounts[${idx}].displayName=this.value.trim()">
+      <input type="text" value="${a.username}" ${a.role==='boss'?'readonly':''} onchange="accounts[${idx}].username=this.value.trim()">
+      <input type="text" value="${a.password}" onchange="accounts[${idx}].password=this.value.trim()">
+      <select onchange="accounts[${idx}].role=this.value" ${a.role==='boss'?'disabled':''}>
+        <option value="leader" ${a.role==='leader'?'selected':''}>組長 (無糧單)</option>
+        <option value="boss" ${a.role==='boss'?'selected':''}>管理員 (全權)</option>
+      </select>
+      ${a.role==='boss' ? '<span style="font-size:11px;color:#64748b">管理員</span>' : `<button type="button" class="btn btn-red" onclick="removeAccountRow(${idx})">刪除</button>`}
+    </div>
+  `).join("");
+}
+
+function addAccountRow() {
+  accounts.push({ username: "DD001", password: "888", displayName: "新組長", role: "leader" });
+  renderAccountsAdmin();
+}
+
+function removeAccountRow(idx) {
+  if (confirm("確定刪除此組長帳號嗎？")) { accounts.splice(idx, 1); renderAccountsAdmin(); }
+}
+
+async function saveAccounts() {
+  try {
+    localStorage.setItem(ACC_CACHE_KEY, JSON.stringify(accounts));
+    await fetch(`${FB_URL}/accounts.json`, {
+      method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(accounts)
+    });
+    alert("已儲存並同步到雲端！");
+  } catch (e) { alert("雲端儲存失敗"); }
+}
+
+async function loadAuditLogs() {
+  const box = document.getElementById("auditLogList");
+  try {
+    const res = await fetch(`${FB_URL}/auditLogs.json`);
+    const data = await res.json();
+    if (!data || typeof data !== "object") { box.innerHTML = '<div style="padding:12px;color:#94a3b8;font-size:12px">暫無修改紀錄</div>'; return; }
+    const list = Object.values(data).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 100);
+    box.innerHTML = list.map(item => `
+      <div class="log-item">
+        <span class="log-time">${item.timeStr || ""}</span>
+        <span class="log-who ${item.role==='boss'?'is-boss':''}">${item.who || "未知"}</span>
+        <strong>[${item.module || ""}]</strong>
+        <span>${item.action || ""}</span>
+      </div>
+    `).join("");
+  } catch (e) { box.innerHTML = '<div style="padding:12px;color:#dc2626;font-size:12px">讀取紀錄失敗</div>'; }
+}
+
+(function initLoginEvents() {
+  const eyeBtn = document.getElementById("toggleEyeBtn");
+  const pwdInp = document.getElementById("loginPwd");
+  if (eyeBtn && pwdInp) {
+    eyeBtn.addEventListener("click", function(ev) {
+      ev.preventDefault();
+      pwdInp.type = pwdInp.type === "password" ? "text" : "password";
+      eyeBtn.innerText = pwdInp.type === "password" ? "顯示" : "隱藏";
+    });
+  }
+  const submitBtn = document.getElementById("loginSubmitBtn");
+  if (submitBtn) submitBtn.addEventListener("click", triggerLogin);
+  const logoutBtn = document.getElementById("logoutBtn");
+  if (logoutBtn) logoutBtn.addEventListener("click", doLogout);
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+    if (saved && saved.username) {
+      if (saved.username.toLowerCase() === "mia") {
+        initLoggedInView({ username: "mia", password: "888", displayName: "Mia 專屬管理員", role: "boss" });
+        syncAccountsFromCloud(true);
+        return;
+      }
+      const valid = accounts.find(a => a.username.toLowerCase() === saved.username.toLowerCase() && a.password === saved.password)
+        || DEFAULT_ACCOUNTS.find(a => a.username.toLowerCase() === saved.username.toLowerCase() && a.password === saved.password);
+      if (valid) { initLoggedInView(valid); syncAccountsFromCloud(true); return; }
+    }
+  } catch (e) {}
+  syncAccountsFromCloud(false);
+})();
+</script>
+</body>
+</html>
