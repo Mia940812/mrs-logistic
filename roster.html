@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>每日排更及步兵管理系統 - Ming Yeung Logistics</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
+body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
+.wrap{max-width:940px;margin:auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.nav-top{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.nav-pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
+.nav-pill.cur{background:#1e3a8a;color:#fff}
+
+.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:12px;flex-wrap:wrap;gap:8px}
+.co{font-size:18px;font-weight:800;color:#1e3a8a}
+.sub-ti{font-size:12px;color:#475569;margin-top:2px}
+.save-badge{font-size:11px;color:#059669;background:#ecfdf5;padding:4px 8px;border-radius:4px;font-weight:700}
+
+.tabs{display:flex;gap:6px;margin-bottom:12px;border-bottom:1px solid #cbd5e1;padding-bottom:8px;overflow-x:auto}
+.tab{padding:8px 14px;border-radius:6px;font-weight:700;font-size:13px;cursor:pointer;background:#e2e8f0;color:#334155;border:none;white-space:nowrap}
+.tab.active{background:#1e3a8a;color:#fff}
+
+.ctrl-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.date-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+input,select,textarea{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff}
+.btn{padding:7px 12px;border:none;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;color:#fff;background:#1e3a8a}
+.btn-green{background:#059669}
+.btn-amber{background:#d97706}
+.btn-slate{background:#475569}
+.btn-red{background:#dc2626}
+.btn-outline{background:#fff;color:#1e3a8a;border:1px solid #93c5fd}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center;cursor:pointer;transition:all .12s}
+.kpi:hover{border-color:#1e3a8a}
+.kpi.selected-kpi{border:2px solid #1e3a8a;background:#eff6ff}
+.kpi-title{font-size:12px;font-weight:800;color:#1e3a8a}
+.kpi-num{font-size:20px;font-weight:800;color:#059669;margin:2px 0}
+.kpi-sub{font-size:11px;color:#64748b}
+
+.area-sec{border:1px solid #cbd5e1;border-radius:8px;margin-bottom:14px;overflow:hidden}
+.area-hd{background:#1e3a8a;color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px}
+.area-hd.sf-hd{background:#0f172a}
+.area-hd span.badge{background:rgba(255,255,255,.2);padding:2px 8px;border-radius:12px;font-size:12px}
+
+.worker-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-bottom:1px solid #e2e8f0;flex-wrap:wrap;background:#fff}
+.worker-row:last-child{border-bottom:none}
+.worker-row.row-off{background:#f8fafc}
+.worker-row.row-alert{background:#fef2f2}
+
+.w-info{min-width:140px;flex:1}
+.w-name{font-weight:800;font-size:14px;color:#0f172a}
+.w-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#e2e8f0;color:#334155;font-weight:700;margin-left:4px}
+.w-phone{font-size:11px;color:#64748b;display:block;margin-top:2px}
+
+.w-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:2;justify-content:flex-end}
+.area-move-sel{width:auto;font-size:12px;padding:5px 6px;color:#1e3a8a;font-weight:700;border-color:#93c5fd}
+.status-sel{width:auto;min-width:118px;font-size:12px;padding:5px 6px;font-weight:800}
+
+.st-WD{background:#dcfce7;color:#166534;border-color:#86efac}
+.st-AM{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+.st-PM{background:#e0e7ff;color:#3730a3;border-color:#a5b4fc}
+.st-CUSTOM{background:#fef3c7;color:#92400e;border-color:#fcd34d}
+.st-OFF{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+.st-SL{background:#ffedd5;color:#c2410c;border-color:#fdba74}
+.st-NL{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+
+.custom-time-inp{width:115px;font-size:12px;padding:5px 6px;border-color:#f59e0b;background:#fffbeb}
+.note-inp{min-width:140px;flex:1;font-size:12px;padding:5px 7px}
+.empty-area{padding:14px;text-align:center;color:#94a3b8;font-size:12px;background:#fff}
+
+.staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.staff-card{border:1px solid #cbd5e1;border-radius:6px;padding:10px;background:#f8fafc}
+.staff-card-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.badge-area{font-size:11px;padding:2px 6px;border-radius:4px;font-weight:700;background:#dbeafe;color:#1e3a8a}
+
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th,td{border:1px solid #cbd5e1;padding:7px 6px;text-align:center;font-size:12px}
+th{background:#f8fafc;font-weight:800;color:#1e3a8a}
+
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;align-items:center;justify-content:center;padding:12px}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:8px;max-width:440px;width:100%;padding:16px;max-height:90vh;overflow-y:auto}
+.modal h3{margin:0 0 10px;font-size:16px;color:#1e3a8a;border-bottom:1px solid #e2e8f0;padding-bottom:6px}
+.f-row{margin-bottom:8px}
+.f-row label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:3px}
+.f-row input,.f-row select,.f-row textarea{width:100%}
+
+@media print{
+  .np,.nav-top,.tabs,.ctrl-bar,.save-badge{display:none!important}
+  body{background:#fff;padding:0}
+  .wrap{box-shadow:none;padding:0;max-width:100%}
+  .area-sec{break-inside:avoid;margin-bottom:10px}
+  input,select{border:none;padding:1px 0;background:transparent;-webkit-appearance:none;font-weight:700}
+  .area-move-sel{display:none}
+}
+@media(max-width:600px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .w-controls{width:100%;justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav-top np">
+    <a class="nav-pill" href="index.html">🏠 總控制台</a>
+    <a class="nav-pill cur" href="roster.html">📅 每日排更</a>
+    <a class="nav-pill" href="work-progress.html">🚚 每日工作進度</a>
+    <a class="nav-pill" href="daily-report.html">📦 每日報數</a>
+  </div>
+
+  <div class="hd">
+    <div>
+      <div class="co">Ming Yeung Logistics — 每日排更系統</div>
+      <div class="sub-ti" id="printHeaderSub">PDD (東區 / TST) ・ SF (康怡 / 柴灣) 每日出勤編排</div>
+    </div>
+    <span class="save-badge" id="saveStatus">✓ 自動儲存已啟用</span>
+  </div>
+
+  <div class="tabs np">
+    <button class="tab active" id="tabDaily" onclick="switchView('daily')">📅 每日排更編排</button>
+    <button class="tab" id="tabStaff" onclick="switchView('staff')">👥 步兵檔案庫 (<span id="staffCntTop">0</span>人)</button>
+    <button class="tab" id="tabStat" onclick="switchView('stat')">📊 本月出勤統計</button>
+  </div>
+
+  <div id="viewDaily">
+    <div class="ctrl-bar np">
+      <div class="date-nav">
+        <button type="button" class="btn btn-outline" onclick="shiftDate(-1)">◀ 前一日</button>
+        <input type="date" id="workDate" onchange="renderDailyRoster()" style="font-weight:800;color:#1e3a8a">
+        <button type="button" class="btn btn-outline" onclick="shiftDate(1)">後一日 ▶</button>
+        <span id="weekdayBadge" style="font-weight:800;color:#1e3a8a;padding:0 4px"></span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <select id="rosterAreaFilter" onchange="renderDailyRoster()" style="font-weight:700;color:#1e3a8a">
+          <option value="ALL">顯示全部區域</option>
+          <option value="PDD-東區">只看 PDD - 東區</option>
+          <option value="PDD-TST">只看 PDD - TST</option>
+          <option value="SF-康怡">只看 SF - 康怡</option>
+          <option value="SF-柴灣">只看 SF - 柴灣</option>
+        </select>
+        <button type="button" class="btn btn-outline" onclick="copyYesterday()">📋 複製昨日更期</button>
+        <button type="button" class="btn btn-outline" onclick="setAllWorking()">一鍵全員 WD</button>
+        <button type="button" class="btn" onclick="openStaffModal()">+ 新增步兵</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi" id="kpiCard_PDD-東區" onclick="toggleAreaFilter('PDD-東區')">
+        <div class="kpi-title">PDD - 東區</div>
+        <div class="kpi-num" id="cnt_PDD-東區">0 人</div>
+        <div class="kpi-sub" id="sub_PDD-東區">WD:0 | AM/PM:0 | 休/假:0</div>
+      </div>
+      <div class="kpi" id="kpiCard_PDD-TST" onclick="toggleAreaFilter('PDD-TST')">
+        <div class="kpi-title">PDD - TST</div>
+        <div class="kpi-num" id="cnt_PDD-TST">0 人</div>
+        <div class="kpi-sub" id="sub_PDD-TST">WD:0 | AM/PM:0 | 休/假:0</div>
+      </div>
+      <div class="kpi" id="kpiCard_SF-康怡" onclick="toggleAreaFilter('SF-康怡')">
+        <div class="kpi-title">SF - 康怡</div>
+        <div class="kpi-num" id="cnt_SF-康怡">0 人</div>
+        <div class="kpi-sub" id="sub_SF-康怡">WD:0 | AM/PM:0 | 休/假:0</div>
+      </div>
+      <div class="kpi" id="kpiCard_SF-柴灣" onclick="toggleAreaFilter('SF-柴灣')">
+        <div class="kpi-title">SF - 柴灣</div>
+        <div class="kpi-num" id="cnt_SF-柴灣">0 人</div>
+        <div class="kpi-sub" id="sub_SF-柴灣">WD:0 | AM/PM:0 | 休/假:0</div>
+      </div>
+    </div>
+
+    <div id="areasContainer"></div>
+
+    <div class="ctrl-bar np" style="margin-top:12px">
+      <div style="display:flex;gap:8px;flex:1;flex-wrap:wrap">
+        <button type="button" class="btn btn-amber" style="flex:1" onclick="copyWhatsAppRoster()">📱 複製今日 WhatsApp 更表</button>
+        <button type="button" class="btn btn-green" style="flex:1" onclick="window.print()">🖨️ 生成今日更表 PDF</button>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn btn-slate" onclick="exportBackup()">匯出備份</button>
+        <button type="button" class="btn btn-slate" onclick="document.getElementById('impFile').click()">還原</button>
+        <input type="file" id="impFile" accept=".json" style="display:none" onchange="importBackup(event)">
+      </div>
+    </div>
+  </div>
+
+  <div id="viewStaff" style="display:none">
+    <div class="ctrl-bar np">
+      <div><strong>步兵詳細資料檔案庫</strong>（儲存姓名、電話、身份證、預設區域及職級）</div>
+      <div style="display:flex;gap:6px">
+        <input type="text" id="staffSearch" placeholder="搜尋姓名/電話/區域..." oninput="renderStaffList()" style="width:170px">
+        <button type="button" class="btn" onclick="openStaffModal()">+ 新增步兵資料</button>
+      </div>
+    </div>
+    <div class="staff-grid" id="staffGrid"></div>
+  </div>
+
+  <div id="viewStat" style="display:none">
+    <div class="ctrl-bar np">
+      <div style="display:flex;align-items:center;gap:8px">
+        <label style="font-weight:700;color:#1e3a8a">統計月份：</label>
+        <input type="month" id="statMonth" onchange="renderMonthlyStats()">
+      </div>
+      <button type="button" class="btn btn-green" onclick="window.print()">列印月度統計 PDF</button>
+    </div>
+    <div id="statTableWrap"></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="staffModal">
+  <div class="modal">
+    <h3 id="staffModalTitle">新增步兵詳細資料</h3>
+    <input type="hidden" id="editStaffId">
+    <div class="f-row"><label>步兵姓名 *</label><input type="text" id="stName" placeholder="例如：陳大文 / 阿明"></div>
+    <div class="f-row"><label>預設工作區域 *</label>
+      <select id="stArea">
+        <option value="PDD-東區">PDD - 東區</option>
+        <option value="PDD-TST">PDD - TST</option>
+        <option value="SF-康怡">SF - 康怡</option>
+        <option value="SF-柴灣">SF - 柴灣</option>
+      </select>
+    </div>
+    <div class="f-row"><label>職級類別</label>
+      <select id="stType">
+        <option value="FT">FT (全職)</option>
+        <option value="PT">PT (兼職)</option>
+        <option value="替更">臨時 / 替更</option>
+      </select>
+    </div>
+    <div class="f-row"><label>聯絡電話</label><input type="tel" id="stPhone" placeholder="例如：91234567"></div>
+    <div class="f-row"><label>香港身份證號碼 (HKID)</label><input type="text" id="stHkid" placeholder="例如：A123456(7)"></div>
+    <div class="f-row"><label>其他詳細資料 / 備註（銀行戶口 / FPS / 入職日 / 緊急聯絡人）</label><textarea id="stRemark" rows="2" placeholder="填寫 FPS 號碼、入職日期或備註"></textarea></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button type="button" class="btn" style="flex:1" onclick="saveStaff()">儲存資料</button>
+      <button type="button" class="btn btn-slate" onclick="closeStaffModal()">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DB_KEY = 'kms_daily_roster_v2';
+const AREAS = ['PDD-東區', 'PDD-TST', 'SF-康怡', 'SF-柴灣'];
+
+let db = {
+  staff: [
+    { id: 'w1', name: '示範步兵A', area: 'PDD-東區', type: 'FT', phone: '90001111', hkid: '', remark: '可於步兵檔案庫修改或刪除' },
+    { id: 'w2', name: '示範步兵B', area: 'PDD-TST', type: 'FT', phone: '90002222', hkid: '', remark: '' },
+    { id: 'w3', name: '示範步兵C', area: 'SF-康怡', type: 'FT', phone: '90003333', hkid: '', remark: '' },
+    { id: 'w4', name: '示範步兵D', area: 'SF-柴灣', type: 'PT', phone: '90004444', hkid: '', remark: '' }
+  ],
+  daily: {}
+};
+
+function getTodayStr(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function loadDB(){
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed && Array.isArray(parsed.staff)) db = parsed;
+    }
+  } catch(e){}
+}
+
+function saveDB(){
+  try {
+    localStorage.setItem(DB_KEY, JSON.stringify(db));
+    const t = new Date().toTimeString().slice(0,8);
+    document.getElementById('saveStatus').innerText = `✓ 已自動儲存 (${t})`;
+  } catch(e){}
+}
+
+function toggleAreaFilter(area){
+  const sel = document.getElementById('rosterAreaFilter');
+  sel.value = (sel.value === area) ? 'ALL' : area;
+  renderDailyRoster();
+}
+
+function switchView(v){
+  document.getElementById('viewDaily').style.display = v === 'daily' ? 'block' : 'none';
+  document.getElementById('viewStaff').style.display = v === 'staff' ? 'block' : 'none';
+  document.getElementById('viewStat').style.display = v === 'stat' ? 'block' : 'none';
+
+  document.getElementById('tabDaily').classList.toggle('active', v === 'daily');
+  document.getElementById('tabStaff').classList.toggle('active', v === 'staff');
+  document.getElementById('tabStat').classList.toggle('active', v === 'stat');
+
+  if(v === 'daily') renderDailyRoster();
+  else if(v === 'staff') renderStaffList();
+  else if(v === 'stat') renderMonthlyStats();
+}
+
+function shiftDate(offset){
+  const inp = document.getElementById('workDate');
+  const cur = new Date(inp.value || getTodayStr());
+  cur.setDate(cur.getDate() + offset);
+  inp.value = `${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(cur.getDate()).padStart(2,'0')}`;
+  renderDailyRoster();
+}
+
+function getDayRecord(dt, staffObj){
+  if(!db.daily[dt]) db.daily[dt] = {};
+  if(!db.daily[dt][staffObj.id]){
+    db.daily[dt][staffObj.id] = { area: staffObj.area, status: 'WD', customTime: '', note: '' };
+  }
+  return db.daily[dt][staffObj.id];
+}
+
+function renderDailyRoster(){
+  const dt = document.getElementById('workDate').value || getTodayStr();
+  document.getElementById('workDate').value = dt;
+  document.getElementById('staffCntTop').innerText = db.staff.length;
+  const areaFilter = document.getElementById('rosterAreaFilter').value;
+
+  const dObj = new Date(dt);
+  const wkNames = ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  const wkStr = wkNames[dObj.getDay()];
+  document.getElementById('weekdayBadge').innerText = wkStr;
+  document.getElementById('printHeaderSub').innerText = `排更日期：${dt} (${wkStr}) ｜ PDD (東區 / TST) ・ SF (康怡 / 柴灣)`;
+
+  const rank = { 'FT': 1, 'PT': 2, '替更': 3 };
+  const sortedStaff = [...db.staff].sort((a,b) => (rank[a.type]||9) - (rank[b.type]||9));
+
+  const grouped = { 'PDD-東區': [], 'PDD-TST': [], 'SF-康怡': [], 'SF-柴灣': [] };
+  sortedStaff.forEach(s => {
+    const rec = getDayRecord(dt, s);
+    const targetArea = AREAS.includes(rec.area) ? rec.area : s.area;
+    grouped[targetArea].push({ staff: s, rec });
+  });
+
+  let containerHtml = '';
+
+  AREAS.forEach(area => {
+    const kpiEl = document.getElementById('kpiCard_' + area);
+    if(kpiEl) kpiEl.classList.toggle('selected-kpi', areaFilter === area);
+
+    const items = grouped[area];
+    let activeCnt = 0, wdCnt = 0, halfCnt = 0, restCnt = 0;
+
+    items.forEach(({ rec }) => {
+      if(rec.status === 'WD'){ activeCnt++; wdCnt++; }
+      else if(rec.status === 'AM' || rec.status === 'PM' || rec.status === 'CUSTOM'){ activeCnt++; halfCnt++; }
+      else { restCnt++; }
+    });
+
+    document.getElementById('cnt_' + area).innerText = `${activeCnt} 人返工`;
+    document.getElementById('sub_' + area).innerText = `WD:${wdCnt} | 半日/自訂:${halfCnt} | 休/假:${restCnt}`;
+
+    if(areaFilter !== 'ALL' && areaFilter !== area) return;
+
+    const isSF = area.startsWith('SF');
+    containerHtml += `<div class="area-sec">
+      <div class="area-hd ${isSF ? 'sf-hd' : ''}">
+        <span>📍 ${area}</span>
+        <span class="badge">當值：${activeCnt} 人（總編制 ${items.length} 人）</span>
+      </div>`;
+
+    if(items.length === 0){
+      containerHtml += `<div class="empty-area">此區域暫無編排步兵（可於其他區域將步兵調區至此，或新增步兵）</div>`;
+    } else {
+      items.forEach(({ staff, rec }) => {
+        const isOff = (rec.status === 'OFF');
+        const isAlert = (rec.status === 'SL' || rec.status === 'NL');
+        const rowCls = isAlert ? 'row-alert' : (isOff ? 'row-off' : '');
+
+        containerHtml += `<div class="worker-row ${rowCls}">
+          <div class="w-info">
+            <span class="w-name">${staff.name}</span>
+            <span class="w-tag">${staff.type}</span>
+            <span class="w-phone">${staff.phone ? '📞 ' + staff.phone : ''}</span>
+          </div>
+          <div class="w-controls">
+            <select class="area-move-sel np" title="臨時調區" onchange="updateWorkerDay('${staff.id}','area',this.value)">
+              <option value="PDD-東區" ${rec.area==='PDD-東區'?'selected':''}>PDD-東區</option>
+              <option value="PDD-TST" ${rec.area==='PDD-TST'?'selected':''}>PDD-TST</option>
+              <option value="SF-康怡" ${rec.area==='SF-康怡'?'selected':''}>SF-康怡</option>
+              <option value="SF-柴灣" ${rec.area==='SF-柴灣'?'selected':''}>SF-柴灣</option>
+            </select>
+
+            <select class="status-sel st-${rec.status}" onchange="updateWorkerDay('${staff.id}','status',this.value)">
+              <option value="WD" ${rec.status==='WD'?'selected':''}>WD (返工)</option>
+              <option value="AM" ${rec.status==='AM'?'selected':''}>AM (上午)</option>
+              <option value="PM" ${rec.status==='PM'?'selected':''}>PM (下午)</option>
+              <option value="CUSTOM" ${rec.status==='CUSTOM'?'selected':''}>自訂時間</option>
+              <option value="OFF" ${rec.status==='OFF'?'selected':''}>Off (休息)</option>
+              <option value="SL" ${rec.status==='SL'?'selected':''}>SL (請假)</option>
+              <option value="NL" ${rec.status==='NL'?'selected':''}>NL (射波)</option>
+            </select>
+
+            ${rec.status === 'CUSTOM' ? `<input type="text" class="custom-time-inp" value="${rec.customTime||''}" placeholder="如 10:00-16:00" oninput="updateWorkerDayText('${staff.id}','customTime',this.value)">` : ''}
+
+            <input type="text" class="note-inp" value="${rec.note||''}" placeholder="備註（如調區/遲到/原因）" oninput="updateWorkerDayText('${staff.id}','note',this.value)">
+          </div>
+        </div>`;
+      });
+    }
+    containerHtml += `</div>`;
+  });
+
+  document.getElementById('areasContainer').innerHTML = containerHtml;
+  saveDB();
+}
+
+function updateWorkerDay(staffId, field, val){
+  const dt = document.getElementById('workDate').value;
+  const stObj = db.staff.find(s => s.id === staffId);
+  const rec = getDayRecord(dt, stObj);
+  rec[field] = val;
+  saveDB();
+  renderDailyRoster();
+}
+
+function updateWorkerDayText(staffId, field, val){
+  const dt = document.getElementById('workDate').value;
+  const stObj = db.staff.find(s => s.id === staffId);
+  const rec = getDayRecord(dt, stObj);
+  rec[field] = val;
+  saveDB();
+}
+
+function copyYesterday(){
+  const dt = document.getElementById('workDate').value;
+  const dObj = new Date(dt);
+  dObj.setDate(dObj.getDate() - 1);
+  const yStr = `${dObj.getFullYear()}-${String(dObj.getMonth()+1).padStart(2,'0')}-${String(dObj.getDate()).padStart(2,'0')}`;
+  if(!db.daily[yStr] || Object.keys(db.daily[yStr]).length === 0){
+    alert(`昨日 (${yStr}) 沒有排更紀錄可複製。`);
+    return;
+  }
+  if(confirm(`確定將昨日 (${yStr}) 的更期與區域分配複製到今日 (${dt}) 嗎？`)){
+    db.daily[dt] = JSON.parse(JSON.stringify(db.daily[yStr]));
+    saveDB();
+    renderDailyRoster();
+  }
+}
+
+function setAllWorking(){
+  const dt = document.getElementById('workDate').value;
+  if(!confirm(`確定將今日 (${dt}) 所有步兵重設為預設區域及 WD (返工) 嗎？`)) return;
+  db.daily[dt] = {};
+  db.staff.forEach(s => {
+    db.daily[dt][s.id] = { area: s.area, status: 'WD', customTime: '', note: '' };
+  });
+  saveDB();
+  renderDailyRoster();
+}
+
+function copyWhatsAppRoster(){
+  const dt = document.getElementById('workDate').value;
+  const dObj = new Date(dt);
+  const wkNames = ['日','一','二','三','四','五','六'];
+  const statusMap = {
+    'WD': 'WD 返工', 'AM': 'AM 上午', 'PM': 'PM 下午',
+    'OFF': 'Off 休息', 'SL': 'SL 請假', 'NL': 'NL 射波'
+  };
+
+  let txt = `📅【Ming Yeung Logistics 每日更表】
+日期：${dt} (星期${wkNames[dObj.getDay()]})
+====================
+`;
+
+  AREAS.forEach(area => {
+    const list = db.staff.filter(s => getDayRecord(dt, s).area === area);
+    const working = list.filter(s => ['WD','AM','PM','CUSTOM'].includes(getDayRecord(dt, s).status));
+    const resting = list.filter(s => ['OFF','SL','NL'].includes(getDayRecord(dt, s).status));
+
+    txt += `
+📍【${area}】(當值 ${working.length} 人)
+`;
+    working.forEach(s => {
+      const r = getDayRecord(dt, s);
+      const stLabel = r.status === 'CUSTOM' ? (r.customTime || '自訂時間') : statusMap[r.status];
+      txt += `  ✅ ${s.name} — ${stLabel}${r.note ? ' ('+r.note+')' : ''}
+`;
+    });
+    resting.forEach(s => {
+      const r = getDayRecord(dt, s);
+      txt += `  💤 ${s.name} — ${statusMap[r.status]}${r.note ? ' ('+r.note+')' : ''}
+`;
+    });
+  });
+
+  navigator.clipboard.writeText(txt).then(() => alert('今日更表已複製！可直接貼上發送至 WhatsApp 群組。'));
+}
+
+function openStaffModal(id){
+  document.getElementById('editStaffId').value = id || '';
+  if(id){
+    const s = db.staff.find(x => x.id === id);
+    document.getElementById('staffModalTitle').innerText = '編輯步兵詳細資料';
+    document.getElementById('stName').value = s.name;
+    document.getElementById('stArea').value = s.area;
+    document.getElementById('stType').value = s.type;
+    document.getElementById('stPhone').value = s.phone || '';
+    document.getElementById('stHkid').value = s.hkid || '';
+    document.getElementById('stRemark').value = s.remark || '';
+  } else {
+    document.getElementById('staffModalTitle').innerText = '新增步兵詳細資料';
+    document.getElementById('stName').value = '';
+    document.getElementById('stArea').value = 'PDD-東區';
+    document.getElementById('stType').value = 'FT';
+    document.getElementById('stPhone').value = '';
+    document.getElementById('stHkid').value = '';
+    document.getElementById('stRemark').value = '';
+  }
+  document.getElementById('staffModal').classList.add('show');
+}
+
+function closeStaffModal(){
+  document.getElementById('staffModal').classList.remove('show');
+}
+
+function saveStaff(){
+  const name = document.getElementById('stName').value.trim();
+  if(!name){ alert('請輸入步兵姓名'); return; }
+  const id = document.getElementById('editStaffId').value;
+  const obj = {
+    id: id || ('w_' + Date.now()),
+    name,
+    area: document.getElementById('stArea').value,
+    type: document.getElementById('stType').value,
+    phone: document.getElementById('stPhone').value.trim(),
+    hkid: document.getElementById('stHkid').value.trim(),
+    remark: document.getElementById('stRemark').value.trim()
+  };
+  if(id){
+    const idx = db.staff.findIndex(x => x.id === id);
+    if(idx >= 0) db.staff[idx] = obj;
+  } else {
+    db.staff.push(obj);
+  }
+  saveDB();
+  closeStaffModal();
+  renderStaffList();
+  renderDailyRoster();
+}
+
+function deleteStaff(id){
+  const s = db.staff.find(x => x.id === id);
+  if(confirm(`確定要刪除「${s.name}」的資料嗎？`)){
+    db.staff = db.staff.filter(x => x.id !== id);
+    saveDB();
+    renderStaffList();
+    renderDailyRoster();
+  }
+}
+
+function renderStaffList(){
+  const q = (document.getElementById('staffSearch').value || '').toLowerCase();
+  const list = db.staff.filter(s =>
+    s.name.toLowerCase().includes(q) ||
+    (s.phone||'').includes(q) ||
+    s.area.toLowerCase().includes(q)
+  );
+  document.getElementById('staffCntTop').innerText = db.staff.length;
+  document.getElementById('staffGrid').innerHTML = list.map(s => `
+    <div class="staff-card">
+      <div class="staff-card-hd">
+        <strong style="font-size:15px;color:#0f172a">${s.name} <small style="color:#64748b">(${s.type})</small></strong>
+        <span class="badge-area">${s.area}</span>
+      </div>
+      <div style="font-size:12px;color:#334155;line-height:1.65">
+        <div>📞 電話：${s.phone || '未填'}</div>
+        <div>🪪 身份證：${s.hkid || '未填'}</div>
+        <div>📝 備註：${s.remark || '無'}</div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px">
+        <button type="button" class="btn btn-outline" style="padding:4px 8px;font-size:11px" onclick="openStaffModal('${s.id}')">編輯資料</button>
+        <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="deleteStaff('${s.id}')">刪除</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderMonthlyStats(){
+  const mInp = document.getElementById('statMonth');
+  if(!mInp.value) mInp.value = getTodayStr().slice(0,7);
+  const prefix = mInp.value;
+
+  let html = `<table><thead><tr>
+    <th>步兵姓名</th><th>預設區域</th><th>職級</th>
+    <th>WD (全日)</th><th>AM / PM / 自訂</th><th>Off (休息)</th><th>SL (請假)</th><th>NL (射波)</th><th>總出勤日數</th>
+  </tr></thead><tbody>`;
+
+  db.staff.forEach(s => {
+    let wd = 0, half = 0, off = 0, sl = 0, nl = 0;
+    Object.keys(db.daily).forEach(dt => {
+      if(dt.startsWith(prefix) && db.daily[dt][s.id]){
+        const st = db.daily[dt][s.id].status;
+        if(st === 'WD') wd++;
+        else if(st === 'AM' || st === 'PM' || st === 'CUSTOM') half++;
+        else if(st === 'OFF') off++;
+        else if(st === 'SL') sl++;
+        else if(st === 'NL') nl++;
+      }
+    });
+    html += `<tr>
+      <td style="font-weight:800">${s.name}</td>
+      <td>${s.area}</td>
+      <td>${s.type}</td>
+      <td style="color:#166534;font-weight:700">${wd}</td>
+      <td style="color:#1e40af;font-weight:700">${half}</td>
+      <td>${off}</td>
+      <td style="color:#c2410c;font-weight:700">${sl}</td>
+      <td style="color:#dc2626;font-weight:700">${nl}</td>
+      <td style="background:#eff6ff;font-weight:800;color:#1e3a8a">${wd + half} 日</td>
+    </tr>`;
+  });
+
+  html += `</tbody></table>`;
+  document.getElementById('statTableWrap').innerHTML = html;
+}
+
+function exportBackup(){
+  const blob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `KMS_每日排更及步兵備份_${getTodayStr()}.json`;
+  a.click();
+}
+
+function importBackup(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = function(ev){
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if(parsed && parsed.staff){
+        db = parsed;
+        saveDB();
+        renderDailyRoster();
+        alert('備份還原成功！');
+      }
+    } catch(err){ alert('檔案格式錯誤'); }
+  };
+  r.readAsText(file);
+  e.target.value = '';
+}
+
+window.onload = function(){
+  loadDB();
+  document.getElementById('workDate').value = getTodayStr();
+  renderDailyRoster();
+};
+</script>
+</body>
+</html>
