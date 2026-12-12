@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>報銷 / Claim 錢申請 - Ming Yeung Logistics</title>
+<title>報銷 / Claim 錢申請</title>
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
 body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
@@ -17,23 +17,20 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
 .f{display:flex;flex-direction:column}
 .f label{font-size:12px;font-weight:700;color:#475569;margin-bottom:3px}
-input,select,textarea{padding:7px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff;width:100%}
+input,select{padding:7px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff;width:100%}
 .item-row{display:grid;grid-template-columns:1.1fr 1.8fr 0.8fr auto;gap:6px;align-items:center;margin-bottom:8px;padding:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:6px}
 .btn{padding:9px 14px;border:none;border-radius:6px;font-size:13px;font-weight:700;color:#fff;background:#1e3a8a;cursor:pointer}
 .btn-sm{padding:5px 10px;font-size:12px}
 .btn-green{background:#059669}
 .btn-amber{background:#d97706}
-.btn-red{background:#dc2626;padding:6px 9px;font-size:12px}
+.btn-red{background:#dc2626;padding:6px 9px;font-size:12px;border:none;border-radius:5px;color:#fff;font-weight:700;cursor:pointer}
 .tot-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#1e3a8a;font-size:15px;margin:10px 0}
 .imgs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .thumb{position:relative;width:76px;height:76px;border-radius:6px;overflow:hidden;border:1px solid #94a3b8}
 .thumb img{width:100%;height:100%;object-fit:cover}
 .thumb span{position:absolute;top:0;right:0;background:#dc2626;color:#fff;font-size:12px;padding:1px 6px;cursor:pointer;font-weight:800}
 .rec-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:8px;background:#f8fafc;font-size:12px}
-@media(max-width:640px){
-  .g3{grid-template-columns:1fr}
-  .item-row{grid-template-columns:1fr 1fr}
-}
+@media(max-width:640px){.g3{grid-template-columns:1fr}.item-row{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -44,7 +41,7 @@ input,select,textarea{padding:7px 8px;border:1px solid #cbd5e1;border-radius:5px
     <a class="pill" href="work-progress.html">🚚 工作進度</a>
     <a class="pill" href="daily-report.html">📦 每日報數</a>
     <a class="pill cur" href="claim.html">🧾 Claim 錢</a>
-    <span class="chip" id="userBadge">👤 載入中...</span>
+    <span class="chip" id="userBadge">👤 操作人員</span>
   </div>
 
   <div class="hd">
@@ -71,7 +68,7 @@ input,select,textarea{padding:7px 8px;border:1px solid #cbd5e1;border-radius:5px
 
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
     <strong style="font-size:13px;color:#1e3a8a">開支明細</strong>
-    <button type="button" class="btn btn-sm" onclick="addRow()">+ 新增項目</button>
+    <button type="button" class="btn btn-sm" id="addRowBtn">+ 新增項目</button>
   </div>
   <div id="rowsBox"></div>
 
@@ -81,10 +78,10 @@ input,select,textarea{padding:7px 8px;border:1px solid #cbd5e1;border-radius:5px
   </div>
 
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-    <button type="button" class="btn btn-sm btn-amber" onclick="document.getElementById('camInp').click()">📷 即影單據</button>
-    <button type="button" class="btn btn-sm" onclick="document.getElementById('galInp').click()">🖼️ 相簿選相</button>
-    <input type="file" id="camInp" accept="image/*" capture="environment" style="display:none" onchange="onFiles(event)">
-    <input type="file" id="galInp" accept="image/*" multiple style="display:none" onchange="onFiles(event)">
+    <button type="button" class="btn btn-sm btn-amber" id="camBtn">📷 即影單據</button>
+    <button type="button" class="btn btn-sm" id="galBtn">🖼️ 相簿選相</button>
+    <input type="file" id="camInp" accept="image/*" capture="environment" style="display:none">
+    <input type="file" id="galInp" accept="image/*" multiple style="display:none">
   </div>
   <div class="imgs" id="imgBox"></div>
 
@@ -94,8 +91,8 @@ input,select,textarea{padding:7px 8px;border:1px solid #cbd5e1;border-radius:5px
   </div>
 
   <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
-    <button type="button" class="btn btn-green" style="flex:1" onclick="submitClaim()">✅ 提交 Claim 申請並同步</button>
-    <button type="button" class="btn btn-amber" onclick="copyClaimText()">📋 複製文字</button>
+    <button type="button" class="btn btn-green" style="flex:1" id="submitBtn">✅ 提交 Claim 申請並同步</button>
+    <button type="button" class="btn btn-amber" id="copyBtn">📋 複製文字</button>
   </div>
 
   <hr style="border:none;border-top:1px solid #e2e8f0;margin:18px 0">
@@ -111,173 +108,71 @@ let curUser = { username: "guest", displayName: "操作人員", role: "leader" }
 let draftImgs = [];
 let claims = [];
 
-function todayStr(){
+function todayStr() {
   const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
 
-function addRow(cat="GoGoVan / 車費", desc="", amt=""){
-  const div = document.createElement("div");
-  div.className = "item-row";
-  div.innerHTML = `
-    <select class="r-cat">
-      <option ${cat==="GoGoVan / 車費"?"selected":""}>GoGoVan / 車費</option>
-      <option ${cat==="物資 / 耗材"?"selected":""}>物資 / 耗材</option>
-      <option ${cat==="其他開支"?"selected":""}>其他開支</option>
-    </select>
-    <input type="text" class="r-desc" value="${desc}" placeholder="項目說明">
-    <input type="number" step="0.01" class="r-amt" value="${amt}" placeholder="金額" oninput="calcTotal()">
-    <button type="button" class="btn-red" onclick="this.parentElement.remove();calcTotal()">刪</button>
-  `;
-  document.getElementById("rowsBox").appendChild(div);
-  calcTotal();
-}
-
-function calcTotal(){
+function calcTotal() {
   let sum = 0;
-  document.querySelectorAll(".r-amt").forEach(i => sum += (+i.value || 0));
+  document.querySelectorAll(".r-amt").forEach(function(i) {
+    sum += (+i.value || 0);
+  });
   document.getElementById("totalAmt").innerText = "$" + sum.toFixed(2);
   return sum;
 }
 
-function onFiles(e){
-  Array.from(e.target.files || []).forEach(file => {
+function addRow(cat, desc, amt) {
+  const useCat = cat || "GoGoVan / 車費";
+  const useDesc = desc || "";
+  const useAmt = amt || "";
+  const div = document.createElement("div");
+  div.className = "item-row";
+  div.innerHTML =
+    '<select class="r-cat">' +
+      '<option' + (useCat === "GoGoVan / 車費" ? " selected" : "") + '>GoGoVan / 車費</option>' +
+      '<option' + (useCat === "物資 / 耗材" ? " selected" : "") + '>物資 / 耗材</option>' +
+      '<option' + (useCat === "其他開支" ? " selected" : "") + '>其他開支</option>' +
+    '</select>' +
+    '<input type="text" class="r-desc" value="' + useDesc + '" placeholder="項目說明">' +
+    '<input type="number" step="0.01" class="r-amt" value="' + useAmt + '" placeholder="金額">' +
+    '<button type="button" class="btn-red">刪</button>';
+
+  div.querySelector(".r-amt").addEventListener("input", calcTotal);
+  div.querySelector(".btn-red").addEventListener("click", function() {
+    div.remove();
+    calcTotal();
+  });
+
+  document.getElementById("rowsBox").appendChild(div);
+  calcTotal();
+}
+
+function renderImgs() {
+  const box = document.getElementById("imgBox");
+  box.innerHTML = "";
+  draftImgs.forEach(function(src, i) {
+    const wrap = document.createElement("div");
+    wrap.className = "thumb";
+    const img = document.createElement("img");
+    img.src = src;
+    const del = document.createElement("span");
+    del.innerText = "×";
+    del.addEventListener("click", function() {
+      draftImgs.splice(i, 1);
+      renderImgs();
+    });
+    wrap.appendChild(img);
+    wrap.appendChild(del);
+    box.appendChild(wrap);
+  });
+}
+
+function onFiles(e) {
+  const files = Array.from((e.target && e.target.files) || []);
+  files.forEach(function(file) {
     const r = new FileReader();
-    r.onload = ev => {
+    r.onload = function(ev) {
       const img = new Image();
-      img.onload = () => {
-        const c = document.createElement("canvas");
-        let w = img.width, h = img.height;
-        if(w > 640){ h = Math.round(h * 640 / w); w = 640; }
-        c.width = w; c.height = h;
-        c.getContext("2d").drawImage(img, 0, 0, w, h);
-        draftImgs.push(c.toDataURL("image/jpeg", 0.6));
-        renderImgs();
-      };
-      img.src = ev.target.result;
-    };
-    r.readAsDataURL(file);
-  });
-  e.target.value = "";
-}
-
-function renderImgs(){
-  document.getElementById("imgBox").innerHTML = draftImgs.map((src, i) => `
-    <div class="thumb"><img src="${src}"><span onclick="draftImgs.splice(${i},1);renderImgs()">×</span></div>
-  `).join("");
-}
-
-function buildClaimObj(){
-  const items = [];
-  document.querySelectorAll(".item-row").forEach(row => {
-    const cat = row.querySelector(".r-cat").value;
-    const desc = row.querySelector(".r-desc").value.trim();
-    const amt = +row.querySelector(".r-amt").value || 0;
-    if(desc || amt > 0) items.push({ cat, desc, amt });
-  });
-  return {
-    id: "CLM_" + Date.now(),
-    date: document.getElementById("cDate").value || todayStr(),
-    area: document.getElementById("cArea").value,
-    who: curUser.displayName,
-    items,
-    total: calcTotal(),
-    note: document.getElementById("cNote").value.trim(),
-    imgs: [...draftImgs]
-  };
-}
-
-async function submitClaim(){
-  const obj = buildClaimObj();
-  if(obj.total <= 0 && obj.items.length === 0){ alert("請先填寫報銷項目及金額"); return; }
-
-  claims.unshift(obj);
-  try { localStorage.setItem(CLAIM_KEY, JSON.stringify(claims)); } catch(e){}
-  renderClaims();
-
-  draftImgs = [];
-  renderImgs();
-  document.getElementById("cNote").value = "";
-  document.getElementById("rowsBox").innerHTML = "";
-  addRow();
-
-  document.getElementById("syncTag").innerText = "☁️ 同步中...";
-  try {
-    await fetch(`${FB_URL}/claims/${obj.id}.json`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(obj)
-    });
-    await fetch(`${FB_URL}/auditLogs.json`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ts: Date.now(),
-        timeStr: `${todayStr()} ${new Date().toTimeString().slice(0,5)}`,
-        who: `${curUser.displayName} (${curUser.username})`,
-        role: curUser.role,
-        module: "Claim 錢",
-        action: `(${obj.date}) [${obj.area}] 提交報銷 $${obj.total.toFixed(2)}`
-      })
-    });
-    document.getElementById("syncTag").innerText = "☁️ 已同步雲端";
-  } catch(e){
-    document.getElementById("syncTag").innerText = "⚠️ 已存本機";
-  }
-  alert(`已提交 Claim $${obj.total.toFixed(2)}！`);
-}
-
-function copyClaimText(){
-  const obj = buildClaimObj();
-  let t = `🧾【報銷 Claim 申請】\n日期：${obj.date}｜區域：${obj.area}｜申請人：${obj.who}\n`;
-  obj.items.forEach(x => t += `• [${x.cat}] ${x.desc || "開支"}：$${x.amt.toFixed(2)}\n`);
-  t += `合計：$${obj.total.toFixed(2)}${obj.note ? "\n備註：" + obj.note : ""}`;
-  navigator.clipboard.writeText(t).then(() => alert("已複製報銷內容！")).catch(() => alert("複製失敗，請手動長按複製"));
-}
-
-function renderClaims(){
-  const box = document.getElementById("listBox");
-  if(!claims.length){ box.innerHTML = `<div style="color:#94a3b8;font-size:12px">暫無紀錄</div>`; return; }
-  box.innerHTML = claims.slice(0, 20).map(c => `
-    <div class="rec-card">
-      <div style="display:flex;justify-content:space-between;font-weight:800">
-        <span>${c.date} ・ ${c.area} ・ ${c.who}</span>
-        <span style="color:#059669">$${(+c.total||0).toFixed(2)}</span>
-      </div>
-      <div style="color:#475569;margin-top:4px">${(c.items||[]).map(x => `${x.cat}: ${x.desc||"-"} ($${(+x.amt||0).toFixed(2)})`).join(" / ")}</div>
-      ${c.note ? `<div style="color:#64748b;margin-top:2px">備註：${c.note}</div>` : ""}
-    </div>
-  `).join("");
-}
-
-async function loadClaims(){
-  try {
-    const local = JSON.parse(localStorage.getItem(CLAIM_KEY) || "null");
-    if(Array.isArray(local)) claims = local;
-  } catch(e){}
-  renderClaims();
-  try {
-    const res = await fetch(`${FB_URL}/claims.json`);
-    const data = await res.json();
-    if(data && typeof data === "object"){
-      claims = Object.values(data).sort((a,b) => (b.id||"").localeCompare(a.id||""));
-      try { localStorage.setItem(CLAIM_KEY, JSON.stringify(claims)); } catch(e){}
-      renderClaims();
-    }
-  } catch(e){}
-}
-
-window.onload = function(){
-  try {
-    const u = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
-    if(u && u.displayName) curUser = u;
-  } catch(e){}
-  document.getElementById("userBadge").innerText = `👤 ${curUser.displayName}`;
-  document.getElementById("cWho").value = curUser.displayName;
-  document.getElementById("cDate").value = todayStr();
-  addRow();
-  loadClaims();
-};
-</script>
-</body>
-</html>
+      img.onload = function() {
+        
