@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>每日工作進度及圍欄車線編排 - Ming Yeung Logistics</title>
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
+body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
+.wrap{max-width:980px;margin:auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.nav-top{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.nav-pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
+.nav-pill.cur{background:#1e3a8a;color:#fff}
+
+.hd{border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.co{font-size:18px;font-weight:800;color:#1e3a8a}
+.sub-ti{font-size:12px;color:#475569;margin-top:2px}
+.save-badge{font-size:11px;color:#059669;background:#ecfdf5;padding:4px 8px;border-radius:4px;font-weight:700}
+
+.ctrl-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+input,select,textarea{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff}
+.btn{padding:8px 12px;border:none;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;color:#fff;background:#1e3a8a}
+.btn-green{background:#059669}
+.btn-purple{background:#7c3aed}
+.btn-amber{background:#d97706}
+.btn-slate{background:#475569}
+.btn-outline{background:#fff;color:#1e3a8a;border:1px solid #93c5fd}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:14px}
+.kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:7px 4px;text-align:center}
+.kpi-num{font-size:17px;font-weight:800;color:#1e3a8a}
+.kpi-lbl{font-size:11px;color:#475569;font-weight:700;margin-top:2px}
+
+.fence-card{border:1px solid #cbd5e1;border-radius:8px;margin-bottom:10px;background:#fff;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.03)}
+.fence-top{background:#f8fafc;padding:8px 10px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seq-badge{background:#1e3a8a;color:#fff;font-weight:800;font-size:12px;padding:3px 8px;border-radius:4px;min-width:56px;text-align:center}
+.order-btns{display:flex;gap:3px}
+.ord-btn{background:#e2e8f0;border:none;border-radius:4px;padding:4px 7px;font-size:11px;font-weight:800;cursor:pointer;color:#334155}
+.del-btn{background:#fee2e2;color:#b91c1c;border:none;border-radius:4px;padding:4px 8px;font-size:11px;font-weight:700;cursor:pointer}
+
+.fence-body{padding:10px;display:grid;grid-template-columns:1.1fr 1.1fr 0.75fr 1.5fr 1.1fr 0.75fr;gap:8px;align-items:end}
+.f{display:flex;flex-direction:column}
+.f label{font-size:11px;font-weight:700;color:#475569;margin-bottom:3px;display:flex;justify-content:space-between}
+.pick-link{color:#1d4ed8;cursor:pointer;text-decoration:underline;font-weight:800}
+
+.quick-chips{padding:8px 10px;background:#f8fafc;border-top:1px dashed #cbd5e1;display:none;flex-wrap:wrap;gap:6px;align-items:center}
+.quick-chips.show{display:flex}
+.chip{background:#e0e7ff;color:#1e3a8a;border:1px solid #a5b4fc;border-radius:14px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.chip:hover{background:#1e3a8a;color:#fff}
+.chip.picked{background:#dcfce7;color:#166534;border-color:#86efac}
+
+.st-已完成{background:#dcfce7;color:#166534;border-color:#86efac;font-weight:800}
+.st-進行中{background:#dbeafe;color:#1e40af;border-color:#93c5fd;font-weight:800}
+.st-未到貨{background:#fef3c7;color:#92400e;border-color:#fcd34d;font-weight:800}
+.st-已到貨未有人接貨{background:#fee2e2;color:#b91c1c;border-color:#fca5a5;font-weight:800}
+.st-當天沒有貨{background:#f1f5f9;color:#475569;border-color:#cbd5e1;font-weight:800}
+
+.export-panel{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-top:14px}
+.export-title{font-size:13px;font-weight:800;color:#1e3a8a;margin-bottom:8px}
+.export-btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.preview-box{margin-top:10px;display:none}
+.preview-box textarea{width:100%;height:160px;font-size:12px;font-family:monospace;background:#fff;border:1px solid #94a3b8}
+
+@media print{
+  .np,.nav-top,.ctrl-bar,.save-badge,.order-btns,.del-btn,.export-panel,.quick-chips,.pick-link{display:none!important}
+  body{background:#fff;padding:0}
+  .wrap{box-shadow:none;padding:0;max-width:100%}
+  .fence-card{break-inside:avoid;border:1px solid #64748b}
+  input,select{border:none;padding:1px 0;background:transparent;-webkit-appearance:none;font-weight:700;color:#000}
+}
+@media(max-width:720px){
+  .kpi-grid{grid-template-columns:repeat(3,1fr)}
+  .fence-body{grid-template-columns:1fr 1fr}
+  .export-btns{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav-top np">
+    <a class="nav-pill" href="index.html">🏠 總控制台</a>
+    <a class="nav-pill" href="roster.html">📅 每日排更</a>
+    <a class="nav-pill cur" href="work-progress.html">🚚 每日工作進度</a>
+    <a class="nav-pill" href="daily-report.html">📦 每日報數</a>
+  </div>
+
+  <div class="hd">
+    <div>
+      <div class="co">Ming Yeung Logistics — 每日工作進度及圍欄車線編排</div>
+      <div class="sub-ti" id="printSub">圍欄地點・車線順序・步兵工作位置編排・T3 數量及進度狀態追蹤</div>
+    </div>
+    <span class="save-badge" id="saveStatus">✓ 自動儲存已啟用</span>
+  </div>
+
+  <div class="ctrl-bar np">
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <button type="button" class="btn btn-outline" onclick="shiftDate(-1)">◀ 前一日</button>
+      <input type="date" id="progDate" onchange="loadDayProgress()" style="font-weight:800;color:#1e3a8a">
+      <button type="button" class="btn btn-outline" onclick="shiftDate(1)">後一日 ▶</button>
+      <select id="areaFilter" onchange="renderCards()" style="font-weight:700;color:#1e3a8a">
+        <option value="ALL">全部區域圍欄</option>
+        <option value="PDD-東區">PDD - 東區</option>
+        <option value="PDD-TST">PDD - TST</option>
+        <option value="SF-康怡">SF - 康怡</option>
+        <option value="SF-柴灣">SF - 柴灣</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="btn btn-outline" onclick="copyYesterdayTemplate()">📋 複製昨日圍欄/車線順序</button>
+      <button type="button" class="btn" onclick="addFenceCard()">+ 新增圍欄 / 地點</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-num" id="st_done" style="color:#059669">0</div><div class="kpi-lbl">已完成</div></div>
+    <div class="kpi"><div class="kpi-num" id="st_doing" style="color:#1e40af">0</div><div class="kpi-lbl">進行中</div></div>
+    <div class="kpi"><div class="kpi-num" id="st_wait" style="color:#d97706">0</div><div class="kpi-lbl">未到貨</div></div>
+    <div class="kpi"><div class="kpi-num" id="st_unassigned" style="color:#dc2626">0</div><div class="kpi-lbl">到貨未有人接</div></div>
+    <div class="kpi"><div class="kpi-num" id="st_nodata" style="color:#64748b">0</div><div class="kpi-lbl">當天沒有貨</div></div>
+    <div class="kpi" style="background:#f5f3ff;border-color:#c4b5fd"><div class="kpi-num" id="st_t3" style="color:#7c3aed">0</div><div class="kpi-lbl">當日新增 T3 總數</div></div>
+  </div>
+
+  <div id="cardsContainer"></div>
+
+  <div class="export-panel np">
+    <div class="export-title">📤 一鍵獨立匯出（自動複製到剪貼簿並可預覽修改，直接貼上 WhatsApp 發送）：</div>
+    <div class="export-btns">
+      <button type="button" class="btn btn-purple" onclick="exportT3Only()">
+        1️⃣ 獨立匯出：屋苑位置 + 新增 T3 數量
+      </button>
+      <button type="button" class="btn" onclick="exportFullProgress()">
+        2️⃣ 合併匯出：T3 數量 + 工作進度狀態 + 步兵工作位置
+      </button>
+      <button type="button" class="btn btn-green" onclick="window.print()">
+        3️⃣ 生成今日工作進度表 PDF / 列印
+      </button>
+    </div>
+
+    <div class="preview-box" id="previewBox">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <strong style="font-size:12px;color:#1e3a8a" id="previewLabel">匯出文字預覽（已自動複製）：</strong>
+        <button type="button" class="ord-btn" onclick="copyTextareaAgain()">再次複製文字</button>
+      </div>
+      <textarea id="exportOutput"></textarea>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:10px">
+      <button type="button" class="btn btn-slate" style="padding:5px 10px;font-size:11px" onclick="backupJson()">匯出備份</button>
+      <button type="button" class="btn btn-slate" style="padding:5px 10px;font-size:11px" onclick="document.getElementById('impJson').click()">還原備份</button>
+      <input type="file" id="impJson" accept=".json" style="display:none" onchange="restoreJson(event)">
+    </div>
+  </div>
+</div>
+
+<script>
+const PROG_KEY = 'kms_daily_work_progress_v1';
+const ROSTER_KEY = 'kms_daily_roster_v2';
+let progDB = {};
+let openChipCards = {};
+
+function getTodayStr(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function loadDB(){
+  try {
+    const raw = localStorage.getItem(PROG_KEY);
+    if(raw) progDB = JSON.parse(raw) || {};
+  } catch(e){}
+}
+
+function saveDB(){
+  try {
+    localStorage.setItem(PROG_KEY, JSON.stringify(progDB));
+    const t = new Date().toTimeString().slice(0,8);
+    document.getElementById('saveStatus').innerText = `✓ 已自動儲存 (${t})`;
+  } catch(e){}
+}
+
+function getActiveRosterWorkers(dt, targetArea){
+  try {
+    const raw = localStorage.getItem(ROSTER_KEY);
+    if(!raw) return [];
+    const rDb = JSON.parse(raw);
+    const dayMap = (rDb.daily && rDb.daily[dt]) ? rDb.daily[dt] : {};
+    return (rDb.staff || []).filter(s => {
+      const rec = dayMap[s.id] || { area: s.area, status: 'WD' };
+      const isWorking = ['WD','AM','PM','CUSTOM'].includes(rec.status);
+      return isWorking && (rec.area === targetArea);
+    });
+  } catch(e){ return []; }
+}
+
+function getDayList(dt){
+  if(!progDB[dt] || !Array.isArray(progDB[dt])){
+    progDB[dt] = [
+      { id: 'f1', area: 'PDD-東區', routeOrder: '第1車線', fenceName: '圍欄 A', estateLoc: '太古城 / 康怡', workersOrder: '', status: '進行中', t3Qty: 0, note: '' },
+      { id: 'f2', area: 'PDD-TST', routeOrder: '第1車線', fenceName: '圍欄 B', estateLoc: '尖沙咀商業區', workersOrder: '', status: '未到貨', t3Qty: 0, note: '' }
+    ];
+  }
+  return progDB[dt];
+}
+
+function shiftDate(offset){
+  const inp = document.getElementById('progDate');
+  const d = new Date(inp.value || getTodayStr());
+  d.setDate(d.getDate() + offset);
+  inp.value = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  loadDayProgress();
+}
+
+function loadDayProgress(){
+  const dt = document.getElementById('progDate').value || getTodayStr();
+  document.getElementById('progDate').value = dt;
+  document.getElementById('printSub').innerText = `日期：${dt} ｜ 圍欄地點・車線順序・步兵工作位置編排・T3 數量及進度狀態`;
+  renderCards();
+}
+
+function renderCards(){
+  const dt = document.getElementById('progDate').value;
+  const filter = document.getElementById('areaFilter').value;
+  const list = getDayList(dt);
+
+  let cDone = 0, cDoing = 0, cWait = 0, cUnassigned = 0, cNoData = 0, cT3 = 0;
+  list.forEach(item => {
+    if(filter !== 'ALL' && item.area !== filter) return;
+    if(item.status === '已完成') cDone++;
+    else if(item.status === '進行中') cDoing++;
+    else if(item.status === '未到貨') cWait++;
+    else if(item.status === '已到貨未有人接貨') cUnassigned++;
+    else if(item.status === '當天沒有貨') cNoData++;
+    cT3 += (+item.t3Qty || 0);
+  });
+
+  document.getElementById('st_done').innerText = cDone;
+  document.getElementById('st_doing').innerText = cDoing;
+  document.getElementById('st_wait').innerText = cWait;
+  document.getElementById('st_unassigned').innerText = cUnassigned;
+  document.getElementById('st_nodata').innerText = cNoData;
+  document.getElementById('st_t3').innerText = cT3;
+
+  const container = document.getElementById('cardsContainer');
+  let html = '';
+
+  list.forEach((item, idx) => {
+    if(filter !== 'ALL' && item.area !== filter) return;
+    const areaWorkers = getActiveRosterWorkers(dt, item.area);
+    const curOrder = item.workersOrder || '';
+    const chipsHtml = areaWorkers.length
+      ? areaWorkers.map(w => {
+          const isPicked = curOrder.includes(w.name);
+          return `<span class="chip ${isPicked ? 'picked' : ''}" onclick="appendWorkerToOrder(${idx}, '${w.name}')">${isPicked ? '✓ ' : '+ '}${w.name}</span>`;
+        }).join('')
+      : `<span style="font-size:11px;color:#64748b">（排更系統中 ${item.area} 暫無當值步兵，可先到「每日排更」設定）</span>`;
+
+    const isShow = openChipCards[idx] ? 'show' : '';
+
+    html += `<div class="fence-card">
+      <div class="fence-top">
+        <span class="seq-badge">車線 #${idx + 1}</span>
+        <select style="width:auto;font-weight:700;color:#1e3a8a;padding:4px 6px;font-size:12px" onchange="updateItem(${idx},'area',this.value)">
+          <option value="PDD-東區" ${item.area==='PDD-東區'?'selected':''}>PDD - 東區</option>
+          <option value="PDD-TST" ${item.area==='PDD-TST'?'selected':''}>PDD - TST</option>
+          <option value="SF-康怡" ${item.area==='SF-康怡'?'selected':''}>SF - 康怡</option>
+          <option value="SF-柴灣" ${item.area==='SF-柴灣'?'selected':''}>SF - 柴灣</option>
+        </select>
+        <input type="text" value="${item.routeOrder||''}" placeholder="車線順序 (如: 第1車線)" style="width:140px;padding:4px 6px;font-size:12px;font-weight:700" oninput="updateItemText(${idx},'routeOrder',this.value)">
+        <div style="flex:1"></div>
+        <div class="order-btns np">
+          <button type="button" class="ord-btn" onclick="moveItem(${idx},-1)">▲ 上移</button>
+          <button type="button" class="ord-btn" onclick="moveItem(${idx},1)">▼ 下移</button>
+          <button type="button" class="del-btn" onclick="deleteItem(${idx})">刪除</button>
+        </div>
+      </div>
+
+      <div class="fence-body">
+        <div class="f">
+          <label>負責圍欄編號 / 名稱</label>
+          <input type="text" value="${item.fenceName||''}" placeholder="例如：圍欄 03E" oninput="updateItemText(${idx},'fenceName',this.value)">
+        </div>
+        <div class="f">
+          <label>地點 / 屋苑名稱 (匯出T3用)</label>
+          <input type="text" value="${item.estateLoc||''}" placeholder="例如：太古城一期" oninput="updateItemText(${idx},'estateLoc',this.value)">
+        </div>
+        <div class="f">
+          <label style="color:#7c3aed">新增 T3 數量</label>
+          <input type="number" value="${item.t3Qty||0}" style="color:#7c3aed;font-weight:800;text-align:right" oninput="updateItemNum(${idx},'t3Qty',this.value)">
+        </div>
+        <div class="f">
+          <label>
+            <span>編排步兵工作位置順序</span>
+            <span class="pick-link np" onclick="toggleChips(${idx})">👥 點選當值步兵</span>
+          </label>
+          <input type="text" id="wOrderInp_${idx}" value="${item.workersOrder||''}" placeholder="點選下方步兵名或直接輸入" oninput="updateItemText(${idx},'workersOrder',this.value)">
+        </div>
+        <div class="f">
+          <label>工作進度狀態</label>
+          <select class="st-${item.status}" onchange="updateItem(${idx},'status',this.value)">
+            <option value="已完成" ${item.status==='已完成'?'selected':''}>已完成</option>
+            <option value="進行中" ${item.status==='進行中'?'selected':''}>進行中</option>
+            <option value="未到貨" ${item.status==='未到貨'?'selected':''}>未到貨</option>
+            <option value="已到貨未有人接貨" ${item.status==='已到貨未有人接貨'?'selected':''}>已到貨未有人接貨</option>
+            <option value="當天沒有貨" ${item.status==='當天沒有貨'?'selected':''}>當天沒有貨</option>
+          </select>
+        </div>
+        <div class="f">
+          <label>備註</label>
+          <input type="text" value="${item.note||''}" placeholder="補充說明" oninput="updateItemText(${idx},'note',this.value)">
+        </div>
+      </div>
+
+      <div class="quick-chips np ${isShow}" id="chips_${idx}">
+        <span style="font-size:11px;font-weight:800;color:#1e3a8a">點擊按順序加入：</span>
+        ${chipsHtml}
+        <button type="button" class="ord-btn" style="margin-left:auto" onclick="clearWorkerOrder(${idx})">清空順序</button>
+      </div>
+    </div>`;
+  });
+
+  if(!html) html = '<div style="text-align:center;padding:20px;color:#94a3b8">此篩選條件下暫無圍欄紀錄，請按上方「+ 新增圍欄 / 地點」</div>';
+  container.innerHTML = html;
+  saveDB();
+}
+
+function toggleChips(idx){
+  openChipCards[idx] = !openChipCards[idx];
+  const el = document.getElementById('chips_' + idx);
+  if(el) el.classList.toggle('show');
+}
+
+function appendWorkerToOrder(idx, wName){
+  const dt = document.getElementById('progDate').value;
+  const item = getDayList(dt)[idx];
+  const cur = (item.workersOrder || '').trim();
+  const nextNum = cur ? (cur.split('→').length + 1) : 1;
+  const updated = cur ? `${cur} → ${nextNum}.${wName}` : `1.${wName}`;
+  item.workersOrder = updated;
+  openChipCards[idx] = true;
+  renderCards();
+}
+
+function clearWorkerOrder(idx){
+  const dt = document.getElementById('progDate').value;
+  getDayList(dt)[idx].workersOrder = '';
+  openChipCards[idx] = true;
+  renderCards();
+}
+
+function addFenceCard(){
+  const dt = document.getElementById('progDate').value;
+  const list = getDayList(dt);
+  const filter = document.getElementById('areaFilter').value;
+  list.push({
+    id: 'f_' + Date.now(),
+    area: filter === 'ALL' ? 'PDD-東區' : filter,
+    routeOrder: `第${list.length + 1}車線`,
+    fenceName: '',
+    estateLoc: '',
+    workersOrder: '',
+    status: '未到貨',
+    t3Qty: 0,
+    note: ''
+  });
+  renderCards();
+}
+
+function updateItem(idx, field, val){
+  const dt = document.getElementById('progDate').value;
+  getDayList(dt)[idx][field] = val;
+  renderCards();
+}
+
+function updateItemText(idx, field, val){
+  const dt = document.getElementById('progDate').value;
+  getDayList(dt)[idx][field] = val;
+  saveDB();
+}
+
+function updateItemNum(idx, field, val){
+  const dt = document.getElementById('progDate').value;
+  getDayList(dt)[idx][field] = +val || 0;
+  const filter = document.getElementById('areaFilter').value;
+  let cT3 = 0;
+  getDayList(dt).forEach(it => {
+    if(filter === 'ALL' || it.area === filter) cT3 += (+it.t3Qty || 0);
+  });
+  document.getElementById('st_t3').innerText = cT3;
+  saveDB();
+}
+
+function moveItem(idx, dir){
+  const dt = document.getElementById('progDate').value;
+  const list = getDayList(dt);
+  const target = idx + dir;
+  if(target < 0 || target >= list.length) return;
+  const tmp = list[idx];
+  list[idx] = list[target];
+  list[target] = tmp;
+  renderCards();
+}
+
+function deleteItem(idx){
+  const dt = document.getElementById('progDate').value;
+  const list = getDayList(dt);
+  if(confirm('確定刪除此圍欄／地點紀錄嗎？')){
+    list.splice(idx, 1);
+    renderCards();
+  }
+}
+
+function copyYesterdayTemplate(){
+  const dt = document.getElementById('progDate').value;
+  const d = new Date(dt);
+  d.setDate(d.getDate() - 1);
+  const yStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  if(!progDB[yStr] || progDB[yStr].length === 0){
+    alert(`昨日 (${yStr}) 沒有紀錄可複製。`);
+    return;
+  }
+  if(confirm(`確定複製昨日 (${yStr}) 的圍欄、地點、車線順序及步兵編排到今日 (${dt}) 嗎？（T3 數量會自動歸零，狀態重設為未到貨）`)){
+    progDB[dt] = progDB[yStr].map((it, i) => ({
+      ...it,
+      id: 'f_' + Date.now() + '_' + i,
+      t3Qty: 0,
+      status: '未到貨',
+      note: ''
+    }));
+    renderCards();
+  }
+}
+
+function exportT3Only(){
+  const dt = document.getElementById('progDate').value;
+  const list = getDayList(dt);
+  const t3Items = list.filter(it => (+it.t3Qty || 0) > 0);
+
+  let txt = `📦【新增 T3 數量匯報】
+日期：${dt}
+------------------
+`;
+  let totalT3 = 0;
+  if(t3Items.length === 0){
+    txt += `（今日暫無新增 T3 數量紀錄，請先於上方輸入大於 0 的 T3 數量）
+`;
+  } else {
+    t3Items.forEach((it, i) => {
+      const loc = it.estateLoc.trim() || it.fenceName.trim() || '未填屋苑/地點';
+      txt += `${i+1}. [${it.area}] ${loc}：${it.t3Qty} 件
+`;
+      totalT3 += (+it.t3Qty || 0);
+    });
+    txt += `------------------
+合計新增 T3：${totalT3} 件`;
+  }
+
+  showAndCopyExport('獨立匯出：屋苑位置 + 新增 T3 數量', txt);
+}
+
+function exportFullProgress(){
+  const dt = document.getElementById('progDate').value;
+  const list = getDayList(dt);
+
+  let txt = `🚚【每日工作進度、步兵位置及 T3 總表】
+日期：${dt}
+====================
+`;
+  let totalT3 = 0;
+  list.forEach((it, i) => {
+    const loc = it.estateLoc.trim() || '未填地點';
+    const fence = it.fenceName.trim() ? `(${it.fenceName.trim()})` : '';
+    const route = it.routeOrder.trim() ? `[${it.routeOrder.trim()}] ` : '';
+    const workers = it.workersOrder.trim() || '未編排步兵';
+    const t3 = +it.t3Qty || 0;
+    totalT3 += t3;
+
+    txt += `
+${i+1}. ${route}${it.area}｜${loc} ${fence}
+`;
+    txt += `   • 工作進度：【${it.status}】
+`;
+    txt += `   • 步兵位置順序：${workers}
+`;
+    txt += `   • 新增 T3 數量：${t3} 件${it.note ? ' ｜ 備註：' + it.note : ''}
+`;
+  });
+  txt += `
+====================
+📊 當日新增 T3 總計：${totalT3} 件`;
+
+  showAndCopyExport('合併匯出：T3 數量 + 工作進度狀態 + 編排步兵工作位置', txt);
+}
+
+function showAndCopyExport(label, txt){
+  const box = document.getElementById('previewBox');
+  const ta = document.getElementById('exportOutput');
+  document.getElementById('previewLabel').innerText = label + '（已自動複製）：';
+  ta.value = txt;
+  box.style.display = 'block';
+  navigator.clipboard.writeText(txt).then(() => {
+    alert(label + '
+已成功複製到剪貼簿，可直接貼上發送至 WhatsApp！');
+  }).catch(() => { ta.select(); });
+}
+
+function copyTextareaAgain(){
+  const ta = document.getElementById('exportOutput');
+  ta.select();
+  navigator.clipboard.writeText(ta.value).then(() => alert('已再次複製！'));
+}
+
+function backupJson(){
+  const blob = new Blob([JSON.stringify(progDB, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `KMS_每日工作進度與T3備份_${getTodayStr()}.json`;
+  a.click();
+}
+
+function restoreJson(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = function(ev){
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if(parsed){ progDB = parsed; saveDB(); loadDayProgress(); alert('備份還原成功！'); }
+    } catch(err){ alert('檔案格式錯誤'); }
+  };
+  r.readAsText(file);
+  e.target.value = '';
+}
+
+window.onload = function(){
+  loadDB();
+  document.getElementById('progDate').value = getTodayStr();
+  loadDayProgress();
+};
+</script>
+</body>
+</html>
