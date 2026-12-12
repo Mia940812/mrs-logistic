@@ -244,4 +244,74 @@ function initLoggedInView(user) {
 }
 
 function syncAccountsFromCloud(updateAdmin) {
-  fetch(FB_URL + "/accounts.json").then(function(r) { return r.json(); }).then(function
+  fetch(FB_URL + "/accounts.json").then(function(r) { return r.json(); }).then(function(data) {
+    if (Array.isArray(data) && data.length > 0) {
+      accounts = data;
+      try { localStorage.setItem(ACC_CACHE_KEY, JSON.stringify(accounts)); } catch (e) {}
+      if (updateAdmin && document.getElementById("bossAdminSection").style.display !== "none") renderAccountsAdmin();
+    }
+  }).catch(function() {});
+}
+
+function renderAccountsAdmin() {
+  var box = document.getElementById("accountsContainer");
+  box.innerHTML = accounts.map(function(a, idx) {
+    return '<div class="acc-row">' +
+      '<input type="text" value="' + a.displayName + '" onchange="accounts[' + idx + '].displayName=this.value.trim()">' +
+      '<input type="text" value="' + a.username + '"' + (a.role === "boss" ? " readonly" : "") + ' onchange="accounts[' + idx + '].username=this.value.trim()">' +
+      '<input type="text" value="' + a.password + '" onchange="accounts[' + idx + '].password=this.value.trim()">' +
+      '<select onchange="accounts[' + idx + '].role=this.value"' + (a.role === "boss" ? " disabled" : "") + '>' +
+        '<option value="leader"' + (a.role === "leader" ? " selected" : "") + '>組長 (無糧單)</option>' +
+        '<option value="boss"' + (a.role === "boss" ? " selected" : "") + '>管理員 (全權)</option>' +
+      '</select>' +
+      (a.role === "boss" ? '<span style="font-size:11px;color:#64748b">管理員</span>' : '<button type="button" class="btn btn-red" onclick="removeAccountRow(' + idx + ')">刪除</button>') +
+    '</div>';
+  }).join("");
+}
+
+function addAccountRow() {
+  accounts.push({ username: "DD001", password: "888", displayName: "新組長", role: "leader" });
+  renderAccountsAdmin();
+}
+
+function removeAccountRow(idx) {
+  if (confirm("確定刪除此組長帳號嗎？")) { accounts.splice(idx, 1); renderAccountsAdmin(); }
+}
+
+function saveAccounts() {
+  try { localStorage.setItem(ACC_CACHE_KEY, JSON.stringify(accounts)); } catch (e) {}
+  fetch(FB_URL + "/accounts.json", {
+    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(accounts)
+  }).then(function() { alert("已儲存並同步到雲端！"); }).catch(function() { alert("雲端儲存失敗"); });
+}
+
+function loadAuditLogs() {
+  var box = document.getElementById("auditLogList");
+  fetch(FB_URL + "/auditLogs.json").then(function(r) { return r.json(); }).then(function(data) {
+    if (!data || typeof data !== "object") { box.innerHTML = '<div style="padding:12px;color:#94a3b8;font-size:12px">暫無修改紀錄</div>'; return; }
+    var list = Object.values(data).sort(function(a, b) { return (b.ts || 0) - (a.ts || 0); }).slice(0, 100);
+    box.innerHTML = list.map(function(item) {
+      return '<div class="log-item"><span class="log-time">' + (item.timeStr || "") + '</span><span class="log-who' + (item.role === "boss" ? " is-boss" : "") + '">' + (item.who || "未知") + '</span><strong>[' + (item.module || "") + ']</strong><span>' + (item.action || "") + '</span></div>';
+    }).join("");
+  }).catch(function() { box.innerHTML = '<div style="padding:12px;color:#dc2626;font-size:12px">讀取紀錄失敗</div>'; });
+}
+
+window.onload = function() {
+  try {
+    var saved = JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+    if (saved && saved.username) {
+      if (saved.username.toLowerCase() === "mia") {
+        initLoggedInView({ username: "mia", password: "888", displayName: "Mia 專屬管理員", role: "boss" });
+        syncAccountsFromCloud(true);
+        return;
+      }
+      initLoggedInView(saved);
+      syncAccountsFromCloud(true);
+      return;
+    }
+  } catch (e) {}
+  syncAccountsFromCloud(false);
+};
+</script>
+</body>
+</html>
