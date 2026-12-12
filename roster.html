@@ -48,15 +48,17 @@ input,select,textarea{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px
 .worker-row:last-child{border-bottom:none}
 .worker-row.row-off{background:#f8fafc}
 .worker-row.row-alert{background:#fef2f2}
+.worker-row.row-split{background:#f5f3ff}
 
-.w-info{min-width:140px;flex:1}
+.w-info{min-width:145px;flex:1}
 .w-name{font-weight:800;font-size:14px;color:#0f172a}
 .w-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#e2e8f0;color:#334155;font-weight:700;margin-left:4px}
+.w-split-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#ddd6fe;color:#5b21b6;font-weight:800;margin-left:4px}
 .w-phone{font-size:11px;color:#64748b;display:block;margin-top:2px}
 
 .w-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:2;justify-content:flex-end}
 .area-move-sel{width:auto;font-size:12px;padding:5px 6px;color:#1e3a8a;font-weight:700;border-color:#93c5fd}
-.status-sel{width:auto;min-width:118px;font-size:12px;padding:5px 6px;font-weight:800}
+.status-sel{width:auto;min-width:112px;font-size:12px;padding:5px 6px;font-weight:800}
 
 .st-WD{background:#dcfce7;color:#166534;border-color:#86efac}
 .st-AM{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
@@ -66,8 +68,11 @@ input,select,textarea{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px
 .st-SL{background:#ffedd5;color:#c2410c;border-color:#fdba74}
 .st-NL{background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
 
-.custom-time-inp{width:115px;font-size:12px;padding:5px 6px;border-color:#f59e0b;background:#fffbeb}
-.note-inp{min-width:140px;flex:1;font-size:12px;padding:5px 7px}
+.custom-time-inp{width:110px;font-size:12px;padding:5px 6px;border-color:#f59e0b;background:#fffbeb}
+.note-inp{min-width:120px;flex:1;font-size:12px;padding:5px 7px}
+.split-btn{background:#ede9fe;color:#5b21b6;border:1px solid #c4b5fd;border-radius:5px;padding:5px 8px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
+.split-btn:hover{background:#7c3aed;color:#fff}
+.rm-split-btn{background:#fee2e2;color:#b91c1c;border:none;border-radius:5px;padding:5px 8px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap}
 .empty-area{padding:14px;text-align:center;color:#94a3b8;font-size:12px;background:#fff}
 
 .staff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
@@ -88,7 +93,7 @@ th{background:#f8fafc;font-weight:800;color:#1e3a8a}
 .f-row input,.f-row select,.f-row textarea{width:100%}
 
 @media print{
-  .np,.nav-top,.tabs,.ctrl-bar,.save-badge{display:none!important}
+  .np,.nav-top,.tabs,.ctrl-bar,.save-badge,.split-btn,.rm-split-btn{display:none!important}
   body{background:#fff;padding:0}
   .wrap{box-shadow:none;padding:0;max-width:100%}
   .area-sec{break-inside:avoid;margin-bottom:10px}
@@ -113,7 +118,7 @@ th{background:#f8fafc;font-weight:800;color:#1e3a8a}
   <div class="hd">
     <div>
       <div class="co">Ming Yeung Logistics — 每日排更系統</div>
-      <div class="sub-ti" id="printHeaderSub">PDD (東區 / TST) ・ SF (康怡 / 柴灣) 每日出勤編排</div>
+      <div class="sub-ti" id="printHeaderSub">PDD (東區 / TST) ・ SF (康怡 / 柴灣) 每日出勤編排（支援同日跨兩區）</div>
     </div>
     <div style="display:flex;gap:6px;align-items:center">
       <button type="button" class="btn btn-outline np" style="padding:4px 8px;font-size:11px" onclick="pullFromCloud(true)">↻ 刷新雲端</button>
@@ -131,12 +136,12 @@ th{background:#f8fafc;font-weight:800;color:#1e3a8a}
     <div class="ctrl-bar np">
       <div class="date-nav">
         <button type="button" class="btn btn-outline" onclick="shiftDate(-1)">◀ 前一日</button>
-        <input type="date" id="workDate" onchange="renderDailyRoster()" style="font-weight:800;color:#1e3a8a">
+        <input type="date" id="workDate" onchange="renderDailyRoster(false)" style="font-weight:800;color:#1e3a8a">
         <button type="button" class="btn btn-outline" onclick="shiftDate(1)">後一日 ▶</button>
         <span id="weekdayBadge" style="font-weight:800;color:#1e3a8a;padding:0 4px"></span>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <select id="rosterAreaFilter" onchange="renderDailyRoster()" style="font-weight:700;color:#1e3a8a">
+        <select id="rosterAreaFilter" onchange="renderDailyRoster(false)" style="font-weight:700;color:#1e3a8a">
           <option value="ALL">顯示全部區域</option>
           <option value="PDD-東區">只看 PDD - 東區</option>
           <option value="PDD-TST">只看 PDD - TST</option>
@@ -346,9 +351,36 @@ function getDayRecord(dt, staffObj){
   if(!db.daily) db.daily = {};
   if(!db.daily[dt]) db.daily[dt] = {};
   if(!db.daily[dt][staffObj.id]){
-    db.daily[dt][staffObj.id] = { area: staffObj.area, status: 'WD', customTime: '', note: '' };
+    db.daily[dt][staffObj.id] = { area: staffObj.area, status: 'WD', customTime: '', note: '', extraShifts: [] };
+  }
+  if(!Array.isArray(db.daily[dt][staffObj.id].extraShifts)){
+    db.daily[dt][staffObj.id].extraShifts = [];
   }
   return db.daily[dt][staffObj.id];
+}
+
+function addCrossAreaShift(staffId){
+  const dt = document.getElementById('workDate').value;
+  const stObj = db.staff.find(s => s.id === staffId);
+  const rec = getDayRecord(dt, stObj);
+  // 自動揀一個唔同嘅區域作為第二區預設
+  const nextArea = AREAS.find(a => a !== rec.area) || 'SF-康怡';
+  if(rec.status === 'WD') rec.status = 'AM';
+  rec.extraShifts.push({
+    area: nextArea,
+    status: 'PM',
+    customTime: '',
+    note: '跨區支援'
+  });
+  renderDailyRoster(true);
+}
+
+function removeCrossAreaShift(staffId, exIdx){
+  const dt = document.getElementById('workDate').value;
+  const stObj = db.staff.find(s => s.id === staffId);
+  const rec = getDayRecord(dt, stObj);
+  rec.extraShifts.splice(exIdx, 1);
+  renderDailyRoster(true);
 }
 
 function renderDailyRoster(shouldSave = false){
@@ -370,7 +402,12 @@ function renderDailyRoster(shouldSave = false){
   sortedStaff.forEach(s => {
     const rec = getDayRecord(dt, s);
     const targetArea = AREAS.includes(rec.area) ? rec.area : s.area;
-    grouped[targetArea].push({ staff: s, rec });
+    grouped[targetArea].push({ staff: s, rec, isExtra: false, exIdx: -1 });
+
+    (rec.extraShifts || []).forEach((ex, idx) => {
+      const exArea = AREAS.includes(ex.area) ? ex.area : 'SF-康怡';
+      grouped[exArea].push({ staff: s, rec: ex, isExtra: true, exIdx: idx });
+    });
   });
 
   let containerHtml = '';
@@ -401,28 +438,29 @@ function renderDailyRoster(shouldSave = false){
       </div>`;
 
     if(items.length === 0){
-      containerHtml += `<div class="empty-area">此區域暫無編排步兵（可於其他區域將步兵調區至此，或新增步兵）</div>`;
+      containerHtml += `<div class="empty-area">此區域暫無編排步兵（可於其他區域將步兵調區／跨區至此，或新增步兵）</div>`;
     } else {
-      items.forEach(({ staff, rec }) => {
+      items.forEach(({ staff, rec, isExtra, exIdx }) => {
         const isOff = (rec.status === 'OFF');
         const isAlert = (rec.status === 'SL' || rec.status === 'NL');
-        const rowCls = isAlert ? 'row-alert' : (isOff ? 'row-off' : '');
+        const rowCls = isExtra ? 'row-split' : (isAlert ? 'row-alert' : (isOff ? 'row-off' : ''));
 
         containerHtml += `<div class="worker-row ${rowCls}">
           <div class="w-info">
             <span class="w-name">${staff.name}</span>
             <span class="w-tag">${staff.type}</span>
+            ${isExtra ? `<span class="w-split-tag">跨區第二區</span>` : ''}
             <span class="w-phone">${staff.phone ? '📞 ' + staff.phone : ''}</span>
           </div>
           <div class="w-controls">
-            <select class="area-move-sel np" title="臨時調區" onchange="updateWorkerDay('${staff.id}','area',this.value)">
+            <select class="area-move-sel np" title="選擇區域" onchange="updateWorkerDay('${staff.id}','area',this.value,${exIdx})">
               <option value="PDD-東區" ${rec.area==='PDD-東區'?'selected':''}>PDD-東區</option>
               <option value="PDD-TST" ${rec.area==='PDD-TST'?'selected':''}>PDD-TST</option>
               <option value="SF-康怡" ${rec.area==='SF-康怡'?'selected':''}>SF-康怡</option>
               <option value="SF-柴灣" ${rec.area==='SF-柴灣'?'selected':''}>SF-柴灣</option>
             </select>
 
-            <select class="status-sel st-${rec.status}" onchange="updateWorkerDay('${staff.id}','status',this.value)">
+            <select class="status-sel st-${rec.status}" onchange="updateWorkerDay('${staff.id}','status',this.value,${exIdx})">
               <option value="WD" ${rec.status==='WD'?'selected':''}>WD (返工)</option>
               <option value="AM" ${rec.status==='AM'?'selected':''}>AM (上午)</option>
               <option value="PM" ${rec.status==='PM'?'selected':''}>PM (下午)</option>
@@ -432,9 +470,14 @@ function renderDailyRoster(shouldSave = false){
               <option value="NL" ${rec.status==='NL'?'selected':''}>NL (射波)</option>
             </select>
 
-            ${rec.status === 'CUSTOM' ? `<input type="text" class="custom-time-inp" value="${rec.customTime||''}" placeholder="如 10:00-16:00" oninput="updateWorkerDayText('${staff.id}','customTime',this.value)">` : ''}
+            ${rec.status === 'CUSTOM' ? `<input type="text" class="custom-time-inp" value="${rec.customTime||''}" placeholder="如 10:00-16:00" oninput="updateWorkerDayText('${staff.id}','customTime',this.value,${exIdx})">` : ''}
 
-            <input type="text" class="note-inp" value="${rec.note||''}" placeholder="備註（如調區/遲到/原因）" oninput="updateWorkerDayText('${staff.id}','note',this.value)">
+            <input type="text" class="note-inp" value="${rec.note||''}" placeholder="備註（如調區/時間）" oninput="updateWorkerDayText('${staff.id}','note',this.value,${exIdx})">
+
+            ${!isExtra
+              ? `<button type="button" class="split-btn np" onclick="addCrossAreaShift('${staff.id}')" title="同一日返多一區">+ 跨區</button>`
+              : `<button type="button" class="rm-split-btn np" onclick="removeCrossAreaShift('${staff.id}',${exIdx})" title="移除跨區">刪跨區</button>`
+            }
           </div>
         </div>`;
       });
@@ -446,19 +489,21 @@ function renderDailyRoster(shouldSave = false){
   if(shouldSave) saveDB(true);
 }
 
-function updateWorkerDay(staffId, field, val){
+function updateWorkerDay(staffId, field, val, exIdx = -1){
   const dt = document.getElementById('workDate').value;
   const stObj = db.staff.find(s => s.id === staffId);
   const rec = getDayRecord(dt, stObj);
-  rec[field] = val;
+  if(exIdx >= 0 && rec.extraShifts[exIdx]) rec.extraShifts[exIdx][field] = val;
+  else rec[field] = val;
   renderDailyRoster(true);
 }
 
-function updateWorkerDayText(staffId, field, val){
+function updateWorkerDayText(staffId, field, val, exIdx = -1){
   const dt = document.getElementById('workDate').value;
   const stObj = db.staff.find(s => s.id === staffId);
   const rec = getDayRecord(dt, stObj);
-  rec[field] = val;
+  if(exIdx >= 0 && rec.extraShifts[exIdx]) rec.extraShifts[exIdx][field] = val;
+  else rec[field] = val;
   saveDB(true);
 }
 
@@ -471,7 +516,7 @@ function copyYesterday(){
     alert(`昨日 (${yStr}) 沒有排更紀錄可複製。`);
     return;
   }
-  if(confirm(`確定將昨日 (${yStr}) 的更期與區域分配複製到今日 (${dt}) 嗎？`)){
+  if(confirm(`確定將昨日 (${yStr}) 的更期與區域分配（含跨區設定）複製到今日 (${dt}) 嗎？`)){
     db.daily[dt] = JSON.parse(JSON.stringify(db.daily[yStr]));
     renderDailyRoster(true);
   }
@@ -482,7 +527,7 @@ function setAllWorking(){
   if(!confirm(`確定將今日 (${dt}) 所有步兵重設為預設區域及 WD (返工) 嗎？`)) return;
   db.daily[dt] = {};
   db.staff.forEach(s => {
-    db.daily[dt][s.id] = { area: s.area, status: 'WD', customTime: '', note: '' };
+    db.daily[dt][s.id] = { area: s.area, status: 'WD', customTime: '', note: '', extraShifts: [] };
   });
   renderDailyRoster(true);
 }
@@ -499,19 +544,25 @@ function copyWhatsAppRoster(){
   let txt = `📅【Ming Yeung Logistics 每日更表】\n日期：${dt} (星期${wkNames[dObj.getDay()]})\n====================\n`;
 
   AREAS.forEach(area => {
-    const list = db.staff.filter(s => getDayRecord(dt, s).area === area);
-    const working = list.filter(s => ['WD','AM','PM','CUSTOM'].includes(getDayRecord(dt, s).status));
-    const resting = list.filter(s => ['OFF','SL','NL'].includes(getDayRecord(dt, s).status));
+    const entries = [];
+    db.staff.forEach(s => {
+      const r = getDayRecord(dt, s);
+      if(r.area === area) entries.push({ staff: s, rec: r, isExtra: false });
+      (r.extraShifts || []).forEach(ex => {
+        if(ex.area === area) entries.push({ staff: s, rec: ex, isExtra: true });
+      });
+    });
+
+    const working = entries.filter(e => ['WD','AM','PM','CUSTOM'].includes(e.rec.status));
+    const resting = entries.filter(e => ['OFF','SL','NL'].includes(e.rec.status));
 
     txt += `\n📍【${area}】(當值 ${working.length} 人)\n`;
-    working.forEach(s => {
-      const r = getDayRecord(dt, s);
-      const stLabel = r.status === 'CUSTOM' ? (r.customTime || '自訂時間') : statusMap[r.status];
-      txt += `  ✅ ${s.name} — ${stLabel}${r.note ? ' ('+r.note+')' : ''}\n`;
+    working.forEach(({ staff, rec, isExtra }) => {
+      const stLabel = rec.status === 'CUSTOM' ? (rec.customTime || '自訂時間') : statusMap[rec.status];
+      txt += `  ✅ ${staff.name}${isExtra ? '[跨區]' : ''} — ${stLabel}${rec.note ? ' ('+rec.note+')' : ''}\n`;
     });
-    resting.forEach(s => {
-      const r = getDayRecord(dt, s);
-      txt += `  💤 ${s.name} — ${statusMap[r.status]}${r.note ? ' ('+r.note+')' : ''}\n`;
+    resting.forEach(({ staff, rec }) => {
+      txt += `  💤 ${staff.name} — ${statusMap[rec.status]}${rec.note ? ' ('+rec.note+')' : ''}\n`;
     });
   });
 
@@ -614,16 +665,18 @@ function renderMonthlyStats(){
 
   let html = `<table><thead><tr>
     <th>步兵姓名</th><th>預設區域</th><th>職級</th>
-    <th>WD (全日)</th><th>AM / PM / 自訂</th><th>Off (休息)</th><th>SL (請假)</th><th>NL (射波)</th><th>總出勤日數</th>
+    <th>WD (全日)</th><th>AM / PM / 跨區</th><th>Off (休息)</th><th>SL (請假)</th><th>NL (射波)</th><th>總出勤日數</th>
   </tr></thead><tbody>`;
 
   db.staff.forEach(s => {
     let wd = 0, half = 0, off = 0, sl = 0, nl = 0;
     Object.keys(db.daily || {}).forEach(dt => {
       if(dt.startsWith(prefix) && db.daily[dt][s.id]){
-        const st = db.daily[dt][s.id].status;
+        const rec = db.daily[dt][s.id];
+        const st = rec.status;
+        const hasSplit = Array.isArray(rec.extraShifts) && rec.extraShifts.some(ex => ['WD','AM','PM','CUSTOM'].includes(ex.status));
         if(st === 'WD') wd++;
-        else if(st === 'AM' || st === 'PM' || st === 'CUSTOM') half++;
+        else if(st === 'AM' || st === 'PM' || st === 'CUSTOM' || hasSplit) half++;
         else if(st === 'OFF') off++;
         else if(st === 'SL') sl++;
         else if(st === 'NL') nl++;
