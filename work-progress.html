@@ -89,7 +89,10 @@ input,select,textarea{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px
       <div class="co">Ming Yeung Logistics — 每日工作進度及圍欄車線編排</div>
       <div class="sub-ti" id="printSub">圍欄地點・車線順序・步兵工作位置編排・T3 數量及進度狀態追蹤</div>
     </div>
-    <span class="save-badge" id="saveStatus">✓ 自動儲存已啟用</span>
+    <div style="display:flex;gap:6px;align-items:center">
+      <button type="button" class="btn btn-outline np" style="padding:4px 8px;font-size:11px" onclick="pullFromCloud(true)">↻ 刷新雲端</button>
+      <span class="save-badge" id="saveStatus">☁️ 雲端連線中...</span>
+    </div>
   </div>
 
   <div class="ctrl-bar np">
@@ -97,7 +100,7 @@ input,select,textarea{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px
       <button type="button" class="btn btn-outline" onclick="shiftDate(-1)">◀ 前一日</button>
       <input type="date" id="progDate" onchange="loadDayProgress()" style="font-weight:800;color:#1e3a8a">
       <button type="button" class="btn btn-outline" onclick="shiftDate(1)">後一日 ▶</button>
-      <select id="areaFilter" onchange="renderCards()" style="font-weight:700;color:#1e3a8a">
+      <select id="areaFilter" onchange="renderCards(false)" style="font-weight:700;color:#1e3a8a">
         <option value="ALL">全部區域圍欄</option>
         <option value="PDD-東區">PDD - 東區</option>
         <option value="PDD-TST">PDD - TST</option>
@@ -153,38 +156,77 @@ input,select,textarea{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px
 </div>
 
 <script>
+const FB_URL = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 const PROG_KEY = 'kms_daily_work_progress_v1';
 const ROSTER_KEY = 'kms_daily_roster_v2';
 let progDB = {};
+let rosterCache = null;
 let openChipCards = {};
+let cloudPushTimer = null;
 
 function getTodayStr(){
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
-function loadDB(){
+function loadLocalDB(){
   try {
     const raw = localStorage.getItem(PROG_KEY);
     if(raw) progDB = JSON.parse(raw) || {};
+    const rRaw = localStorage.getItem(ROSTER_KEY);
+    if(rRaw) rosterCache = JSON.parse(rRaw);
   } catch(e){}
 }
 
 function saveDB(){
+  try { localStorage.setItem(PROG_KEY, JSON.stringify(progDB)); } catch(e){}
+  document.getElementById('saveStatus').innerText = '☁️ 正在上傳雲端...';
+  clearTimeout(cloudPushTimer);
+  cloudPushTimer = setTimeout(async () => {
+    try {
+      await fetch(`${FB_URL}/progress.json`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(progDB)
+      });
+      const t = new Date().toTimeString().slice(0,8);
+      document.getElementById('saveStatus').innerText = `☁️ 已同步雲端 (${t})`;
+    } catch(e){
+      document.getElementById('saveStatus').innerText = '⚠️ 已存本機 (待連線同步)';
+    }
+  }, 450);
+}
+
+async function pullFromCloud(manual = false){
   try {
-    localStorage.setItem(PROG_KEY, JSON.stringify(progDB));
+    if(manual) document.getElementById('saveStatus').innerText = '☁️ 讀取雲端中...';
+    const [pRes, rRes] = await Promise.all([
+      fetch(`${FB_URL}/progress.json`),
+      fetch(`${FB_URL}/roster.json`)
+    ]);
+    const [pData, rData] = await Promise.all([pRes.json(), rRes.json()]);
+    if(pData && typeof pData === 'object'){
+      progDB = pData;
+      localStorage.setItem(PROG_KEY, JSON.stringify(progDB));
+    }
+    if(rData && Array.isArray(rData.staff)){
+      rosterCache = rData;
+      localStorage.setItem(ROSTER_KEY, JSON.stringify(rData));
+    }
     const t = new Date().toTimeString().slice(0,8);
-    document.getElementById('saveStatus').innerText = `✓ 已自動儲存 (${t})`;
-  } catch(e){}
+    document.getElementById('saveStatus').innerText = `☁️ 雲端最新 (${t})`;
+    renderCards(false);
+  } catch(e){
+    document.getElementById('saveStatus').innerText = '⚠️ 離線模式';
+  }
 }
 
 function getActiveRosterWorkers(dt, targetArea){
   try {
-    const raw = localStorage.getItem(ROSTER_KEY);
-    if(!raw) return [];
-    const rDb = JSON.parse(raw);
+    const rDb = rosterCache || JSON.parse(localStorage.getItem(ROSTER_KEY) || 'null');
+    if(!rDb || !Array.isArray(rDb.staff)) return [];
     const dayMap = (rDb.daily && rDb.daily[dt]) ? rDb.daily[dt] : {};
-    return (rDb.staff || []).filter(s => {
+    return rDb.staff.filter(s => {
       const rec = dayMap[s.id] || { area: s.area, status: 'WD' };
       const isWorking = ['WD','AM','PM','CUSTOM'].includes(rec.status);
       return isWorking && (rec.area === targetArea);
@@ -214,10 +256,10 @@ function loadDayProgress(){
   const dt = document.getElementById('progDate').value || getTodayStr();
   document.getElementById('progDate').value = dt;
   document.getElementById('printSub').innerText = `日期：${dt} ｜ 圍欄地點・車線順序・步兵工作位置編排・T3 數量及進度狀態`;
-  renderCards();
+  renderCards(false);
 }
 
-function renderCards(){
+function renderCards(shouldSave = true){
   const dt = document.getElementById('progDate').value;
   const filter = document.getElementById('areaFilter').value;
   const list = getDayList(dt);
@@ -320,7 +362,7 @@ function renderCards(){
 
   if(!html) html = '<div style="text-align:center;padding:20px;color:#94a3b8">此篩選條件下暫無圍欄紀錄，請按上方「+ 新增圍欄 / 地點」</div>';
   container.innerHTML = html;
-  saveDB();
+  if(shouldSave) saveDB();
 }
 
 function toggleChips(idx){
@@ -337,14 +379,14 @@ function appendWorkerToOrder(idx, wName){
   const updated = cur ? `${cur} → ${nextNum}.${wName}` : `1.${wName}`;
   item.workersOrder = updated;
   openChipCards[idx] = true;
-  renderCards();
+  renderCards(true);
 }
 
 function clearWorkerOrder(idx){
   const dt = document.getElementById('progDate').value;
   getDayList(dt)[idx].workersOrder = '';
   openChipCards[idx] = true;
-  renderCards();
+  renderCards(true);
 }
 
 function addFenceCard(){
@@ -362,13 +404,13 @@ function addFenceCard(){
     t3Qty: 0,
     note: ''
   });
-  renderCards();
+  renderCards(true);
 }
 
 function updateItem(idx, field, val){
   const dt = document.getElementById('progDate').value;
   getDayList(dt)[idx][field] = val;
-  renderCards();
+  renderCards(true);
 }
 
 function updateItemText(idx, field, val){
@@ -397,7 +439,7 @@ function moveItem(idx, dir){
   const tmp = list[idx];
   list[idx] = list[target];
   list[target] = tmp;
-  renderCards();
+  renderCards(true);
 }
 
 function deleteItem(idx){
@@ -405,7 +447,7 @@ function deleteItem(idx){
   const list = getDayList(dt);
   if(confirm('確定刪除此圍欄／地點紀錄嗎？')){
     list.splice(idx, 1);
-    renderCards();
+    renderCards(true);
   }
 }
 
@@ -426,7 +468,7 @@ function copyYesterdayTemplate(){
       status: '未到貨',
       note: ''
     }));
-    renderCards();
+    renderCards(true);
   }
 }
 
@@ -435,23 +477,17 @@ function exportT3Only(){
   const list = getDayList(dt);
   const t3Items = list.filter(it => (+it.t3Qty || 0) > 0);
 
-  let txt = `📦【新增 T3 數量匯報】
-日期：${dt}
-------------------
-`;
+  let txt = `📦【新增 T3 數量匯報】\n日期：${dt}\n------------------\n`;
   let totalT3 = 0;
   if(t3Items.length === 0){
-    txt += `（今日暫無新增 T3 數量紀錄，請先於上方輸入大於 0 的 T3 數量）
-`;
+    txt += `（今日暫無新增 T3 數量紀錄，請先於上方輸入大於 0 的 T3 數量）\n`;
   } else {
     t3Items.forEach((it, i) => {
       const loc = it.estateLoc.trim() || it.fenceName.trim() || '未填屋苑/地點';
-      txt += `${i+1}. [${it.area}] ${loc}：${it.t3Qty} 件
-`;
+      txt += `${i+1}. [${it.area}] ${loc}：${it.t3Qty} 件\n`;
       totalT3 += (+it.t3Qty || 0);
     });
-    txt += `------------------
-合計新增 T3：${totalT3} 件`;
+    txt += `------------------\n合計新增 T3：${totalT3} 件`;
   }
 
   showAndCopyExport('獨立匯出：屋苑位置 + 新增 T3 數量', txt);
@@ -461,10 +497,7 @@ function exportFullProgress(){
   const dt = document.getElementById('progDate').value;
   const list = getDayList(dt);
 
-  let txt = `🚚【每日工作進度、步兵位置及 T3 總表】
-日期：${dt}
-====================
-`;
+  let txt = `🚚【每日工作進度、步兵位置及 T3 總表】\n日期：${dt}\n====================\n`;
   let totalT3 = 0;
   list.forEach((it, i) => {
     const loc = it.estateLoc.trim() || '未填地點';
@@ -474,19 +507,12 @@ function exportFullProgress(){
     const t3 = +it.t3Qty || 0;
     totalT3 += t3;
 
-    txt += `
-${i+1}. ${route}${it.area}｜${loc} ${fence}
-`;
-    txt += `   • 工作進度：【${it.status}】
-`;
-    txt += `   • 步兵位置順序：${workers}
-`;
-    txt += `   • 新增 T3 數量：${t3} 件${it.note ? ' ｜ 備註：' + it.note : ''}
-`;
+    txt += `\n${i+1}. ${route}${it.area}｜${loc} ${fence}\n`;
+    txt += `   • 工作進度：【${it.status}】\n`;
+    txt += `   • 步兵位置順序：${workers}\n`;
+    txt += `   • 新增 T3 數量：${t3} 件${it.note ? ' ｜ 備註：' + it.note : ''}\n`;
   });
-  txt += `
-====================
-📊 當日新增 T3 總計：${totalT3} 件`;
+  txt += `\n====================\n📊 當日新增 T3 總計：${totalT3} 件`;
 
   showAndCopyExport('合併匯出：T3 數量 + 工作進度狀態 + 編排步兵工作位置', txt);
 }
@@ -498,8 +524,7 @@ function showAndCopyExport(label, txt){
   ta.value = txt;
   box.style.display = 'block';
   navigator.clipboard.writeText(txt).then(() => {
-    alert(label + '
-已成功複製到剪貼簿，可直接貼上發送至 WhatsApp！');
+    alert(label + '\n已成功複製到剪貼簿，可直接貼上發送至 WhatsApp！');
   }).catch(() => { ta.select(); });
 }
 
@@ -524,7 +549,7 @@ function restoreJson(e){
   r.onload = function(ev){
     try {
       const parsed = JSON.parse(ev.target.result);
-      if(parsed){ progDB = parsed; saveDB(); loadDayProgress(); alert('備份還原成功！'); }
+      if(parsed){ progDB = parsed; renderCards(true); alert('備份還原成功並已同步雲端！'); }
     } catch(err){ alert('檔案格式錯誤'); }
   };
   r.readAsText(file);
@@ -532,9 +557,10 @@ function restoreJson(e){
 }
 
 window.onload = function(){
-  loadDB();
+  loadLocalDB();
   document.getElementById('progDate').value = getTodayStr();
   loadDayProgress();
+  pullFromCloud(false);
 };
 </script>
 </body>
