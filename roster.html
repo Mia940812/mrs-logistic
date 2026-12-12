@@ -42,8 +42,8 @@ input,select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-siz
 .split-tag{font-size:11px;padding:1px 6px;border-radius:4px;background:#ede9fe;color:#5b21b6;font-weight:800}
 .ctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
-.card{border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#f8fafc;display:flex;flex-direction:column;gap:6px}
-.clbl{font-size:11px;font-weight:700;color:#64748b;margin-bottom:2px}
+.card{border:1px solid #cbd5e1;border-radius:8px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:6px}
+.c-meta{font-size:12px;color:#475569;line-height:1.5}
 table{width:100%;border-collapse:collapse}
 th,td{border:1px solid #cbd5e1;padding:6px;text-align:center;font-size:12px}
 th{background:#f8fafc;color:#1e3a8a}
@@ -64,6 +64,7 @@ th{background:#f8fafc;color:#1e3a8a}
     <a class="pill" href="work-progress.html">🚚 工作進度</a>
     <a class="pill" href="daily-report.html">📦 每日報數</a>
     <a class="pill" href="Claim.html">🧾 Claim 錢</a>
+    <a class="pill" href="new-hire.html">🆕 新人資料</a>
     <span class="chip" id="userBadge">👤 操作人員</span>
   </div>
 
@@ -94,7 +95,7 @@ th{background:#f8fafc;color:#1e3a8a}
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button type="button" class="btn btn-out" onclick="copyYest()">📋 複製昨日</button>
-        <button type="button" class="btn" onclick="openModal()">+ 新增步兵</button>
+        <button type="button" class="btn" onclick="openModal(-1)">+ 新增步兵</button>
       </div>
     </div>
 
@@ -115,7 +116,7 @@ th{background:#f8fafc;color:#1e3a8a}
 
   <div id="v2" style="display:none">
     <div style="margin-bottom:10px;text-align:right">
-      <button type="button" class="btn" onclick="openModal()">+ 新增步兵</button>
+      <button type="button" class="btn" onclick="openModal(-1)">+ 新增步兵</button>
     </div>
     <div class="grid" id="staffBox"></div>
   </div>
@@ -127,7 +128,7 @@ th{background:#f8fafc;color:#1e3a8a}
 
 <div class="modal-bg" id="mBg">
   <div class="modal">
-    <h3 style="margin:0 0 10px;color:#1e3a8a">新增步兵</h3>
+    <h3 id="modalTitle" style="margin:0 0 10px;color:#1e3a8a">新增步兵</h3>
     <div class="frow"><label>姓名 *</label><input type="text" id="mName" placeholder="輸入姓名"></div>
     <div class="frow"><label>身份證號碼</label><input type="text" id="mIdNo" placeholder="例如 A123456(7)"></div>
     <div class="frow"><label>區域</label>
@@ -147,7 +148,7 @@ th{background:#f8fafc;color:#1e3a8a}
     <div class="frow"><label>電話</label><input type="tel" id="mPhone" placeholder="聯絡電話"></div>
     <div class="frow"><label>備註</label><input type="text" id="mNote" placeholder="步兵檔案備註"></div>
     <div style="display:flex;gap:8px;margin-top:12px">
-      <button type="button" class="btn" style="flex:1" onclick="addStaff()">儲存</button>
+      <button type="button" class="btn" style="flex:1" onclick="saveStaffModal()">儲存</button>
       <button type="button" class="btn btn-slate" onclick="closeModal()">取消</button>
     </div>
   </div>
@@ -156,9 +157,9 @@ th{background:#f8fafc;color:#1e3a8a}
 <script>
 const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 const AREAS = ["PDD-東區","PDD-TST","SF-康怡","SF-柴灣"];
-const PAYS = ["月薪糧","星期糧","日薪"];
 let user = { username:"guest", displayName:"操作人員", role:"leader" };
 let db = { staff:[{id:"w1",name:"示範步兵A",idNo:"",area:"PDD-東區",type:"FT",payCycle:"月薪糧",phone:"",note:""}], daily:{} };
+let editIdx = -1;
 
 function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function pCls(p){ return p==="星期糧"?"pay-w":(p==="日薪"?"pay-d":"pay-m"); }
@@ -264,19 +265,23 @@ function renderStaff(){
   document.getElementById("staffBox").innerHTML = db.staff.map((s,i)=>{
     const pc = s.payCycle || "月薪糧";
     return `<div class="card">`+
-      `<div style="display:flex;justify-content:space-between;align-items:center"><strong>${s.name}</strong><button type="button" class="btn btn-red" style="padding:2px 6px;font-size:11px" onclick="delSt(${i})">刪</button></div>`+
-      `<div><div class="clbl">身份證號碼</div><input type="text" value="${s.idNo||""}" placeholder="身份證號碼" style="width:100%" onchange="updSt(${i},'idNo',this.value)"></div>`+
-      `<div style="display:flex;gap:4px;flex-wrap:wrap">`+
-        `<select onchange="updSt(${i},'area',this.value)">${AREAS.map(a=>`<option value="${a}"${s.area===a?" selected":""}>${a}</option>`).join("")}</select>`+
-        `<select onchange="updSt(${i},'type',this.value)">${["FT","PT","替更"].map(t=>`<option value="${t}"${s.type===t?" selected":""}>${t}</option>`).join("")}</select>`+
-        `<select onchange="updSt(${i},'payCycle',this.value)">${PAYS.map(p=>`<option value="${p}"${pc===p?" selected":""}>${p}</option>`).join("")}</select>`+
+      `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px">`+
+        `<div><strong>${s.name}</strong> <span class="tag">${s.type}</span> <span class="tag ${pCls(pc)}">${pc}</span></div>`+
+        `<div style="display:flex;gap:4px">`+
+          `<button type="button" class="btn btn-out" style="padding:3px 8px;font-size:11px" onclick="openModal(${i})">✏️ 編輯</button>`+
+          `<button type="button" class="btn btn-red" style="padding:3px 7px;font-size:11px" onclick="delSt(${i})">刪</button>`+
+        `</div>`+
       `</div>`+
-      `<div><div class="clbl">電話</div><input type="tel" value="${s.phone||""}" placeholder="聯絡電話" style="width:100%" onchange="updSt(${i},'phone',this.value)"></div>`+
-      `<div><div class="clbl">備註</div><input type="text" value="${s.note||""}" placeholder="步兵備註" style="width:100%" onchange="updSt(${i},'note',this.value)"></div>`+
+      `<div class="c-meta">`+
+        `<div>📍 區域：${s.area}</div>`+
+        `<div>🪪 身份證：${s.idNo||"-"}</div>`+
+        `<div>📞 電話：${s.phone||"-"}</div>`+
+        `<div>📝 備註：${s.note||"-"}</div>`+
+      `</div>`+
     `</div>`;
   }).join("");
 }
-function updSt(i, k, v){ db.staff[i][k]=v.trim(); save(`修改 ${db.staff[i].name} ${k}`); renderStaff(); }
+
 function delSt(i){ if(confirm("確定刪除？")){ const n=db.staff[i].name; db.staff.splice(i,1); save(`刪除步兵 ${n}`); renderStaff(); } }
 
 function renderStat(){
@@ -294,23 +299,57 @@ function renderStat(){
   document.getElementById("statBox").innerHTML = `<table><thead><tr><th>姓名</th><th>身份證</th><th>區域</th><th>計糧</th><th>出勤</th><th>Off</th><th>SL</th><th>NL</th><th>備註</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
-function openModal(){ document.getElementById("mBg").classList.add("show"); }
-function closeModal(){ document.getElementById("mBg").classList.remove("show"); }
-function addStaff(){
-  const nm = document.getElementById("mName").value.trim(); if(!nm) return alert("請填姓名");
-  const pc = document.getElementById("mPay").value;
-  db.staff.push({
-    id:"w_"+Date.now(),
-    name:nm,
-    idNo:document.getElementById("mIdNo").value.trim(),
-    area:document.getElementById("mArea").value,
-    type:document.getElementById("mType").value,
-    payCycle:pc,
-    phone:document.getElementById("mPhone").value.trim(),
-    note:document.getElementById("mNote").value.trim()
-  });
-  document.getElementById("mName").value=""; document.getElementById("mIdNo").value=""; document.getElementById("mPhone").value=""; document.getElementById("mNote").value="";
-  closeModal(); save(`新增步兵 ${nm} (${pc})`); renderDaily(); renderStaff();
+function openModal(idx){
+  editIdx = idx;
+  if(idx >= 0){
+    const s = db.staff[idx];
+    document.getElementById("modalTitle").innerText = "編輯步兵資料";
+    document.getElementById("mName").value = s.name || "";
+    document.getElementById("mIdNo").value = s.idNo || "";
+    document.getElementById("mArea").value = s.area || "PDD-東區";
+    document.getElementById("mType").value = s.type || "FT";
+    document.getElementById("mPay").value = s.payCycle || "月薪糧";
+    document.getElementById("mPhone").value = s.phone || "";
+    document.getElementById("mNote").value = s.note || "";
+  }else{
+    document.getElementById("modalTitle").innerText = "新增步兵";
+    document.getElementById("mName").value = "";
+    document.getElementById("mIdNo").value = "";
+    document.getElementById("mArea").value = "PDD-東區";
+    document.getElementById("mType").value = "FT";
+    document.getElementById("mPay").value = "月薪糧";
+    document.getElementById("mPhone").value = "";
+    document.getElementById("mNote").value = "";
+  }
+  document.getElementById("mBg").classList.add("show");
+}
+
+function closeModal(){ document.getElementById("mBg").classList.remove("show"); editIdx = -1; }
+
+function saveStaffModal(){
+  const nm = document.getElementById("mName").value.trim();
+  if(!nm) return alert("請填姓名");
+  const data = {
+    name: nm,
+    idNo: document.getElementById("mIdNo").value.trim(),
+    area: document.getElementById("mArea").value,
+    type: document.getElementById("mType").value,
+    payCycle: document.getElementById("mPay").value,
+    phone: document.getElementById("mPhone").value.trim(),
+    note: document.getElementById("mNote").value.trim()
+  };
+  if(editIdx >= 0){
+    const oldName = db.staff[editIdx].name;
+    db.staff[editIdx] = Object.assign({}, db.staff[editIdx], data);
+    closeModal();
+    save(`編輯步兵資料：${oldName} → ${nm} (${data.payCycle})`);
+  }else{
+    db.staff.push(Object.assign({ id: "w_" + Date.now() }, data));
+    closeModal();
+    save(`新增步兵：${nm} (${data.payCycle})`);
+  }
+  renderDaily();
+  renderStaff();
 }
 
 function copyYest(){
