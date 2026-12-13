@@ -17,7 +17,7 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
 .co-zh{font-size:14px;font-weight:700;color:#334155;margin-top:2px}
 .io-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .sync-bar{background:#fefce8;border:1px solid #facc15;border-radius:8px;padding:10px;margin-bottom:12px}
-.sync-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-top:8px}
+.sync-grid{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:end;margin-top:8px}
 .top-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-bottom:12px}
 .f{display:flex;flex-direction:column;margin-bottom:10px}
 .f:last-child{margin-bottom:0}
@@ -61,7 +61,7 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
 .dup-tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:4px;background:#fef3c7;color:#92400e;margin-left:6px}
 
 @media print{.nav,.no-print,.io-bar,.sync-bar,.hist-sec{display:none!important}body{background:#fff;padding:0}.wrap{box-shadow:none;padding:0}}
-@media(max-width:680px){
+@media(max-width:720px){
   .sync-grid{grid-template-columns:1fr}
   .pdd-grid{grid-template-columns:1fr 1fr 1fr}
   .pdd-grid .tag-pdd{grid-column:1 / -1;text-align:left;padding:3px 8px}
@@ -106,21 +106,22 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
   </div>
 
   <div class="sync-bar no-print">
-    <div style="font-size:12px;font-weight:800;color:#92400e">🔄 同名 / 重覆步兵資料同步（將舊記錄搬去今日新增步兵）</div>
+    <div style="font-size:12px;font-weight:800;color:#92400e">🔄 中文姓名對齊 / 重覆步兵資料同步</div>
     <div class="sync-grid">
       <div class="f" style="margin:0">
-        <label>1. 揀選來源記錄（本身舊有記錄）</label>
+        <label>1. 來源記錄（舊有資料）</label>
         <select id="syncSourceSelect"></select>
       </div>
       <div class="f" style="margin:0">
-        <label>2. 揀選目標記錄（今日新增步兵）</label>
+        <label>2. 目標記錄（今日新增步兵）</label>
         <select id="syncTargetSelect"></select>
       </div>
       <button type="button" class="btn btn-amber" onclick="syncWorkerDataToTarget()">🔄 搬資料去目標</button>
+      <button type="button" class="btn btn-green" onclick="autoAlignAllChineseNames()">⚡ 一鍵對齊同名步兵</button>
     </div>
     <div style="margin-top:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:#78350f">
       <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:700">
-        <input type="checkbox" id="deleteSourceAfterSync" style="width:auto">
+        <input type="checkbox" id="deleteSourceAfterSync" checked style="width:auto">
         搬完後順便刪走來源舊記錄（避免 Double）
       </label>
       <span id="dupHintText" style="font-weight:700"></span>
@@ -278,14 +279,18 @@ let savedSlips = [];
 let staffList = [];
 let currentSlipId = null;
 
-function cleanNameKey(nm){
-  return String(nm || "").replace(/\s+/g, "").toLowerCase();
+function extractChineseNameKey(nm){
+  const raw = String(nm || "");
+  const withoutBracket = raw.replace(/[（(][^）)]*[）)]/g, "");
+  const zhOnly = withoutBracket.match(/[\u4e00-\u9fff]+/g);
+  if(zhOnly && zhOnly.length) return zhOnly.join("");
+  return raw.replace(/\s+/g, "").toLowerCase();
 }
 
 function getDuplicateNameSet(){
   const counts = {};
   savedSlips.forEach(s=>{
-    const k = cleanNameKey(s.wName);
+    const k = extractChineseNameKey(s.wName);
     if(k) counts[k] = (counts[k] || 0) + 1;
   });
   const dupSet = new Set();
@@ -299,8 +304,9 @@ function refreshSyncSelectors(){
   const dupSet = getDuplicateNameSet();
 
   const opts = savedSlips.map(s=>{
-    const isDup = dupSet.has(cleanNameKey(s.wName));
-    const lbl = `${isDup ? "⚠️ " : ""}${s.wName || "未填姓名"} (${s.m1||""}/${s.d1||""}~${s.m2||""}/${s.d2||""}・$${(+s.grandTotal||0).toFixed(2)}・${s.id})`;
+    const zhKey = extractChineseNameKey(s.wName);
+    const isDup = dupSet.has(zhKey);
+    const lbl = `${isDup ? "⚠️ " : ""}${s.wName || "未填姓名"} [中文:${zhKey||"-"}] (${s.m1||""}/${s.d1||""}~${s.m2||""}/${s.d2||""}・$${(+s.grandTotal||0).toFixed(2)})`;
     return `<option value="${s.id}">${lbl}</option>`;
   }).join("");
 
@@ -309,20 +315,21 @@ function refreshSyncSelectors(){
 
   const dupNames = [];
   savedSlips.forEach(s=>{
-    if(dupSet.has(cleanNameKey(s.wName)) && s.wName && !dupNames.includes(s.wName)){
-      dupNames.push(s.wName);
+    const zhKey = extractChineseNameKey(s.wName);
+    if(dupSet.has(zhKey) && zhKey && !dupNames.includes(zhKey)){
+      dupNames.push(zhKey);
     }
   });
 
   if(dupNames.length){
-    document.getElementById("dupHintText").innerText = `偵測到重覆步兵：${dupNames.join("、")}`;
-    const firstDup = savedSlips.find(s=>dupSet.has(cleanNameKey(s.wName)));
-    const sameList = savedSlips.filter(s=>cleanNameKey(s.wName) === cleanNameKey(firstDup.wName));
+    document.getElementById("dupHintText").innerText = `偵測到同名 Double：${dupNames.join("、")}`;
+    const firstKey = dupNames[0];
+    const sameList = savedSlips.filter(s=>extractChineseNameKey(s.wName) === firstKey);
     if(sameList.length >= 2){
-      const oldest = sameList[sameList.length - 1];
-      const newest = sameList[0];
-      srcSel.value = oldest.id;
-      tgtSel.value = newest.id;
+      const withData = sameList.find(s=>(+s.grandTotal||0) !== 0 || (Array.isArray(s.dayRows)&&s.dayRows.some(r=>(+r.qty||0)>0||(+r.sfDel||0)>0||(+r.sfPic||0)>0||(+r.sfLoc||0)>0||(+r.sfPod||0)>0))) || sameList[sameList.length - 1];
+      const targetItem = sameList.find(s=>s.id !== withData.id) || sameList[0];
+      srcSel.value = withData.id;
+      tgtSel.value = targetItem.id;
     }
   } else {
     document.getElementById("dupHintText").innerText = "";
@@ -350,19 +357,7 @@ function calcProfileTotals(p){
   return { basicSum, grandTotal };
 }
 
-function syncWorkerDataToTarget(){
-  const srcId = document.getElementById("syncSourceSelect").value;
-  const tgtId = document.getElementById("syncTargetSelect").value;
-  if(!srcId || !tgtId) return alert("請先揀選來源同目標記錄");
-  if(srcId === tgtId) return alert("來源同目標唔可以揀同一份記錄");
-
-  const src = savedSlips.find(x=>x.id===srcId);
-  const tgt = savedSlips.find(x=>x.id===tgtId);
-  if(!src || !tgt) return alert("搵唔到選定嘅記錄");
-
-  const delSource = document.getElementById("deleteSourceAfterSync").checked;
-  if(!confirm(`確定將「${src.wName || src.id}」嘅資料同步搬去今日新增記錄「${tgt.wName || tgt.id}」嗎？${delSource ? "\n（同時會刪走來源舊記錄）" : ""}`)) return;
-
+function mergeTwoSlips(src, tgt){
   const merged = Object.assign({}, tgt, {
     y1: src.y1 || tgt.y1,
     m1: src.m1 || tgt.m1,
@@ -393,11 +388,26 @@ function syncWorkerDataToTarget(){
     sigAdmin: src.sigAdmin || tgt.sigAdmin || MIA_SIG_DATA_URL,
     savedAt: new Date().toISOString().slice(0,16).replace("T"," ")
   });
-
   const calc = calcProfileTotals(merged);
   merged.basicSum = calc.basicSum;
   merged.grandTotal = calc.grandTotal;
+  return merged;
+}
 
+function syncWorkerDataToTarget(){
+  const srcId = document.getElementById("syncSourceSelect").value;
+  const tgtId = document.getElementById("syncTargetSelect").value;
+  if(!srcId || !tgtId) return alert("請先揀選來源同目標記錄");
+  if(srcId === tgtId) return alert("來源同目標唔可以揀同一份記錄");
+
+  const src = savedSlips.find(x=>x.id===srcId);
+  const tgt = savedSlips.find(x=>x.id===tgtId);
+  if(!src || !tgt) return alert("搵唔到選定嘅記錄");
+
+  const delSource = document.getElementById("deleteSourceAfterSync").checked;
+  if(!confirm(`確定將「${src.wName || src.id}」嘅資料搬去「${tgt.wName || tgt.id}」嗎？${delSource ? "\n（同時會刪走來源舊記錄）" : ""}`)) return;
+
+  const merged = mergeTwoSlips(src, tgt);
   savedSlips = savedSlips.map(x=>x.id===tgtId ? merged : x);
   if(delSource){
     savedSlips = savedSlips.filter(x=>x.id!==srcId);
@@ -411,6 +421,44 @@ function syncWorkerDataToTarget(){
   refreshSyncSelectors();
   loadSlipById(tgtId);
   alert(`已完成同步！資料已搬去「${merged.wName}」（實付 $${merged.grandTotal.toFixed(2)}）。`);
+}
+
+function autoAlignAllChineseNames(){
+  const dupSet = getDuplicateNameSet();
+  if(!dupSet.size) return alert("而家冇中文姓名重覆嘅記錄。");
+
+  const delSource = document.getElementById("deleteSourceAfterSync").checked;
+  if(!confirm(`偵測到 ${dupSet.size} 位同名步兵，要一次過將資料搬去對應記錄嗎？${delSource ? "\n（同時會刪走舊嗰條重覆記錄）" : ""}`)) return;
+
+  const toDeleteIds = [];
+  let alignedCount = 0;
+
+  dupSet.forEach(zhKey=>{
+    const group = savedSlips.filter(s=>extractChineseNameKey(s.wName) === zhKey);
+    if(group.length < 2) return;
+    const withData = group.find(s=>(+s.grandTotal||0) !== 0 || (Array.isArray(s.dayRows)&&s.dayRows.some(r=>(+r.qty||0)>0||(+r.sfDel||0)>0||(+r.sfPic||0)>0||(+r.sfLoc||0)>0||(+r.sfPod||0)>0))) || group[group.length - 1];
+    const target = group.find(s=>s.id !== withData.id);
+    if(!target) return;
+
+    const merged = mergeTwoSlips(withData, target);
+    savedSlips = savedSlips.map(x=>x.id===target.id ? merged : x);
+    fetch(FB+"/settlementSlips/"+target.id+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(merged)}).catch(()=>{});
+    alignedCount++;
+
+    if(delSource){
+      toDeleteIds.push(withData.id);
+      fetch(FB+"/settlementSlips/"+withData.id+".json",{method:"DELETE"}).catch(()=>{});
+    }
+  });
+
+  if(delSource && toDeleteIds.length){
+    savedSlips = savedSlips.filter(x=>!toDeleteIds.includes(x.id));
+  }
+
+  safeSaveLocalSlips(savedSlips);
+  renderSavedSlips();
+  refreshSyncSelectors();
+  alert(`已完成對齊 ${alignedCount} 位同名步兵！`);
 }
 
 function safeSaveLocalSlips(list){
@@ -818,12 +866,12 @@ function renderSavedSlips(){
     return;
   }
   box.innerHTML = savedSlips.map(s=>{
-    const isDup = dupSet.has(cleanNameKey(s.wName));
+    const isDup = dupSet.has(extractChineseNameKey(s.wName));
     return `
       <div class="hist-item ${isDup?"dup":""}">
         <div>
-          <strong>${s.wName||"未填姓名"}</strong>${isDup?`<span class="dup-tag">⚠️ 重覆記錄</span>`:""} ・ <span style="color:#475569">${s.m1||""}/${s.d1||""} ~ ${s.m2||""}/${s.d2||""}</span>
-          <div style="font-size:11px;color:#64748b;margin-top:2px">實付：<strong style="color:#059669">$${(+s.grandTotal||0).toFixed(2)}</strong> ・ 借糧後餘額：$${(+s.afterLoanBal||0).toFixed(2)} ・ 支付：${s.pm||""} ・ 編號：${s.id}</div>
+          <strong>${s.wName||"未填姓名"}</strong>${isDup?`<span class="dup-tag">⚠️ 中文同名 Double</span>`:""} ・ <span style="color:#475569">${s.m1||""}/${s.d1||""} ~ ${s.m2||""}/${s.d2||""}</span>
+          <div style="font-size:11px;color:#64748b;margin-top:2px">實付：<strong style="color:#059669">$${(+s.grandTotal||0).toFixed(2)}</strong> ・ 借糧後餘額：$${(+s.afterLoanBal||0).toFixed(2)} ・ 支付：${s.pm||""}</div>
         </div>
         <div style="display:flex;gap:6px">
           <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="loadSlipById('${s.id}')">載入修改</button>
