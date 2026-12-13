@@ -16,8 +16,6 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
 .co-en{font-size:16px;font-weight:800;color:#1e3a8a}
 .co-zh{font-size:14px;font-weight:700;color:#334155;margin-top:2px}
 .io-bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-.sync-bar{background:#fefce8;border:1px solid #facc15;border-radius:8px;padding:10px;margin-bottom:12px}
-.sync-grid{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:end;margin-top:8px}
 .top-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-bottom:12px}
 .f{display:flex;flex-direction:column;margin-bottom:10px}
 .f:last-child{margin-bottom:0}
@@ -63,12 +61,9 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
 .pic2-slot{width:100%;min-height:170px;border:1px dashed #94a3b8;border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#94a3b8;font-size:12px}
 .pic2-slot img{max-width:100%;max-height:260px;object-fit:contain;display:block}
 .hist-item{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:8px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-.hist-item.dup{border-color:#f59e0b;background:#fffbeb}
-.dup-tag{font-size:11px;font-weight:800;padding:2px 7px;border-radius:4px;background:#fef3c7;color:#92400e;margin-left:6px}
 
-@media print{.nav,.no-print,.io-bar,.sync-bar,.hist-sec{display:none!important}body{background:#fff;padding:0}.wrap{box-shadow:none;padding:0}}
+@media print{.nav,.no-print,.io-bar,.hist-sec{display:none!important}body{background:#fff;padding:0}.wrap{box-shadow:none;padding:0}}
 @media(max-width:720px){
-  .sync-grid{grid-template-columns:1fr}
   .pdd-grid{grid-template-columns:1fr 1fr 1fr}
   .pdd-grid .tag-pdd{grid-column:1 / -1;text-align:left;padding:3px 8px}
   .sf-grid{grid-template-columns:1fr 1fr}
@@ -95,9 +90,6 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
     <div class="co-zh">物流外包合約服務費結算單</div>
     <div class="no-print" style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
       <button type="button" class="btn btn-amber" onclick="saveSettlementRecord()">💾 儲存此糧單</button>
-      <button type="button" class="btn btn-out" onclick="createBlankGroupDraft('AA組')">➕ 新增 AA組 草稿</button>
-      <button type="button" class="btn btn-out" onclick="createBlankGroupDraft('BB組')">➕ 新增 BB組 草稿</button>
-      <button type="button" class="btn btn-out" onclick="createBlankGroupDraft('CC組')">➕ 新增 CC組 草稿</button>
       <button type="button" class="btn btn-green" onclick="window.print()">🖨️ 列印 / 存 PDF</button>
     </div>
   </div>
@@ -111,29 +103,6 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
         📥 匯入檔案
         <input type="file" accept=".json,.txt,application/json" style="display:none" onchange="importBackupFile(this.files[0]);this.value=''">
       </label>
-    </div>
-  </div>
-
-  <div class="sync-bar no-print">
-    <div style="font-size:12px;font-weight:800;color:#92400e">🔄 中文姓名對齊 / 重覆步兵資料同步</div>
-    <div class="sync-grid">
-      <div class="f" style="margin:0">
-        <label>1. 來源記錄（舊有資料）</label>
-        <select id="syncSourceSelect"></select>
-      </div>
-      <div class="f" style="margin:0">
-        <label>2. 目標記錄（今日新增步兵）</label>
-        <select id="syncTargetSelect"></select>
-      </div>
-      <button type="button" class="btn btn-amber" onclick="syncWorkerDataToTarget()">🔄 搬資料去目標</button>
-      <button type="button" class="btn btn-green" onclick="autoAlignAllChineseNames()">⚡ 一鍵對齊同名步兵</button>
-    </div>
-    <div style="margin-top:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;color:#78350f">
-      <label style="display:flex;align-items:center;gap:5px;cursor:pointer;font-weight:700">
-        <input type="checkbox" id="deleteSourceAfterSync" checked style="width:auto">
-        搬完後順便刪走來源舊記錄（避免 Double）
-      </label>
-      <span id="dupHintText" style="font-weight:700"></span>
     </div>
   </div>
 
@@ -163,17 +132,13 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
         <select id="wNameSelect" style="flex:1;min-width:180px" onchange="onWorkerDropdownChange()">
           <option value="">-- 請揀已存步兵 --</option>
         </select>
-        <input type="text" id="wn" placeholder="或直接輸入步兵姓名（如 AA組 / BB組 / CC組）" style="flex:1;min-width:180px" onchange="syncWorkerFromCustom()">
+        <input type="text" id="wn" placeholder="或直接輸入步兵姓名" style="flex:1;min-width:180px" onchange="syncWorkerFromCustom()">
       </div>
     </div>
 
     <div class="f">
-      <label>預設工作區域</label>
-      <select id="wa" onchange="applyDefaultArea()">
-        <option value="PDD">PDD</option>
-        <option value="SF">SF</option>
-        <option value="PDD+SF">PDD+SF</option>
-      </select>
+      <label>身份證號碼</label>
+      <input type="text" id="hkid" placeholder="例如：A123456(7)">
     </div>
 
     <div class="f">
@@ -183,6 +148,20 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
         <option value="銀行轉賬">銀行轉賬</option>
         <option value="現金">現金</option>
         <option value="Alipay">Alipay</option>
+      </select>
+    </div>
+
+    <div class="f">
+      <label>出糧戶口</label>
+      <input type="text" id="payoutAcct" placeholder="例如：FPS 電話 / 電郵 / 銀行戶口號碼">
+    </div>
+
+    <div class="f">
+      <label>預設工作區域</label>
+      <select id="wa" onchange="applyDefaultArea()">
+        <option value="PDD">PDD</option>
+        <option value="SF">SF</option>
+        <option value="PDD+SF">PDD+SF</option>
       </select>
     </div>
 
@@ -305,8 +284,8 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
 <script>
 const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 const SLIP_KEY = "kms_settlement_slips_v5";
-const RESET_FLAG_KEY = "kms_settlement_reset_20261213_v1";
-const NEW_GROUP_NAMES = ["AA組", "BB組", "CC組"];
+const RESET_FLAG_KEY = "kms_settlement_reset_20261213_v2";
+const EXCLUDED_GROUP_LABELS = new Set(["AA組", "BB組", "CC組", "A組", "B組", "C組"]);
 
 const MIA_SIG_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420">
   <path d="M92 385 C155 340, 225 280, 345 148 C356 136, 362 145, 355 170 C342 215, 336 255, 342 272 C348 286, 362 275, 376 248 C392 216, 405 190, 412 192 C417 194, 410 228, 412 248 C414 264, 426 264, 444 236 C468 198, 502 142, 536 92 C542 84, 546 92, 534 128 C514 188, 496 244, 504 260 C512 274, 536 256, 562 226 C586 198, 608 176, 616 180 C622 183, 610 218, 612 242 C614 260, 628 264, 652 242 C682 214, 718 182, 742 178 C762 175, 768 194, 752 218 C734 244, 704 264, 684 258 C668 253, 672 230, 694 216" fill="none" stroke="#111827" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
@@ -322,45 +301,37 @@ let currentSlipId = null;
 let photo1DataUrl = "";
 let photo2DataUrl = "";
 
-function createBlankGroupDraft(groupName){
-  currentSlipId = null;
-  setWorkerName(groupName || "");
-  document.getElementById("wa").value = "PDD";
-  document.getElementById("pm").value = "FPS";
-  document.getElementById("remark").value = "";
-  document.getElementById("sfP_del").value = 8;
-  document.getElementById("sfP_pic").value = 8;
-  document.getElementById("sfP_loc").value = 1.5;
-  document.getElementById("sfP_pod").value = 2;
-  document.getElementById("lp").value = 0;
-  document.getElementById("la").value = 0;
-  document.getElementById("ld").value = 0;
-  document.getElementById("afterLoanBal").value = 0;
-  document.getElementById("tr").value = 0;
-  document.getElementById("bn").value = 0;
-  document.getElementById("fa").value = 0;
-  document.getElementById("fineReason").value = "";
-  document.getElementById("od").value = 0;
+function isValidCourierName(name){
+  const nm = String(name || "").trim();
+  if(!nm) return false;
+  if(EXCLUDED_GROUP_LABELS.has(nm)) return false;
+  return true;
+}
 
-  const s = getStartDateObj();
-  const e = getEndDateObj();
-  let diff = Math.round((e - s) / 86400000) + 1;
-  if(isNaN(diff) || diff < 1) diff = 1;
-  document.getElementById("daysCountText").innerText = String(diff);
+function upsertStaffInfo(raw){
+  if(!raw || typeof raw !== "object") return;
+  const name = String(raw.name || raw.wName || raw.wn || raw.courierName || raw.fullName || "").trim();
+  if(!isValidCourierName(name)) return;
 
-  dayRows = [];
-  for(let i=0; i<diff; i++){
-    const dt = new Date(s.getFullYear(), s.getMonth(), s.getDate() + i);
-    dayRows.push(makeBlankDayRow(dt, "PDD"));
+  const hkid = String(raw.hkid || raw.idCard || raw.idNo || raw.hkId || raw.identityNo || "").trim();
+  const payoutMethod = String(raw.payoutMethod || raw.pm || raw.paymentMethod || raw.payMethod || "").trim();
+  const payoutAcct = String(
+    raw.payoutAcct || raw.payoutAccount || raw.accountNo || raw.bankAccount ||
+    raw.fps || raw.fpsId || raw.acct || raw.payAccount || ""
+  ).trim();
+
+  const existingIdx = staffList.findIndex(x=>x.name === name);
+  if(existingIdx >= 0){
+    const cur = staffList[existingIdx];
+    staffList[existingIdx] = {
+      name,
+      hkid: hkid || cur.hkid || "",
+      payoutMethod: payoutMethod || cur.payoutMethod || "",
+      payoutAcct: payoutAcct || cur.payoutAcct || ""
+    };
+  } else {
+    staffList.push({ name, hkid, payoutMethod, payoutAcct });
   }
-
-  photo1DataUrl = "";
-  photo2DataUrl = "";
-  renderPhotoSlots();
-  renderDays();
-  clearSig("sigWorker");
-  loadMiaSignature();
-  window.scrollTo({ top:0, behavior:"smooth" });
 }
 
 function renderPhotoSlots(){
@@ -397,190 +368,6 @@ function clearSlotPhoto(slotNum){
   if(slotNum === 1) photo1DataUrl = "";
   else photo2DataUrl = "";
   renderPhotoSlots();
-}
-
-function extractChineseNameKey(nm){
-  const raw = String(nm || "");
-  const withoutBracket = raw.replace(/[（(][^）)]*[）)]/g, "");
-  const zhOnly = withoutBracket.match(/[\u4e00-\u9fff]+/g);
-  if(zhOnly && zhOnly.length) return zhOnly.join("");
-  return raw.replace(/\s+/g, "").toLowerCase();
-}
-
-function getDuplicateNameSet(){
-  const counts = {};
-  savedSlips.forEach(s=>{
-    const k = extractChineseNameKey(s.wName);
-    if(k) counts[k] = (counts[k] || 0) + 1;
-  });
-  const dupSet = new Set();
-  Object.entries(counts).forEach(([k, c])=>{ if(c > 1) dupSet.add(k); });
-  return dupSet;
-}
-
-function refreshSyncSelectors(){
-  const srcSel = document.getElementById("syncSourceSelect");
-  const tgtSel = document.getElementById("syncTargetSelect");
-  const dupSet = getDuplicateNameSet();
-
-  const opts = savedSlips.map(s=>{
-    const zhKey = extractChineseNameKey(s.wName);
-    const isDup = dupSet.has(zhKey);
-    const lbl = `${isDup ? "⚠️ " : ""}${s.wName || "未填姓名"} [中文:${zhKey||"-"}] (${s.m1||""}/${s.d1||""}~${s.m2||""}/${s.d2||""}・$${(+s.grandTotal||0).toFixed(2)})`;
-    return `<option value="${s.id}">${lbl}</option>`;
-  }).join("");
-
-  srcSel.innerHTML = opts || `<option value="">暫無記錄</option>`;
-  tgtSel.innerHTML = opts || `<option value="">暫無記錄</option>`;
-
-  const dupNames = [];
-  savedSlips.forEach(s=>{
-    const zhKey = extractChineseNameKey(s.wName);
-    if(dupSet.has(zhKey) && zhKey && !dupNames.includes(zhKey)){
-      dupNames.push(zhKey);
-    }
-  });
-
-  if(dupNames.length){
-    document.getElementById("dupHintText").innerText = `偵測到同名 Double：${dupNames.join("、")}`;
-    const firstKey = dupNames[0];
-    const sameList = savedSlips.filter(s=>extractChineseNameKey(s.wName) === firstKey);
-    if(sameList.length >= 2){
-      const withData = sameList.find(s=>(+s.grandTotal||0) !== 0 || (Array.isArray(s.dayRows)&&s.dayRows.some(r=>(+r.qty||0)>0||(+r.sfDel||0)>0||(+r.sfPic||0)>0||(+r.sfLoc||0)>0||(+r.sfPod||0)>0))) || sameList[sameList.length - 1];
-      const targetItem = sameList.find(s=>s.id !== withData.id) || sameList[0];
-      srcSel.value = withData.id;
-      tgtSel.value = targetItem.id;
-    }
-  } else {
-    document.getElementById("dupHintText").innerText = "";
-  }
-}
-
-function calcProfileTotals(p){
-  const rDel = +p.sfP_del || 0;
-  const rPic = +p.sfP_pic || 0;
-  const rLoc = +p.sfP_loc || 0;
-  const rPod = +p.sfP_pod || 0;
-  const rows = Array.isArray(p.dayRows) ? p.dayRows : [];
-  let basicSum = 0;
-  rows.forEach(r=>{
-    if(r.unit === "休息") return;
-    if(r.unit === "日薪" || r.unit === "實習" || r.unit === "試工"){
-      basicSum += (+r.qty || 0) * (+r.price || 0);
-      return;
-    }
-    if(r.dayArea === "PDD") basicSum += (+r.qty || 0) * (+r.price || 0);
-    else if(r.dayArea === "SF") basicSum += (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
-    else basicSum += ((+r.qty || 0) * (+r.price || 0)) + (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
-  });
-  const grandTotal = basicSum + (+p.tr||0) + (+p.bn||0) - (+p.fa||0) - (+p.ld||0) - (+p.od||0);
-  return { basicSum, grandTotal };
-}
-
-function mergeTwoSlips(src, tgt){
-  const merged = Object.assign({}, tgt, {
-    y1: src.y1 || tgt.y1,
-    m1: src.m1 || tgt.m1,
-    d1: src.d1 || tgt.d1,
-    y2: src.y2 || tgt.y2,
-    m2: src.m2 || tgt.m2,
-    d2: src.d2 || tgt.d2,
-    dStart: src.dStart || tgt.dStart,
-    dEnd: src.dEnd || tgt.dEnd,
-    wa: src.wa || tgt.wa,
-    pm: src.pm || tgt.pm,
-    remark: src.remark || tgt.remark,
-    sfP_del: src.sfP_del !== undefined ? src.sfP_del : tgt.sfP_del,
-    sfP_pic: src.sfP_pic !== undefined ? src.sfP_pic : tgt.sfP_pic,
-    sfP_loc: src.sfP_loc !== undefined ? src.sfP_loc : tgt.sfP_loc,
-    sfP_pod: src.sfP_pod !== undefined ? src.sfP_pod : tgt.sfP_pod,
-    dayRows: Array.isArray(src.dayRows) && src.dayRows.length ? JSON.parse(JSON.stringify(src.dayRows)) : (tgt.dayRows || []),
-    lp: src.lp !== undefined ? src.lp : tgt.lp,
-    la: src.la !== undefined ? src.la : tgt.la,
-    ld: src.ld !== undefined ? src.ld : tgt.ld,
-    afterLoanBal: src.afterLoanBal !== undefined ? src.afterLoanBal : ((+src.lp||0) + (+src.la||0) - (+src.ld||0)),
-    tr: src.tr !== undefined ? src.tr : tgt.tr,
-    bn: src.bn !== undefined ? src.bn : tgt.bn,
-    fa: src.fa !== undefined ? src.fa : tgt.fa,
-    fineReason: src.fineReason || tgt.fineReason || "",
-    od: src.od !== undefined ? src.od : tgt.od,
-    sigWorker: src.sigWorker || tgt.sigWorker || "",
-    sigAdmin: src.sigAdmin || tgt.sigAdmin || MIA_SIG_DATA_URL,
-    photo1: src.photo1 || tgt.photo1 || "",
-    photo2: src.photo2 || tgt.photo2 || "",
-    savedAt: new Date().toISOString().slice(0,16).replace("T"," ")
-  });
-  const calc = calcProfileTotals(merged);
-  merged.basicSum = calc.basicSum;
-  merged.grandTotal = calc.grandTotal;
-  return merged;
-}
-
-function syncWorkerDataToTarget(){
-  const srcId = document.getElementById("syncSourceSelect").value;
-  const tgtId = document.getElementById("syncTargetSelect").value;
-  if(!srcId || !tgtId) return alert("請先揀選來源同目標記錄");
-  if(srcId === tgtId) return alert("來源同目標唔可以揀同一份記錄");
-
-  const src = savedSlips.find(x=>x.id===srcId);
-  const tgt = savedSlips.find(x=>x.id===tgtId);
-  if(!src || !tgt) return alert("搵唔到選定嘅記錄");
-
-  const delSource = document.getElementById("deleteSourceAfterSync").checked;
-  if(!confirm(`確定將「${src.wName || src.id}」嘅資料搬去「${tgt.wName || tgt.id}」嗎？${delSource ? "\n（同時會刪走來源舊記錄）" : ""}`)) return;
-
-  const merged = mergeTwoSlips(src, tgt);
-  savedSlips = savedSlips.map(x=>x.id===tgtId ? merged : x);
-  if(delSource){
-    savedSlips = savedSlips.filter(x=>x.id!==srcId);
-    fetch(FB+"/settlementSlips/"+srcId+".json",{method:"DELETE"}).catch(()=>{});
-  }
-
-  safeSaveLocalSlips(savedSlips);
-  fetch(FB+"/settlementSlips/"+tgtId+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(merged)}).catch(()=>{});
-
-  renderSavedSlips();
-  refreshSyncSelectors();
-  loadSlipById(tgtId);
-  alert(`已完成同步！資料已搬去「${merged.wName}」（實付 $${merged.grandTotal.toFixed(2)}）。`);
-}
-
-function autoAlignAllChineseNames(){
-  const dupSet = getDuplicateNameSet();
-  if(!dupSet.size) return alert("而家冇中文姓名重覆嘅記錄。");
-
-  const delSource = document.getElementById("deleteSourceAfterSync").checked;
-  if(!confirm(`偵測到 ${dupSet.size} 位同名步兵，要一次過將資料搬去對應記錄嗎？${delSource ? "\n（同時會刪走舊嗰條重覆記錄）" : ""}`)) return;
-
-  const toDeleteIds = [];
-  let alignedCount = 0;
-
-  dupSet.forEach(zhKey=>{
-    const group = savedSlips.filter(s=>extractChineseNameKey(s.wName) === zhKey);
-    if(group.length < 2) return;
-    const withData = group.find(s=>(+s.grandTotal||0) !== 0 || (Array.isArray(s.dayRows)&&s.dayRows.some(r=>(+r.qty||0)>0||(+r.sfDel||0)>0||(+r.sfPic||0)>0||(+r.sfLoc||0)>0||(+r.sfPod||0)>0))) || group[group.length - 1];
-    const target = group.find(s=>s.id !== withData.id);
-    if(!target) return;
-
-    const merged = mergeTwoSlips(withData, target);
-    savedSlips = savedSlips.map(x=>x.id===target.id ? merged : x);
-    fetch(FB+"/settlementSlips/"+target.id+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(merged)}).catch(()=>{});
-    alignedCount++;
-
-    if(delSource){
-      toDeleteIds.push(withData.id);
-      fetch(FB+"/settlementSlips/"+withData.id+".json",{method:"DELETE"}).catch(()=>{});
-    }
-  });
-
-  if(delSource && toDeleteIds.length){
-    savedSlips = savedSlips.filter(x=>!toDeleteIds.includes(x.id));
-  }
-
-  safeSaveLocalSlips(savedSlips);
-  renderSavedSlips();
-  refreshSyncSelectors();
-  alert(`已完成對齊 ${alignedCount} 位同名步兵！`);
 }
 
 function safeSaveLocalSlips(list){
@@ -820,21 +607,39 @@ function setWorkerName(name){
   const nm = (name || "").trim();
   document.getElementById("wn").value = nm;
   const sel = document.getElementById("wNameSelect");
-  if(nm && !Array.from(sel.options).some(o=>o.value===nm)){
+  if(isValidCourierName(nm) && !Array.from(sel.options).some(o=>o.value===nm)){
     const opt = document.createElement("option");
     opt.value = nm; opt.textContent = nm;
     sel.appendChild(opt);
   }
-  sel.value = nm;
+  sel.value = Array.from(sel.options).some(o=>o.value===nm) ? nm : "";
+}
+
+function applyStaffDetailsIfEmpty(st){
+  if(!st) return;
+  if(st.hkid && !document.getElementById("hkid").value.trim()){
+    document.getElementById("hkid").value = st.hkid;
+  }
+  if(st.payoutAcct && !document.getElementById("payoutAcct").value.trim()){
+    document.getElementById("payoutAcct").value = st.payoutAcct;
+  }
+  if(st.payoutMethod){
+    const map = { "FPS":"FPS", "銀行轉賬":"銀行轉賬", "銀行轉帳":"銀行轉賬", "現金":"現金", "Alipay":"Alipay" };
+    if(map[st.payoutMethod]) document.getElementById("pm").value = map[st.payoutMethod];
+  }
 }
 
 function onWorkerDropdownChange(){
   const nm = document.getElementById("wNameSelect").value;
   document.getElementById("wn").value = nm;
   const st = staffList.find(x=>x.name === nm);
-  if(st && st.payoutMethod){
-    const map = { "FPS":"FPS", "銀行轉賬":"銀行轉賬", "現金":"現金", "Alipay":"Alipay" };
-    if(map[st.payoutMethod]) document.getElementById("pm").value = map[st.payoutMethod];
+  if(st){
+    if(st.hkid) document.getElementById("hkid").value = st.hkid;
+    if(st.payoutAcct) document.getElementById("payoutAcct").value = st.payoutAcct;
+    if(st.payoutMethod){
+      const map = { "FPS":"FPS", "銀行轉賬":"銀行轉賬", "銀行轉帳":"銀行轉賬", "現金":"現金", "Alipay":"Alipay" };
+      if(map[st.payoutMethod]) document.getElementById("pm").value = map[st.payoutMethod];
+    }
   }
 }
 
@@ -842,25 +647,36 @@ function syncWorkerFromCustom(){
   const nm = document.getElementById("wn").value.trim();
   const sel = document.getElementById("wNameSelect");
   sel.value = Array.from(sel.options).some(o=>o.value===nm) ? nm : "";
+  const st = staffList.find(x=>x.name === nm);
+  applyStaffDetailsIfEmpty(st);
 }
 
 function rebuildWorkerDropdown(namesSet){
   const sel = document.getElementById("wNameSelect");
   const cur = getWorkerName();
-  const mergedSet = new Set(NEW_GROUP_NAMES);
-  Array.from(namesSet || []).forEach(n=>{ if(n) mergedSet.add(n); });
-  const list = Array.from(mergedSet).filter(Boolean).sort((a,b)=>a.localeCompare(b,"zh-HK"));
-  sel.innerHTML = `<option value="">-- 請揀步兵 / 組別 (${list.length}) --</option>` +
+  const filtered = new Set();
+  staffList.forEach(st=>{ if(isValidCourierName(st.name)) filtered.add(st.name); });
+  Array.from(namesSet || []).forEach(n=>{ if(isValidCourierName(n)) filtered.add(n.trim()); });
+  const list = Array.from(filtered).sort((a,b)=>a.localeCompare(b,"zh-HK"));
+  sel.innerHTML = `<option value="">-- 請揀已存步兵 (${list.length}人) --</option>` +
     list.map(n=>`<option value="${n}">${n}</option>`).join("");
   if(cur) setWorkerName(cur);
 }
 
 function collectFormData(){
   const t = calcTotal();
+  const wName = getWorkerName();
+  const hkid = document.getElementById("hkid").value.trim();
+  const pm = document.getElementById("pm").value;
+  const payoutAcct = document.getElementById("payoutAcct").value.trim();
+  upsertStaffInfo({ name: wName, hkid, payoutMethod: pm, payoutAcct });
+
   return {
     id: currentSlipId || ("slip_" + Date.now()),
     savedAt: new Date().toISOString().slice(0,16).replace("T"," "),
-    wName: getWorkerName(),
+    wName,
+    hkid,
+    payoutAcct,
     y1: document.getElementById("y1").value,
     m1: document.getElementById("m1").value,
     d1: document.getElementById("d1").value,
@@ -870,7 +686,7 @@ function collectFormData(){
     dStart: `${document.getElementById("y1").value}-${String(document.getElementById("m1").value).padStart(2,"0")}-${String(document.getElementById("d1").value).padStart(2,"0")}`,
     dEnd: `${document.getElementById("y2").value}-${String(document.getElementById("m2").value).padStart(2,"0")}-${String(document.getElementById("d2").value).padStart(2,"0")}`,
     wa: document.getElementById("wa").value,
-    pm: document.getElementById("pm").value,
+    pm,
     remark: document.getElementById("remark").value.trim(),
     sfP_del: +document.getElementById("sfP_del").value || 0,
     sfP_pic: +document.getElementById("sfP_pic").value || 0,
@@ -903,14 +719,18 @@ function saveSettlementRecord(){
   if(idx >= 0) savedSlips[idx] = data; else savedSlips.unshift(data);
   safeSaveLocalSlips(savedSlips);
   fetch(FB+"/settlementSlips/"+data.id+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}).catch(()=>{});
+  rebuildWorkerDropdown();
   renderSavedSlips();
-  refreshSyncSelectors();
   alert(`已儲存「${data.wName}」結算單（實付 $${data.grandTotal.toFixed(2)}）！`);
 }
 
 function applyProfileToForm(p, id){
   currentSlipId = id || null;
-  setWorkerName(p.wName || p.wn || p.name || "");
+  const nm = p.wName || p.wn || p.name || "";
+  setWorkerName(nm);
+  const st = staffList.find(x=>x.name === nm);
+  document.getElementById("hkid").value = p.hkid || p.idCard || p.idNo || (st && st.hkid) || "";
+  document.getElementById("payoutAcct").value = p.payoutAcct || p.payoutAccount || p.accountNo || (st && st.payoutAcct) || "";
   if(p.y1) document.getElementById("y1").value = String(p.y1);
   if(p.m1) document.getElementById("m1").value = String(+p.m1);
   if(p.d1) document.getElementById("d1").value = String(+p.d1);
@@ -918,7 +738,7 @@ function applyProfileToForm(p, id){
   if(p.m2) document.getElementById("m2").value = String(+p.m2);
   if(p.d2) document.getElementById("d2").value = String(+p.d2);
   document.getElementById("wa").value = p.wa || "PDD";
-  document.getElementById("pm").value = p.pm || "FPS";
+  document.getElementById("pm").value = p.pm || (st && st.payoutMethod) || "FPS";
   document.getElementById("remark").value = p.remark || "";
   document.getElementById("sfP_del").value = p.sfP_del !== undefined ? p.sfP_del : 8;
   document.getElementById("sfP_pic").value = p.sfP_pic !== undefined ? p.sfP_pic : 8;
@@ -984,32 +804,27 @@ function deleteSlipById(id){
   safeSaveLocalSlips(savedSlips);
   fetch(FB+"/settlementSlips/"+id+".json",{method:"DELETE"}).catch(()=>{});
   renderSavedSlips();
-  refreshSyncSelectors();
 }
 
 function renderSavedSlips(){
   const box = document.getElementById("savedSlipsBox");
-  const dupSet = getDuplicateNameSet();
   document.getElementById("ioSummary").innerText = `📂 已存 ${savedSlips.length} 份結算單・可匯出留底或匯入備份檔`;
   if(!savedSlips.length){
     box.innerHTML = `<div style="padding:12px;color:#94a3b8;font-size:12px">已清除舊有預設紀錄，請自行新增糧單（或按上方「📥 匯入檔案」）</div>`;
     return;
   }
-  box.innerHTML = savedSlips.map(s=>{
-    const isDup = dupSet.has(extractChineseNameKey(s.wName));
-    return `
-      <div class="hist-item ${isDup?"dup":""}">
-        <div>
-          <strong>${s.wName||"未填姓名"}</strong>${isDup?`<span class="dup-tag">⚠️ 中文同名 Double</span>`:""} ・ <span style="color:#475569">${s.m1||""}/${s.d1||""} ~ ${s.m2||""}/${s.d2||""}</span>
-          <div style="font-size:11px;color:#64748b;margin-top:2px">實付：<strong style="color:#059669">$${(+s.grandTotal||0).toFixed(2)}</strong> ・ 借糧後餘額：$${(+s.afterLoanBal||0).toFixed(2)} ・ 支付：${s.pm||""}</div>
-        </div>
-        <div style="display:flex;gap:6px">
-          <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="loadSlipById('${s.id}')">載入修改</button>
-          <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="deleteSlipById('${s.id}')">刪</button>
-        </div>
+  box.innerHTML = savedSlips.map(s=>`
+    <div class="hist-item">
+      <div>
+        <strong>${s.wName||"未填姓名"}</strong> ・ <span style="color:#475569">${s.m1||""}/${s.d1||""} ~ ${s.m2||""}/${s.d2||""}</span>
+        <div style="font-size:11px;color:#64748b;margin-top:2px">實付：<strong style="color:#059669">$${(+s.grandTotal||0).toFixed(2)}</strong> ・ 借糧後餘額：$${(+s.afterLoanBal||0).toFixed(2)} ・ 支付：${s.pm||""}${s.payoutAcct?` (${s.payoutAcct})`:""}</div>
       </div>
-    `;
-  }).join("");
+      <div style="display:flex;gap:6px">
+        <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="loadSlipById('${s.id}')">載入修改</button>
+        <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="deleteSlipById('${s.id}')">刪</button>
+      </div>
+    </div>
+  `).join("");
 }
 
 function exportJsonFile(){
@@ -1021,11 +836,11 @@ function exportJsonFile(){
 }
 
 function exportCsvFile(){
-  const headers = ["步兵姓名","開始日期","結束日期","預設區域","支付方式","原本借糧","今次借糧","借糧扣除","借糧後餘額","車津","Bonus","罰款","基本服務費","實付總額","備註"];
+  const headers = ["步兵姓名","身份證號碼","開始日期","結束日期","預設區域","支付方式","出糧戶口","原本借糧","今次借糧","借糧扣除","借糧後餘額","車津","Bonus","罰款","基本服務費","實付總額","備註"];
   const lines = [headers.join(",")];
   savedSlips.forEach(s=>{
     const vals = [
-      s.wName||"", s.dStart||"", s.dEnd||"", s.wa||"", s.pm||"",
+      s.wName||"", s.hkid||"", s.dStart||"", s.dEnd||"", s.wa||"", s.pm||"", s.payoutAcct||"",
       (+s.lp||0).toFixed(2), (+s.la||0).toFixed(2), (+s.ld||0).toFixed(2), (+s.afterLoanBal||0).toFixed(2),
       (+s.tr||0).toFixed(2), (+s.bn||0).toFixed(2), (+s.fa||0).toFixed(2),
       (+s.basicSum||0).toFixed(2), (+s.grandTotal||0).toFixed(2), (s.remark||"").replace(/,/g," ")
@@ -1048,36 +863,53 @@ function importBackupFile(file){
       const list = [];
 
       if(Array.isArray(parsed)){
-        parsed.forEach((item,idx)=>list.push(Object.assign({ id:"imp_"+Date.now()+"_"+idx }, item)));
-      } else if(Array.isArray(parsed.slips)){
-        parsed.slips.forEach((item,idx)=>list.push(Object.assign({ id:"imp_"+Date.now()+"_"+idx }, item)));
-      } else if(parsed && parsed.profiles && typeof parsed.profiles === "object"){
-        Object.entries(parsed.profiles).forEach(([k, p])=>{
-          if(!p || typeof p !== "object") return;
-          const nm = (p.wn || p.name || "").trim();
-          if(k === "p1" && !nm) return;
-          list.push(Object.assign({ id: k, wName: nm || k }, p));
+        parsed.forEach((item,idx)=>{
+          upsertStaffInfo(item);
+          if(item && (item.grandTotal !== undefined || item.dayRows || item.dStart || item.rows)){
+            list.push(Object.assign({ id:"imp_"+Date.now()+"_"+idx }, item));
+          }
         });
+      } else if(parsed && typeof parsed === "object"){
+        if(Array.isArray(parsed.staff)) parsed.staff.forEach(st=>upsertStaffInfo(st));
+        if(Array.isArray(parsed.newHires)) parsed.newHires.forEach(st=>upsertStaffInfo(st));
+        if(Array.isArray(parsed.couriers)) parsed.couriers.forEach(st=>upsertStaffInfo(st));
+        if(parsed.newHires && typeof parsed.newHires === "object" && !Array.isArray(parsed.newHires)){
+          Object.values(parsed.newHires).forEach(st=>upsertStaffInfo(st));
+        }
+        if(Array.isArray(parsed.slips)){
+          parsed.slips.forEach((item,idx)=>{
+            upsertStaffInfo(item);
+            list.push(Object.assign({ id:"imp_"+Date.now()+"_"+idx }, item));
+          });
+        } else if(parsed.profiles && typeof parsed.profiles === "object"){
+          Object.entries(parsed.profiles).forEach(([k, p])=>{
+            if(!p || typeof p !== "object") return;
+            upsertStaffInfo(p);
+            const nm = (p.wn || p.name || "").trim();
+            if(k === "p1" && !nm) return;
+            list.push(Object.assign({ id: k, wName: nm || k }, p));
+          });
+        }
       }
 
-      if(!list.length) return alert("檔案入面搵唔到結算單紀錄");
+      if(list.length){
+        const map = {};
+        savedSlips.forEach(x=>{ map[x.id] = x; });
+        list.forEach(item=>{ map[item.id] = item; });
+        savedSlips = Object.values(map);
+        safeSaveLocalSlips(savedSlips);
+      }
 
-      const map = {};
-      savedSlips.forEach(x=>{ map[x.id] = x; });
-      list.forEach(item=>{ map[item.id] = item; });
-      savedSlips = Object.values(map);
-      safeSaveLocalSlips(savedSlips);
-
-      const names = new Set(NEW_GROUP_NAMES);
-      staffList.forEach(s=>{ if(s.name) names.add(s.name); });
-      savedSlips.forEach(s=>{ if(s.wName) names.add(s.wName); });
-      rebuildWorkerDropdown(names);
+      rebuildWorkerDropdown();
       renderSavedSlips();
-      refreshSyncSelectors();
 
-      const targetId = (parsed && parsed.currentId && map[parsed.currentId]) ? parsed.currentId : list[0].id;
-      loadSlipById(targetId);
-      alert(`已成功匯入 ${list.length} 份結算單紀錄！`);
+      if(list.length){
+        const targetId = (parsed && parsed.currentId && savedSlips.some(x=>x.id===parsed.currentId)) ? parsed.currentId : list[0].id;
+        loadSlipById(targetId);
+        alert(`已成功匯入 ${list.length} 份結算單及更新步兵資料！`);
+      } else {
+        alert(`已成功載入 ${staffList.length} 位步兵資料！`);
+      }
     }catch(err){
       alert("檔案格式唔啱，請揀返 .json 備份檔。");
     }
@@ -1085,7 +917,7 @@ function importBackupFile(file){
   rd.readAsText(file);
 }
 
-function initFreshWorkspaceWithGroups(){
+function scanStorageAndCloudStaff(){
   savedSlips = [];
   staffList = [];
   try{
@@ -1095,7 +927,7 @@ function initFreshWorkspaceWithGroups(){
     }
   }catch(e){}
 
-  const namesSet = new Set(NEW_GROUP_NAMES);
+  const namesSet = new Set();
   try{
     for(let i=0;i<localStorage.length;i++){
       const k = localStorage.key(i);
@@ -1103,11 +935,23 @@ function initFreshWorkspaceWithGroups(){
       if(!raw || k === SLIP_KEY) continue;
       let parsed = null;
       try{ parsed = JSON.parse(raw); }catch(e){ continue; }
-      if(parsed && Array.isArray(parsed.staff)){
-        parsed.staff.forEach(st=>{
-          if(st && st.name){
-            namesSet.add(st.name);
-            if(!staffList.some(x=>x.name===st.name)) staffList.push(st);
+      if(Array.isArray(parsed)){
+        parsed.forEach(item=>{
+          upsertStaffInfo(item);
+          if(item && item.name && isValidCourierName(item.name)) namesSet.add(item.name);
+        });
+      } else if(parsed && typeof parsed === "object"){
+        ["staff", "newHires", "couriers", "workers"].forEach(prop=>{
+          if(Array.isArray(parsed[prop])){
+            parsed[prop].forEach(st=>{
+              upsertStaffInfo(st);
+              if(st && st.name && isValidCourierName(st.name)) namesSet.add(st.name);
+            });
+          } else if(parsed[prop] && typeof parsed[prop] === "object"){
+            Object.values(parsed[prop]).forEach(st=>{
+              upsertStaffInfo(st);
+              if(st && st.name && isValidCourierName(st.name)) namesSet.add(st.name);
+            });
           }
         });
       }
@@ -1116,7 +960,25 @@ function initFreshWorkspaceWithGroups(){
 
   rebuildWorkerDropdown(namesSet);
   renderSavedSlips();
-  refreshSyncSelectors();
+
+  Promise.all([
+    fetch(FB+"/roster.json").then(r=>r.json()).catch(()=>null),
+    fetch(FB+"/newHires.json").then(r=>r.json()).catch(()=>null),
+    fetch(FB+"/staff.json").then(r=>r.json()).catch(()=>null)
+  ]).then(([rosterData, newHiresData, staffData])=>{
+    if(rosterData && Array.isArray(rosterData.staff)){
+      rosterData.staff.forEach(st=>{
+        upsertStaffInfo(st);
+        if(st && st.name && isValidCourierName(st.name)) namesSet.add(st.name);
+      });
+    }
+    [newHiresData, staffData].forEach(src=>{
+      if(!src) return;
+      if(Array.isArray(src)) src.forEach(st=>upsertStaffInfo(st));
+      else if(typeof src === "object") Object.values(src).forEach(st=>upsertStaffInfo(st));
+    });
+    rebuildWorkerDropdown(namesSet);
+  });
 }
 
 function initSig(id){
@@ -1175,7 +1037,7 @@ window.onload = function(){
   initSig("sigAdmin");
   loadMiaSignature();
   renderPhotoSlots();
-  initFreshWorkspaceWithGroups();
+  scanStorageAndCloudStaff();
 };
 </script>
 </body>
