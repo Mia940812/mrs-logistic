@@ -61,6 +61,9 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
 .pic2-slot{width:100%;min-height:170px;border:1px dashed #94a3b8;border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#94a3b8;font-size:12px}
 .pic2-slot img{max-width:100%;max-height:260px;object-fit:contain;display:block}
 .hist-item{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:8px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.st-badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800}
+.st-proc{background:#fef3c7;color:#92400e}
+.st-ok{background:#dcfce7;color:#166534}
 
 @media print{.nav,.no-print,.io-bar,.hist-sec{display:none!important}body{background:#fff;padding:0}.wrap{box-shadow:none;padding:0}}
 @media(max-width:720px){
@@ -162,6 +165,14 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
         <option value="PDD">PDD</option>
         <option value="SF">SF</option>
         <option value="PDD+SF">PDD+SF</option>
+      </select>
+    </div>
+
+    <div class="f">
+      <label>工資狀態</label>
+      <select id="payStatus">
+        <option value="處理中">處理中</option>
+        <option value="步兵已確認">步兵已確認</option>
       </select>
     </div>
 
@@ -284,7 +295,7 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
 <script>
 const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 const SLIP_KEY = "kms_settlement_slips_v5";
-const RESET_FLAG_KEY = "kms_settlement_reset_20261213_v4";
+const RESET_FLAG_KEY = "kms_settlement_reset_20261213_v5";
 
 const MIA_SIG_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420">
   <path d="M92 385 C155 340, 225 280, 345 148 C356 136, 362 145, 355 170 C342 215, 336 255, 342 272 C348 286, 362 275, 376 248 C392 216, 405 190, 412 192 C417 194, 410 228, 412 248 C414 264, 426 264, 444 236 C468 198, 502 142, 536 92 C542 84, 546 92, 534 128 C514 188, 496 244, 504 260 C512 274, 536 256, 562 226 C586 198, 608 176, 616 180 C622 183, 610 218, 612 242 C614 260, 628 264, 652 242 C682 214, 718 182, 742 178 C762 175, 768 194, 752 218 C734 244, 704 264, 684 258 C668 253, 672 230, 694 216" fill="none" stroke="#111827" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
@@ -658,6 +669,7 @@ function collectFormData(){
   const hkid = document.getElementById("hkid").value.trim();
   const pm = document.getElementById("pm").value;
   const payoutAcct = document.getElementById("payoutAcct").value.trim();
+  const payStatus = document.getElementById("payStatus").value || "處理中";
   upsertStaffInfo({ name: wName, hkid, payoutMethod: pm, payoutAcct });
 
   return {
@@ -666,6 +678,7 @@ function collectFormData(){
     wName,
     hkid,
     payoutAcct,
+    payStatus,
     y1: document.getElementById("y1").value,
     m1: document.getElementById("m1").value,
     d1: document.getElementById("d1").value,
@@ -710,7 +723,7 @@ function saveSettlementRecord(){
   fetch(FB+"/settlementSlips/"+data.id+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}).catch(()=>{});
   rebuildWorkerDropdown();
   renderSavedSlips();
-  alert(`已儲存「${data.wName}」結算單（實付 $${data.grandTotal.toFixed(2)}）！`);
+  alert(`已儲存「${data.wName}」結算單（${data.payStatus}・實付 $${data.grandTotal.toFixed(2)}）！`);
 }
 
 function applyProfileToForm(p, id){
@@ -720,6 +733,7 @@ function applyProfileToForm(p, id){
   const st = staffList.find(x=>normalizeNameKey(x.name) === normalizeNameKey(nm));
   document.getElementById("hkid").value = p.hkid || p.idCard || p.idNo || (st && st.hkid) || "";
   document.getElementById("payoutAcct").value = p.payoutAcct || p.payoutAccount || p.accountNo || (st && st.payoutAcct) || "";
+  document.getElementById("payStatus").value = (p.payStatus === "步兵已確認") ? "步兵已確認" : "處理中";
   if(p.y1) document.getElementById("y1").value = String(p.y1);
   if(p.m1) document.getElementById("m1").value = String(+p.m1);
   if(p.d1) document.getElementById("d1").value = String(+p.d1);
@@ -802,18 +816,22 @@ function renderSavedSlips(){
     box.innerHTML = `<div style="padding:12px;color:#94a3b8;font-size:12px">已清除舊有預設紀錄，請自行新增糧單（或按上方「📥 匯入檔案」）</div>`;
     return;
   }
-  box.innerHTML = savedSlips.map(s=>`
-    <div class="hist-item">
-      <div>
-        <strong>${s.wName||"未填姓名"}</strong> ・ <span style="color:#475569">${s.m1||""}/${s.d1||""} ~ ${s.m2||""}/${s.d2||""}</span>
-        <div style="font-size:11px;color:#64748b;margin-top:2px">實付：<strong style="color:#059669">$${(+s.grandTotal||0).toFixed(2)}</strong> ・ 借糧後餘額：$${(+s.afterLoanBal||0).toFixed(2)} ・ 支付：${s.pm||""}${s.payoutAcct?` (${s.payoutAcct})`:""}</div>
+  box.innerHTML = savedSlips.map(s=>{
+    const st = (s.payStatus === "步兵已確認") ? "步兵已確認" : "處理中";
+    const badgeCls = st === "步兵已確認" ? "st-ok" : "st-proc";
+    return `
+      <div class="hist-item">
+        <div>
+          <strong>${s.wName||"未填姓名"}</strong> ・ <span style="color:#475569">${s.m1||""}/${s.d1||""} ~ ${s.m2||""}/${s.d2||""}</span> <span class="st-badge ${badgeCls}">${st}</span>
+          <div style="font-size:11px;color:#64748b;margin-top:2px">實付：<strong style="color:#059669">$${(+s.grandTotal||0).toFixed(2)}</strong> ・ 借糧後餘額：$${(+s.afterLoanBal||0).toFixed(2)} ・ 支付：${s.pm||""}${s.payoutAcct?` (${s.payoutAcct})`:""}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="loadSlipById('${s.id}')">載入修改</button>
+          <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="deleteSlipById('${s.id}')">刪</button>
+        </div>
       </div>
-      <div style="display:flex;gap:6px">
-        <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="loadSlipById('${s.id}')">載入修改</button>
-        <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="deleteSlipById('${s.id}')">刪</button>
-      </div>
-    </div>
-  `).join("");
+    `;
+  }).join("");
 }
 
 function exportJsonFile(){
@@ -825,11 +843,11 @@ function exportJsonFile(){
 }
 
 function exportCsvFile(){
-  const headers = ["步兵姓名","身份證號碼","開始日期","結束日期","預設區域","支付方式","出糧戶口","原本借糧","今次借糧","借糧扣除","借糧後餘額","車津","Bonus","罰款","基本服務費","實付總額","備註"];
+  const headers = ["步兵姓名","身份證號碼","工資狀態","開始日期","結束日期","預設區域","支付方式","出糧戶口","原本借糧","今次借糧","借糧扣除","借糧後餘額","車津","Bonus","罰款","基本服務費","實付總額","備註"];
   const lines = [headers.join(",")];
   savedSlips.forEach(s=>{
     const vals = [
-      s.wName||"", s.hkid||"", s.dStart||"", s.dEnd||"", s.wa||"", s.pm||"", s.payoutAcct||"",
+      s.wName||"", s.hkid||"", s.payStatus||"處理中", s.dStart||"", s.dEnd||"", s.wa||"", s.pm||"", s.payoutAcct||"",
       (+s.lp||0).toFixed(2), (+s.la||0).toFixed(2), (+s.ld||0).toFixed(2), (+s.afterLoanBal||0).toFixed(2),
       (+s.tr||0).toFixed(2), (+s.bn||0).toFixed(2), (+s.fa||0).toFixed(2),
       (+s.basicSum||0).toFixed(2), (+s.grandTotal||0).toFixed(2), (s.remark||"").replace(/,/g," ")
