@@ -29,14 +29,23 @@ input,select{padding:8px 9px;border:1px solid #cbd5e1;border-radius:6px;font-siz
 .btn-amber{background:#d97706}
 .btn-red{background:#dc2626}
 .btn-out{background:#fff;color:#1e3a8a;border:1px solid #93c5fd}
+.btn-sm{padding:4px 8px;font-size:11px}
 
-.sec-banner{background:#e2e8f0;color:#1e293b;font-weight:800;font-size:13px;padding:7px 10px;border-radius:6px;margin:12px 0 10px}
+.sec-banner{background:#e2e8f0;color:#1e293b;font-weight:800;font-size:13px;padding:7px 10px;border-radius:6px;margin:12px 0 10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.mode-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.mode-btn{padding:7px 14px;border-radius:6px;font-size:12px;font-weight:800;cursor:pointer;border:1px solid #93c5fd;background:#fff;color:#1e3a8a}
+.mode-btn.active{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+.month-card{border:1px solid #93c5fd;border-radius:8px;padding:12px;margin-bottom:12px;background:#f8fafc}
+.month-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.month-range{font-weight:800;color:#1e3a8a;font-size:14px}
+.month-amt{font-weight:800;color:#059669;font-size:16px}
+
 .sf-rate-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:12px}
 .sf-rate-title{font-size:12px;font-weight:800;color:#1e293b;margin-bottom:8px}
 .day-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:10px;background:#fff}
 .day-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .day-date{font-weight:800;color:#1e3a8a;font-size:14px;min-width:52px}
-.day-ctrl{display:flex;gap:6px;flex:1;justify-content:flex-end;flex-wrap:wrap}
+.day-ctrl{display:flex;gap:6px;flex:1;justify-content:flex-end;flex-wrap:wrap;align-items:center}
 .day-ctrl select{width:auto;min-width:95px;padding:5px 8px;font-size:13px}
 .day-amt{font-weight:800;color:#0f172a;font-size:14px;min-width:72px;text-align:right}
 .rest-bar{text-align:center;color:#94a3b8;font-size:12px;padding:6px 0;letter-spacing:2px}
@@ -182,7 +191,14 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
     </div>
   </div>
 
-  <div class="sec-banner">一、每日基本服務費計算</div>
+  <div class="sec-banner">
+    <span>一、基本服務費計算</span>
+  </div>
+
+  <div class="mode-bar no-print">
+    <button type="button" class="mode-btn active" id="btnModeDaily" onclick="setSettleMode('daily')">📅 逐日結算（可新增同日項目）</button>
+    <button type="button" class="mode-btn" id="btnModeMonth" onclick="setSettleMode('monthly')">🗓️ 每月整月總數結算</button>
+  </div>
 
   <div class="sf-rate-box">
     <div class="sf-rate-title">SF 服務項目單價設定（輸入後自動套用至所有 SF 項目）：</div>
@@ -190,6 +206,21 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
     <div class="f"><label>收件單價 ($)</label><input type="number" step="0.1" id="sfP_pic" value="8" onchange="syncSfRatesToRows()"></div>
     <div class="f"><label>智能櫃單價 ($)</label><input type="number" step="0.1" id="sfP_loc" value="1.5" onchange="syncSfRatesToRows()"></div>
     <div class="f"><label>簽單返還單價 ($)</label><input type="number" step="0.1" id="sfP_pod" value="2" onchange="syncSfRatesToRows()"></div>
+  </div>
+
+  <div id="monthlySummaryCard" class="month-card" style="display:none">
+    <div class="month-hd">
+      <div class="month-range" id="monthRangeLabel">整月總數結算（1/11/2026 - 30/11/2026）</div>
+      <div class="month-amt" id="monthTotalAmt">$0.00</div>
+    </div>
+    <div class="sf-grid">
+      <div class="tag-sf">整月</div>
+      <div><div class="mini-lbl">派件</div><input type="number" step="0.1" id="mSfDel" value="0" onchange="calcTotal()"></div>
+      <div><div class="mini-lbl">收件</div><input type="number" step="0.1" id="mSfPic" value="0" onchange="calcTotal()"></div>
+      <div><div class="mini-lbl">智能櫃</div><input type="number" step="0.1" id="mSfLoc" value="0" onchange="calcTotal()"></div>
+      <div><div class="mini-lbl">簽單返還</div><input type="number" step="0.1" id="mSfPod" value="0" onchange="calcTotal()"></div>
+      <div><div class="mini-lbl">整月票價小計 ($)</div><input type="text" class="sub-input" id="mSfSub" readonly value="0.00"></div>
+    </div>
   </div>
 
   <div id="daysContainer"></div>
@@ -295,7 +326,7 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
 <script>
 const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 const SLIP_KEY = "kms_settlement_slips_v5";
-const RESET_FLAG_KEY = "kms_settlement_reset_20261213_v7";
+const RESET_FLAG_KEY = "kms_settlement_reset_20261213_v8";
 
 const MIA_SIG_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420">
   <path d="M92 385 C155 340, 225 280, 345 148 C356 136, 362 145, 355 170 C342 215, 336 255, 342 272 C348 286, 362 275, 376 248 C392 216, 405 190, 412 192 C417 194, 410 228, 412 248 C414 264, 426 264, 444 236 C468 198, 502 142, 536 92 C542 84, 546 92, 534 128 C514 188, 496 244, 504 260 C512 274, 536 256, 562 226 C586 198, 608 176, 616 180 C622 183, 610 218, 612 242 C614 260, 628 264, 652 242 C682 214, 718 182, 742 178 C762 175, 768 194, 752 218 C734 244, 704 264, 684 258 C668 253, 672 230, 694 216" fill="none" stroke="#111827" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
@@ -304,6 +335,7 @@ const MIA_SIG_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 42
 </svg>`;
 const MIA_SIG_DATA_URL = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(MIA_SIG_SVG);
 
+let settleMode = "daily";
 let dayRows = [];
 let savedSlips = [];
 let staffList = [];
@@ -417,6 +449,26 @@ function getEndDateObj(){
   return new Date(+document.getElementById("y2").value, (+document.getElementById("m2").value)-1, +document.getElementById("d2").value);
 }
 
+function updateMonthRangeLabel(){
+  const y1 = document.getElementById("y1").value;
+  const m1 = document.getElementById("m1").value;
+  const d1 = document.getElementById("d1").value;
+  const y2 = document.getElementById("y2").value;
+  const m2 = document.getElementById("m2").value;
+  const d2 = document.getElementById("d2").value;
+  document.getElementById("monthRangeLabel").innerText = `整月總數結算（${d1}/${m1}/${y1} - ${d2}/${m2}/${y2}）`;
+}
+
+function setSettleMode(mode){
+  settleMode = (mode === "monthly") ? "monthly" : "daily";
+  document.getElementById("btnModeDaily").classList.toggle("active", settleMode === "daily");
+  document.getElementById("btnModeMonth").classList.toggle("active", settleMode === "monthly");
+  document.getElementById("monthlySummaryCard").style.display = (settleMode === "monthly") ? "block" : "none";
+  document.getElementById("daysContainer").style.display = (settleMode === "daily") ? "block" : "none";
+  updateMonthRangeLabel();
+  calcTotal();
+}
+
 function makeBlankDayRow(dateObj, defaultArea){
   return {
     m: dateObj.getMonth() + 1,
@@ -433,6 +485,7 @@ function makeBlankDayRow(dateObj, defaultArea){
 }
 
 function rebuildDaysFromDates(){
+  updateMonthRangeLabel();
   const s = getStartDateObj();
   const e = getEndDateObj();
   let diff = Math.round((e - s) / 86400000) + 1;
@@ -460,6 +513,31 @@ function rebuildDaysFromDates(){
   renderDays();
 }
 
+function addSameDayItem(idx){
+  const src = dayRows[idx];
+  if(!src) return;
+  const clone = {
+    m: src.m,
+    d: src.d,
+    dayArea: src.dayArea || document.getElementById("wa").value || "PDD",
+    unit: src.unit || "計件",
+    price: src.price !== undefined ? src.price : 4,
+    qty: 0,
+    sfDel: 0,
+    sfPic: 0,
+    sfLoc: 0,
+    sfPod: 0
+  };
+  dayRows.splice(idx + 1, 0, clone);
+  renderDays();
+}
+
+function removeDayItem(idx){
+  if(dayRows.length <= 1) return;
+  dayRows.splice(idx, 1);
+  renderDays();
+}
+
 function applyDefaultArea(){
   const defArea = document.getElementById("wa").value || "PDD";
   dayRows.forEach(r=>{ r.dayArea = defArea; });
@@ -472,24 +550,19 @@ function syncSfRatesToRows(){
 
 function calcSingleDayAmount(r){
   if(r.unit === "休息") return 0;
-  const rDel = +document.getElementById("sfP_del").value || 0;
-  const rPic = +document.getElementById("sfP_pic").value || 0;
-  const rLoc = +document.getElementById("sfP_loc").value || 0;
-  const rPod = +document.getElementById("sfP_pod").value || 0;
-  const sfAmt = (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
-
-  if(r.unit === "由1號-月尾 簽"){
-    return sfAmt;
-  }
   if(r.unit === "日薪" || r.unit === "實習" || r.unit === "試工"){
     return (+r.qty || 0) * (+r.price || 0);
   }
   const pddPrice = +r.price || 0;
   const pddQty = +r.qty || 0;
+  const rDel = +document.getElementById("sfP_del").value || 0;
+  const rPic = +document.getElementById("sfP_pic").value || 0;
+  const rLoc = +document.getElementById("sfP_loc").value || 0;
+  const rPod = +document.getElementById("sfP_pod").value || 0;
 
   if(r.dayArea === "PDD") return pddQty * pddPrice;
-  if(r.dayArea === "SF") return sfAmt;
-  return (pddQty * pddPrice) + sfAmt;
+  if(r.dayArea === "SF") return (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
+  return (pddQty * pddPrice) + (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
 }
 
 function renderDays(){
@@ -497,15 +570,15 @@ function renderDays(){
   box.innerHTML = dayRows.map((r, i)=>{
     const amt = calcSingleDayAmount(r);
     const isRest = r.unit === "休息";
-    const isMonthSign = r.unit === "由1號-月尾 簽";
-    const showPdd = !isRest && !isMonthSign && (r.dayArea === "PDD" || r.dayArea === "PDD+SF");
-    const showSf = !isRest && (isMonthSign || r.dayArea === "SF" || r.dayArea === "PDD+SF");
+    const showPdd = !isRest && (r.dayArea === "PDD" || r.dayArea === "PDD+SF");
+    const showSf = !isRest && (r.dayArea === "SF" || r.dayArea === "PDD+SF");
     const pddSub = ((+r.qty||0) * (+r.price||0)).toFixed(2);
     const rDel = +document.getElementById("sfP_del").value || 0;
     const rPic = +document.getElementById("sfP_pic").value || 0;
     const rLoc = +document.getElementById("sfP_loc").value || 0;
     const rPod = +document.getElementById("sfP_pod").value || 0;
     const sfSub = ((+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod).toFixed(2);
+    const sameDayCount = dayRows.filter(x=>x.m===r.m && x.d===r.d).length;
 
     let bodyHtml = "";
     if(isRest){
@@ -523,7 +596,7 @@ function renderDays(){
       if(showSf){
         bodyHtml += `
           <div class="sf-grid">
-            <div class="tag-sf">${isMonthSign ? "月結" : "SF"}</div>
+            <div class="tag-sf">SF</div>
             <div><div class="mini-lbl">派件</div><input type="number" step="0.1" value="${r.sfDel||0}" onchange="dayRows[${i}].sfDel=+this.value;renderDays()"></div>
             <div><div class="mini-lbl">收件</div><input type="number" step="0.1" value="${r.sfPic||0}" onchange="dayRows[${i}].sfPic=+this.value;renderDays()"></div>
             <div><div class="mini-lbl">智能櫃</div><input type="number" step="0.1" value="${r.sfLoc||0}" onchange="dayRows[${i}].sfLoc=+this.value;renderDays()"></div>
@@ -545,12 +618,13 @@ function renderDays(){
             </select>
             <select onchange="dayRows[${i}].unit=this.value;renderDays()">
               <option value="計件"${r.unit==="計件"?" selected":""}>計件</option>
-              <option value="由1號-月尾 簽"${r.unit==="由1號-月尾 簽"?" selected":""}>由1號-月尾 簽</option>
               <option value="休息"${r.unit==="休息"?" selected":""}>休息</option>
               <option value="日薪"${r.unit==="日薪"?" selected":""}>日薪</option>
               <option value="實習"${r.unit==="實習"?" selected":""}>實習</option>
               <option value="試工"${r.unit==="試工"?" selected":""}>試工</option>
             </select>
+            <button type="button" class="btn btn-out btn-sm no-print" onclick="addSameDayItem(${i})">＋ 新增同日項目</button>
+            ${sameDayCount > 1 ? `<button type="button" class="btn btn-red btn-sm no-print" onclick="removeDayItem(${i})">刪項</button>` : ""}
           </div>
           <div class="day-amt">$${amt.toFixed(2)}</div>
         </div>
@@ -570,33 +644,43 @@ function recalcLoanBalance(){
 }
 
 function calcTotal(){
-  let pddQtySum = 0, pddAmtSum = 0;
-  let sfDelSum = 0, sfPicSum = 0, sfLocSum = 0, sfPodSum = 0, sfAmtSum = 0;
-  let basicSum = 0;
-
   const rDel = +document.getElementById("sfP_del").value || 0;
   const rPic = +document.getElementById("sfP_pic").value || 0;
   const rLoc = +document.getElementById("sfP_loc").value || 0;
   const rPod = +document.getElementById("sfP_pod").value || 0;
 
-  dayRows.forEach(r=>{
-    const amt = calcSingleDayAmount(r);
-    basicSum += amt;
-    if(r.unit === "休息") return;
-    const isMonthSign = r.unit === "由1號-月尾 簽";
-    if(!isMonthSign && (r.dayArea === "PDD" || r.dayArea === "PDD+SF")){
-      const q = +r.qty || 0;
-      pddQtySum += q;
-      pddAmtSum += q * (+r.price || 0);
-    }
-    if(isMonthSign || r.dayArea === "SF" || r.dayArea === "PDD+SF"){
-      sfDelSum += +r.sfDel || 0;
-      sfPicSum += +r.sfPic || 0;
-      sfLocSum += +r.sfLoc || 0;
-      sfPodSum += +r.sfPod || 0;
-      sfAmtSum += (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
-    }
-  });
+  let pddQtySum = 0, pddAmtSum = 0;
+  let sfDelSum = 0, sfPicSum = 0, sfLocSum = 0, sfPodSum = 0, sfAmtSum = 0;
+  let basicSum = 0;
+
+  if(settleMode === "monthly"){
+    sfDelSum = +document.getElementById("mSfDel").value || 0;
+    sfPicSum = +document.getElementById("mSfPic").value || 0;
+    sfLocSum = +document.getElementById("mSfLoc").value || 0;
+    sfPodSum = +document.getElementById("mSfPod").value || 0;
+    sfAmtSum = sfDelSum*rDel + sfPicSum*rPic + sfLocSum*rLoc + sfPodSum*rPod;
+    basicSum = sfAmtSum;
+    document.getElementById("mSfSub").value = sfAmtSum.toFixed(2);
+    document.getElementById("monthTotalAmt").innerText = "$" + sfAmtSum.toFixed(2);
+  } else {
+    dayRows.forEach(r=>{
+      const amt = calcSingleDayAmount(r);
+      basicSum += amt;
+      if(r.unit === "休息") return;
+      if(r.dayArea === "PDD" || r.dayArea === "PDD+SF"){
+        const q = +r.qty || 0;
+        pddQtySum += q;
+        pddAmtSum += q * (+r.price || 0);
+      }
+      if(r.dayArea === "SF" || r.dayArea === "PDD+SF"){
+        sfDelSum += +r.sfDel || 0;
+        sfPicSum += +r.sfPic || 0;
+        sfLocSum += +r.sfLoc || 0;
+        sfPodSum += +r.sfPod || 0;
+        sfAmtSum += (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
+      }
+    });
+  }
 
   document.getElementById("basicSummaryBar").innerHTML = `
     <div>PDD合計: ${pddQtySum}件 ($${pddAmtSum.toFixed(2)}) | SF合計: 派${sfDelSum} / 收${sfPicSum} / 櫃${sfLocSum} / 簽${sfPodSum} ($${sfAmtSum.toFixed(2)})</div>
@@ -687,6 +771,7 @@ function collectFormData(){
     hkid,
     payoutAcct,
     payStatus,
+    settleMode,
     y1: document.getElementById("y1").value,
     m1: document.getElementById("m1").value,
     d1: document.getElementById("d1").value,
@@ -702,6 +787,12 @@ function collectFormData(){
     sfP_pic: +document.getElementById("sfP_pic").value || 0,
     sfP_loc: +document.getElementById("sfP_loc").value || 0,
     sfP_pod: +document.getElementById("sfP_pod").value || 0,
+    monthSf: {
+      sfDel: +document.getElementById("mSfDel").value || 0,
+      sfPic: +document.getElementById("mSfPic").value || 0,
+      sfLoc: +document.getElementById("mSfLoc").value || 0,
+      sfPod: +document.getElementById("mSfPod").value || 0
+    },
     dayRows: JSON.parse(JSON.stringify(dayRows)),
     lp: +document.getElementById("lp").value || 0,
     la: +document.getElementById("la").value || 0,
@@ -748,6 +839,8 @@ function applyProfileToForm(p, id){
   if(p.y2) document.getElementById("y2").value = String(p.y2);
   if(p.m2) document.getElementById("m2").value = String(+p.m2);
   if(p.d2) document.getElementById("d2").value = String(+p.d2);
+  updateMonthRangeLabel();
+
   document.getElementById("wa").value = p.wa || "PDD";
   document.getElementById("pm").value = p.pm || (st && st.payoutMethod) || "FPS";
   document.getElementById("remark").value = p.remark || "";
@@ -755,6 +848,13 @@ function applyProfileToForm(p, id){
   document.getElementById("sfP_pic").value = p.sfP_pic !== undefined ? p.sfP_pic : 8;
   document.getElementById("sfP_loc").value = p.sfP_loc !== undefined ? p.sfP_loc : 1.5;
   document.getElementById("sfP_pod").value = p.sfP_pod !== undefined ? p.sfP_pod : 2;
+
+  const ms = p.monthSf || {};
+  document.getElementById("mSfDel").value = ms.sfDel || 0;
+  document.getElementById("mSfPic").value = ms.sfPic || 0;
+  document.getElementById("mSfLoc").value = ms.sfLoc || 0;
+  document.getElementById("mSfPod").value = ms.sfPod || 0;
+
   document.getElementById("lp").value = p.lp || 0;
   document.getElementById("la").value = p.la || 0;
   document.getElementById("ld").value = p.ld || 0;
@@ -771,13 +871,10 @@ function applyProfileToForm(p, id){
   document.getElementById("daysCountText").innerText = String(diff);
 
   const srcRows = Array.isArray(p.dayRows) ? p.dayRows : (Array.isArray(p.rows) ? p.rows : []);
-  dayRows = [];
-  for(let i=0; i<diff; i++){
-    const dt = new Date(s.getFullYear(), s.getMonth(), s.getDate() + i);
-    const r = srcRows[i] || {};
-    dayRows.push({
-      m: r.m || (dt.getMonth() + 1),
-      d: r.d || dt.getDate(),
+  if(srcRows.length >= diff){
+    dayRows = srcRows.map(r=>({
+      m: r.m || (s.getMonth() + 1),
+      d: r.d || s.getDate(),
       dayArea: r.dayArea || p.wa || "PDD",
       unit: r.unit || "計件",
       price: r.price !== undefined ? r.price : (p.defPrice || 4),
@@ -786,7 +883,25 @@ function applyProfileToForm(p, id){
       sfPic: r.sfPic || 0,
       sfLoc: r.sfLoc || 0,
       sfPod: r.sfPod || 0
-    });
+    }));
+  } else {
+    dayRows = [];
+    for(let i=0; i<diff; i++){
+      const dt = new Date(s.getFullYear(), s.getMonth(), s.getDate() + i);
+      const r = srcRows[i] || {};
+      dayRows.push({
+        m: r.m || (dt.getMonth() + 1),
+        d: r.d || dt.getDate(),
+        dayArea: r.dayArea || p.wa || "PDD",
+        unit: r.unit || "計件",
+        price: r.price !== undefined ? r.price : (p.defPrice || 4),
+        qty: r.qty || 0,
+        sfDel: r.sfDel || 0,
+        sfPic: r.sfPic || 0,
+        sfLoc: r.sfLoc || 0,
+        sfPod: r.sfPod || 0
+      });
+    }
   }
 
   if(p.afterLoanBal !== undefined) document.getElementById("afterLoanBal").value = p.afterLoanBal;
@@ -795,6 +910,12 @@ function applyProfileToForm(p, id){
   photo1DataUrl = p.photo1 || p.pic1 || "";
   photo2DataUrl = p.photo2 || p.pic2 || "";
   renderPhotoSlots();
+
+  settleMode = (p.settleMode === "monthly") ? "monthly" : "daily";
+  document.getElementById("btnModeDaily").classList.toggle("active", settleMode === "daily");
+  document.getElementById("btnModeMonth").classList.toggle("active", settleMode === "monthly");
+  document.getElementById("monthlySummaryCard").style.display = (settleMode === "monthly") ? "block" : "none";
+  document.getElementById("daysContainer").style.display = (settleMode === "daily") ? "block" : "none";
 
   renderDays();
   restoreCanvasImg("sigWorker", p.sigWorker || p.workerSig || "");
@@ -827,10 +948,11 @@ function renderSavedSlips(){
   box.innerHTML = savedSlips.map(s=>{
     const st = (s.payStatus === "步兵已確認") ? "步兵已確認" : "處理中";
     const badgeCls = st === "步兵已確認" ? "st-ok" : "st-proc";
+    const modeTag = (s.settleMode === "monthly") ? "整月結算" : "逐日結算";
     return `
       <div class="hist-item">
         <div>
-          <strong>${s.wName||"未填姓名"}</strong> ・ <span style="color:#475569">${s.m1||""}/${s.d1||""} ~ ${s.m2||""}/${s.d2||""}</span> <span class="st-badge ${badgeCls}">${st}</span>
+          <strong>${s.wName||"未填姓名"}</strong> ・ <span style="color:#475569">${s.m1||""}/${s.d1||""} ~ ${s.m2||""}/${s.d2||""}</span> <span class="st-badge ${badgeCls}">${st}</span> <span class="st-badge st-proc">${modeTag}</span>
           <div style="font-size:11px;color:#64748b;margin-top:2px">實付：<strong style="color:#059669">$${(+s.grandTotal||0).toFixed(2)}</strong> ・ 借糧後餘額：$${(+s.afterLoanBal||0).toFixed(2)} ・ 支付：${s.pm||""}${s.payoutAcct?` (${s.payoutAcct})`:""}</div>
         </div>
         <div style="display:flex;gap:6px">
@@ -851,11 +973,11 @@ function exportJsonFile(){
 }
 
 function exportCsvFile(){
-  const headers = ["步兵姓名","身份證號碼","工資狀態","開始日期","結束日期","預設區域","支付方式","出糧戶口","原本借糧","今次借糧","借糧扣除","借糧後餘額","車津","Bonus","罰款","基本服務費","實付總額","備註"];
+  const headers = ["步兵姓名","身份證號碼","工資狀態","結算模式","開始日期","結束日期","預設區域","支付方式","出糧戶口","原本借糧","今次借糧","借糧扣除","借糧後餘額","車津","Bonus","罰款","基本服務費","實付總額","備註"];
   const lines = [headers.join(",")];
   savedSlips.forEach(s=>{
     const vals = [
-      s.wName||"", s.hkid||"", s.payStatus||"處理中", s.dStart||"", s.dEnd||"", s.wa||"", s.pm||"", s.payoutAcct||"",
+      s.wName||"", s.hkid||"", s.payStatus||"處理中", s.settleMode==="monthly"?"整月結算":"逐日結算", s.dStart||"", s.dEnd||"", s.wa||"", s.pm||"", s.payoutAcct||"",
       (+s.lp||0).toFixed(2), (+s.la||0).toFixed(2), (+s.ld||0).toFixed(2), (+s.afterLoanBal||0).toFixed(2),
       (+s.tr||0).toFixed(2), (+s.bn||0).toFixed(2), (+s.fa||0).toFixed(2),
       (+s.basicSum||0).toFixed(2), (+s.grandTotal||0).toFixed(2), (s.remark||"").replace(/,/g," ")
@@ -880,7 +1002,7 @@ function importBackupFile(file){
       if(Array.isArray(parsed)){
         parsed.forEach((item,idx)=>{
           upsertStaffInfo(item);
-          if(item && (item.grandTotal !== undefined || item.dayRows || item.dStart || item.rows)){
+          if(item && (item.grandTotal !== undefined || item.dayRows || item.dStart || item.rows || item.monthSf)){
             list.push(Object.assign({ id:"imp_"+Date.now()+"_"+idx }, item));
           }
         });
