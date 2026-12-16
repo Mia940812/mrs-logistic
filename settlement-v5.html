@@ -189,7 +189,7 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
     <div class="f"><label>派件單價 ($)</label><input type="number" step="0.1" id="sfP_del" value="8" onchange="syncSfRatesToRows()"></div>
     <div class="f"><label>收件單價 ($)</label><input type="number" step="0.1" id="sfP_pic" value="8" onchange="syncSfRatesToRows()"></div>
     <div class="f"><label>智能櫃單價 ($)</label><input type="number" step="0.1" id="sfP_loc" value="1.5" onchange="syncSfRatesToRows()"></div>
-    <div class="f"><label>簽單發還單價 ($)</label><input type="number" step="0.1" id="sfP_pod" value="2" onchange="syncSfRatesToRows()"></div>
+    <div class="f"><label>簽單返還單價 ($)</label><input type="number" step="0.1" id="sfP_pod" value="2" onchange="syncSfRatesToRows()"></div>
   </div>
 
   <div id="daysContainer"></div>
@@ -295,7 +295,7 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
 <script>
 const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 const SLIP_KEY = "kms_settlement_slips_v5";
-const RESET_FLAG_KEY = "kms_settlement_reset_20261213_v5";
+const RESET_FLAG_KEY = "kms_settlement_reset_20261213_v7";
 
 const MIA_SIG_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420">
   <path d="M92 385 C155 340, 225 280, 345 148 C356 136, 362 145, 355 170 C342 215, 336 255, 342 272 C348 286, 362 275, 376 248 C392 216, 405 190, 412 192 C417 194, 410 228, 412 248 C414 264, 426 264, 444 236 C468 198, 502 142, 536 92 C542 84, 546 92, 534 128 C514 188, 496 244, 504 260 C512 274, 536 256, 562 226 C586 198, 608 176, 616 180 C622 183, 610 218, 612 242 C614 260, 628 264, 652 242 C682 214, 718 182, 742 178 C762 175, 768 194, 752 218 C734 244, 704 264, 684 258 C668 253, 672 230, 694 216" fill="none" stroke="#111827" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
@@ -472,19 +472,24 @@ function syncSfRatesToRows(){
 
 function calcSingleDayAmount(r){
   if(r.unit === "休息") return 0;
+  const rDel = +document.getElementById("sfP_del").value || 0;
+  const rPic = +document.getElementById("sfP_pic").value || 0;
+  const rLoc = +document.getElementById("sfP_loc").value || 0;
+  const rPod = +document.getElementById("sfP_pod").value || 0;
+  const sfAmt = (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
+
+  if(r.unit === "由1號-月尾 簽"){
+    return sfAmt;
+  }
   if(r.unit === "日薪" || r.unit === "實習" || r.unit === "試工"){
     return (+r.qty || 0) * (+r.price || 0);
   }
   const pddPrice = +r.price || 0;
   const pddQty = +r.qty || 0;
-  const rDel = +document.getElementById("sfP_del").value || 0;
-  const rPic = +document.getElementById("sfP_pic").value || 0;
-  const rLoc = +document.getElementById("sfP_loc").value || 0;
-  const rPod = +document.getElementById("sfP_pod").value || 0;
 
   if(r.dayArea === "PDD") return pddQty * pddPrice;
-  if(r.dayArea === "SF") return (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
-  return (pddQty * pddPrice) + (+r.sfDel||0)*rDel + (+r.sfPic||0)*rPic + (+r.sfLoc||0)*rLoc + (+r.sfPod||0)*rPod;
+  if(r.dayArea === "SF") return sfAmt;
+  return (pddQty * pddPrice) + sfAmt;
 }
 
 function renderDays(){
@@ -492,8 +497,9 @@ function renderDays(){
   box.innerHTML = dayRows.map((r, i)=>{
     const amt = calcSingleDayAmount(r);
     const isRest = r.unit === "休息";
-    const showPdd = !isRest && (r.dayArea === "PDD" || r.dayArea === "PDD+SF");
-    const showSf = !isRest && (r.dayArea === "SF" || r.dayArea === "PDD+SF");
+    const isMonthSign = r.unit === "由1號-月尾 簽";
+    const showPdd = !isRest && !isMonthSign && (r.dayArea === "PDD" || r.dayArea === "PDD+SF");
+    const showSf = !isRest && (isMonthSign || r.dayArea === "SF" || r.dayArea === "PDD+SF");
     const pddSub = ((+r.qty||0) * (+r.price||0)).toFixed(2);
     const rDel = +document.getElementById("sfP_del").value || 0;
     const rPic = +document.getElementById("sfP_pic").value || 0;
@@ -517,11 +523,11 @@ function renderDays(){
       if(showSf){
         bodyHtml += `
           <div class="sf-grid">
-            <div class="tag-sf">SF</div>
+            <div class="tag-sf">${isMonthSign ? "月結" : "SF"}</div>
             <div><div class="mini-lbl">派件</div><input type="number" step="0.1" value="${r.sfDel||0}" onchange="dayRows[${i}].sfDel=+this.value;renderDays()"></div>
             <div><div class="mini-lbl">收件</div><input type="number" step="0.1" value="${r.sfPic||0}" onchange="dayRows[${i}].sfPic=+this.value;renderDays()"></div>
             <div><div class="mini-lbl">智能櫃</div><input type="number" step="0.1" value="${r.sfLoc||0}" onchange="dayRows[${i}].sfLoc=+this.value;renderDays()"></div>
-            <div><div class="mini-lbl">簽單發還</div><input type="number" step="0.1" value="${r.sfPod||0}" onchange="dayRows[${i}].sfPod=+this.value;renderDays()"></div>
+            <div><div class="mini-lbl">簽單返還</div><input type="number" step="0.1" value="${r.sfPod||0}" onchange="dayRows[${i}].sfPod=+this.value;renderDays()"></div>
             <div><div class="mini-lbl">SF小計 ($)</div><input type="text" class="sub-input" readonly value="${sfSub}"></div>
           </div>`;
       }
@@ -539,6 +545,7 @@ function renderDays(){
             </select>
             <select onchange="dayRows[${i}].unit=this.value;renderDays()">
               <option value="計件"${r.unit==="計件"?" selected":""}>計件</option>
+              <option value="由1號-月尾 簽"${r.unit==="由1號-月尾 簽"?" selected":""}>由1號-月尾 簽</option>
               <option value="休息"${r.unit==="休息"?" selected":""}>休息</option>
               <option value="日薪"${r.unit==="日薪"?" selected":""}>日薪</option>
               <option value="實習"${r.unit==="實習"?" selected":""}>實習</option>
@@ -576,12 +583,13 @@ function calcTotal(){
     const amt = calcSingleDayAmount(r);
     basicSum += amt;
     if(r.unit === "休息") return;
-    if(r.dayArea === "PDD" || r.dayArea === "PDD+SF"){
+    const isMonthSign = r.unit === "由1號-月尾 簽";
+    if(!isMonthSign && (r.dayArea === "PDD" || r.dayArea === "PDD+SF")){
       const q = +r.qty || 0;
       pddQtySum += q;
       pddAmtSum += q * (+r.price || 0);
     }
-    if(r.dayArea === "SF" || r.dayArea === "PDD+SF"){
+    if(isMonthSign || r.dayArea === "SF" || r.dayArea === "PDD+SF"){
       sfDelSum += +r.sfDel || 0;
       sfPicSum += +r.sfPic || 0;
       sfLocSum += +r.sfLoc || 0;
