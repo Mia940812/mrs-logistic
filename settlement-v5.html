@@ -74,13 +74,57 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
 .st-proc{background:#fef3c7;color:#92400e}
 .st-ok{background:#dcfce7;color:#166534}
 
-@media print{.nav,.no-print,.io-bar,.hist-sec{display:none!important}body{background:#fff;padding:0}.wrap{box-shadow:none;padding:0}}
+/* 圖1 版圖：結算單生成預覽與列印版面 */
+.doc-preview-sec{margin-top:16px;border:1px solid #cbd5e1;border-radius:10px;padding:16px;background:#f8fafc}
+.doc-sheet{max-width:794px;margin:0 auto;background:#fff;padding:32px 36px;border:1px solid #e2e8f0;border-radius:6px;color:#111827;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.doc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:24px}
+.doc-brand-title{font-size:18px;font-weight:800;color:#111827;line-height:1.3}
+.doc-brand-sub{font-size:12px;color:#4b5563;margin-top:4px;line-height:1.5}
+.doc-logo-box{width:128px;height:76px;border:1px solid #e5e7eb;border-radius:6px;background:#f8fafc;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:4px}
+.doc-logo-box img{max-width:100%;max-height:100%;object-fit:contain}
+.doc-meta-strip{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:14px 4px;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb;margin-bottom:18px;flex-wrap:wrap}
+.doc-worker-lbl{font-size:11px;color:#6b7280;margin-bottom:4px}
+.doc-worker-name{font-size:17px;font-weight:800;color:#111827}
+.doc-worker-sub{font-size:12px;color:#4b5563;margin-top:3px}
+.doc-right-meta{text-align:right;font-size:12px;color:#374151;line-height:1.75}
+.doc-right-meta strong{color:#111827}
+.doc-tbl{width:100%;border-collapse:collapse;margin-bottom:18px}
+.doc-tbl th{font-size:11px;font-weight:700;color:#4b5563;text-align:left;padding:8px 6px;border-bottom:1px solid #d1d5db;background:#f9fafb}
+.doc-tbl th.num,.doc-tbl td.num{text-align:right}
+.doc-tbl td{padding:10px 6px;border-bottom:1px solid #f1f5f9;vertical-align:top;font-size:12px}
+.doc-item-main{font-weight:700;color:#111827;font-size:12.5px}
+.doc-item-sub{font-size:11px;color:#6b7280;margin-top:2px;line-height:1.45}
+.doc-sum-wrap{display:flex;justify-content:flex-end;margin-bottom:22px}
+.doc-sum-box{width:310px;max-width:100%;font-size:12px}
+.doc-sum-row{display:flex;justify-content:space-between;padding:5px 0;color:#374151}
+.doc-sum-row.due{border-top:1px solid #d1d5db;margin-top:6px;padding-top:10px;font-size:15px;font-weight:800;color:#111827}
+.doc-pay-note{font-size:11.5px;color:#374151;margin-bottom:24px;line-height:1.6}
+.doc-disclaimer{font-size:11px;color:#4b5563;border-top:1px solid #e5e7eb;padding-top:10px;margin-bottom:18px}
+.doc-sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:end}
+.doc-sig-col{text-align:center}
+.doc-sig-role{font-size:12px;font-weight:700;color:#111827;margin-bottom:6px}
+.doc-sig-img-box{height:68px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.doc-sig-img-box img{max-height:66px;max-width:190px;object-fit:contain}
+.doc-sig-date{font-size:11px;color:#4b5563}
+.doc-extra-pics{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;padding-top:14px;border-top:1px dashed #cbd5e1}
+.doc-extra-slot{border:1px solid #e5e7eb;border-radius:6px;padding:8px;text-align:center;background:#fafafa}
+.doc-extra-slot img{max-width:100%;max-height:200px;object-fit:contain;margin-top:6px}
+
+@media print{
+  .nav,.no-print,.io-bar,.hist-sec,.edit-only-sec{display:none!important}
+  body{background:#fff;padding:0}
+  .wrap{box-shadow:none;padding:0;max-width:none}
+  .doc-preview-sec{border:none;padding:0;margin:0;background:#fff}
+  .doc-sheet{border:none;box-shadow:none;padding:12px 18px;max-width:none}
+}
 @media(max-width:720px){
   .pdd-grid{grid-template-columns:1fr 1fr 1fr}
   .pdd-grid .tag-pdd{grid-column:1 / -1;text-align:left;padding:3px 8px}
   .sf-grid{grid-template-columns:1fr 1fr}
   .sf-grid .tag-sf{grid-column:1 / -1;text-align:left;padding:3px 8px}
-  .loan-grid,.adj-grid,.sig-wrap,.pic2-wrap{grid-template-columns:1fr}
+  .loan-grid,.adj-grid,.sig-wrap,.pic2-wrap,.doc-sig-grid,.doc-extra-pics{grid-template-columns:1fr}
+  .doc-sheet{padding:18px 14px}
+  .doc-right-meta{text-align:left}
 }
 </style>
 </head>
@@ -97,18 +141,20 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
     <span class="chip" id="userBadge">👤 Mia 管理員</span>
   </div>
 
-  <div class="hd">
+  <div class="hd no-print">
     <div class="co-en">Ming Yeung logistics Company Limited</div>
     <div class="co-zh">物流外包合約服務費結算單</div>
-    <div class="no-print" style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+    <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
       <button type="button" class="btn btn-amber" onclick="saveSettlementRecord()">💾 儲存此糧單</button>
-      <button type="button" class="btn btn-green" onclick="window.print()">🖨️ 列印 / 存 PDF</button>
+      <button type="button" class="btn btn-out" onclick="refreshDocPreview();document.getElementById('docPreviewSec').scrollIntoView({behavior:'smooth'})">📄 更新結算單版面</button>
+      <button type="button" class="btn btn-green" onclick="refreshDocPreview();window.print()">🖨️ 列印 / 存 PDF</button>
     </div>
   </div>
 
   <div class="io-bar no-print">
     <span id="ioSummary" style="font-size:12px;font-weight:700;color:#1e3a8a">📂 支援匯出檔案留底及匯入備份檔</span>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="btn btn-out" onclick="reloadAllRecords(true)">🔄 重新載入紀錄</button>
       <button type="button" class="btn btn-out" onclick="exportJsonFile()">📤 匯出備份檔 (.json)</button>
       <button type="button" class="btn btn-out" onclick="exportCsvFile()">📊 匯出報表 (.csv)</button>
       <label class="btn btn-green" style="cursor:pointer;margin:0">
@@ -118,207 +164,289 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
     </div>
   </div>
 
-  <div class="top-box">
-    <div class="f">
-      <label>結算開始日期</label>
-      <div class="date-row">
-        <select id="y1" onchange="rebuildDaysFromDates()"><option value="2026">2026年</option><option value="2027">2027年</option></select>
-        <select id="m1" onchange="rebuildDaysFromDates()"></select>
-        <select id="d1" onchange="rebuildDaysFromDates()"></select>
+  <div class="edit-only-sec">
+    <div class="top-box">
+      <div class="f">
+        <label>結算開始日期</label>
+        <div class="date-row">
+          <select id="y1" onchange="rebuildDaysFromDates()"><option value="2026">2026年</option><option value="2027">2027年</option></select>
+          <select id="m1" onchange="rebuildDaysFromDates()"></select>
+          <select id="d1" onchange="rebuildDaysFromDates()"></select>
+        </div>
       </div>
-    </div>
 
-    <div class="f">
-      <label>結算結束日期</label>
-      <div class="end-row">
-        <select id="y2" onchange="rebuildDaysFromDates()"><option value="2026">2026年</option><option value="2027">2027年</option></select>
-        <select id="m2" onchange="rebuildDaysFromDates()"></select>
-        <select id="d2" onchange="rebuildDaysFromDates()"></select>
-        <div class="days-pill">共 <span id="daysCountText">7</span> 日</div>
+      <div class="f">
+        <label>結算結束日期</label>
+        <div class="end-row">
+          <select id="y2" onchange="rebuildDaysFromDates()"><option value="2026">2026年</option><option value="2027">2027年</option></select>
+          <select id="m2" onchange="rebuildDaysFromDates()"></select>
+          <select id="d2" onchange="rebuildDaysFromDates()"></select>
+          <div class="days-pill">共 <span id="daysCountText">7</span> 日</div>
+        </div>
       </div>
-    </div>
 
-    <div class="f">
-      <label>步兵 / 收款人姓名</label>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <select id="wNameSelect" style="flex:1;min-width:180px" onchange="onWorkerDropdownChange()">
-          <option value="">-- 請揀已存步兵 --</option>
+      <div class="f">
+        <label>步兵 / 收款人姓名</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <select id="wNameSelect" style="flex:1;min-width:180px" onchange="onWorkerDropdownChange()">
+            <option value="">-- 請揀已存步兵 --</option>
+          </select>
+          <input type="text" id="wn" placeholder="或直接輸入步兵姓名" style="flex:1;min-width:180px" onchange="syncWorkerFromCustom()">
+        </div>
+      </div>
+
+      <div class="f">
+        <label>身份證號碼</label>
+        <input type="text" id="hkid" placeholder="例如：A123456(7)">
+      </div>
+
+      <div class="f">
+        <label>支付方式</label>
+        <select id="pm">
+          <option value="FPS">FPS</option>
+          <option value="銀行轉賬">銀行轉賬</option>
+          <option value="現金">現金</option>
+          <option value="Alipay">Alipay</option>
         </select>
-        <input type="text" id="wn" placeholder="或直接輸入步兵姓名" style="flex:1;min-width:180px" onchange="syncWorkerFromCustom()">
+      </div>
+
+      <div class="f">
+        <label>出糧戶口</label>
+        <input type="text" id="payoutAcct" placeholder="例如：FPS 電話 / 電郵 / 銀行戶口號碼">
+      </div>
+
+      <div class="f">
+        <label>預設工作區域</label>
+        <select id="wa" onchange="applyDefaultArea()">
+          <option value="PDD">PDD</option>
+          <option value="SF">SF</option>
+          <option value="PDD+SF">PDD+SF</option>
+        </select>
+      </div>
+
+      <div class="f">
+        <label>工資狀態</label>
+        <select id="payStatus">
+          <option value="處理中">處理中</option>
+          <option value="步兵已確認">步兵已確認</option>
+        </select>
+      </div>
+
+      <div class="f">
+        <label>備註</label>
+        <input type="text" id="remark" placeholder="例如：ID: Z083135(3)">
       </div>
     </div>
 
-    <div class="f">
-      <label>身份證號碼</label>
-      <input type="text" id="hkid" placeholder="例如：A123456(7)">
+    <div class="sec-banner">
+      <span>一、基本服務費計算</span>
     </div>
 
-    <div class="f">
-      <label>支付方式</label>
-      <select id="pm">
-        <option value="FPS">FPS</option>
-        <option value="銀行轉賬">銀行轉賬</option>
-        <option value="現金">現金</option>
-        <option value="Alipay">Alipay</option>
-      </select>
+    <div class="mode-bar no-print">
+      <button type="button" class="mode-btn active" id="btnModeDaily" onclick="setSettleMode('daily')">📅 逐日結算（可新增同日項目）</button>
+      <button type="button" class="mode-btn" id="btnModeMonth" onclick="setSettleMode('monthly')">🗓️ 每月整月總數結算</button>
     </div>
 
-    <div class="f">
-      <label>出糧戶口</label>
-      <input type="text" id="payoutAcct" placeholder="例如：FPS 電話 / 電郵 / 銀行戶口號碼">
+    <div class="sf-rate-box">
+      <div class="sf-rate-title">SF 服務項目單價設定（輸入後自動套用至所有 SF 項目）：</div>
+      <div class="f"><label>派件單價 ($)</label><input type="number" step="0.1" id="sfP_del" value="8" onchange="syncSfRatesToRows()"></div>
+      <div class="f"><label>收件單價 ($)</label><input type="number" step="0.1" id="sfP_pic" value="8" onchange="syncSfRatesToRows()"></div>
+      <div class="f"><label>智能櫃單價 ($)</label><input type="number" step="0.1" id="sfP_loc" value="1.5" onchange="syncSfRatesToRows()"></div>
+      <div class="f"><label>簽單返還單價 ($)</label><input type="number" step="0.1" id="sfP_pod" value="2" onchange="syncSfRatesToRows()"></div>
     </div>
 
-    <div class="f">
-      <label>預設工作區域</label>
-      <select id="wa" onchange="applyDefaultArea()">
-        <option value="PDD">PDD</option>
-        <option value="SF">SF</option>
-        <option value="PDD+SF">PDD+SF</option>
-      </select>
-    </div>
-
-    <div class="f">
-      <label>工資狀態</label>
-      <select id="payStatus">
-        <option value="處理中">處理中</option>
-        <option value="步兵已確認">步兵已確認</option>
-      </select>
-    </div>
-
-    <div class="f">
-      <label>備註</label>
-      <input type="text" id="remark" placeholder="例如：ID: Z083135(3)">
-    </div>
-  </div>
-
-  <div class="sec-banner">
-    <span>一、基本服務費計算</span>
-  </div>
-
-  <div class="mode-bar no-print">
-    <button type="button" class="mode-btn active" id="btnModeDaily" onclick="setSettleMode('daily')">📅 逐日結算（可新增同日項目）</button>
-    <button type="button" class="mode-btn" id="btnModeMonth" onclick="setSettleMode('monthly')">🗓️ 每月整月總數結算</button>
-  </div>
-
-  <div class="sf-rate-box">
-    <div class="sf-rate-title">SF 服務項目單價設定（輸入後自動套用至所有 SF 項目）：</div>
-    <div class="f"><label>派件單價 ($)</label><input type="number" step="0.1" id="sfP_del" value="8" onchange="syncSfRatesToRows()"></div>
-    <div class="f"><label>收件單價 ($)</label><input type="number" step="0.1" id="sfP_pic" value="8" onchange="syncSfRatesToRows()"></div>
-    <div class="f"><label>智能櫃單價 ($)</label><input type="number" step="0.1" id="sfP_loc" value="1.5" onchange="syncSfRatesToRows()"></div>
-    <div class="f"><label>簽單返還單價 ($)</label><input type="number" step="0.1" id="sfP_pod" value="2" onchange="syncSfRatesToRows()"></div>
-  </div>
-
-  <div id="monthlySummaryCard" class="month-card" style="display:none">
-    <div class="month-hd">
-      <div class="month-range" id="monthRangeLabel">整月總數結算（1/11/2026 - 30/11/2026）</div>
-      <div class="month-amt" id="monthTotalAmt">$0.00</div>
-    </div>
-    <div class="sf-grid">
-      <div class="tag-sf">整月</div>
-      <div><div class="mini-lbl">派件</div><input type="number" step="0.1" id="mSfDel" value="0" onchange="calcTotal()"></div>
-      <div><div class="mini-lbl">收件</div><input type="number" step="0.1" id="mSfPic" value="0" onchange="calcTotal()"></div>
-      <div><div class="mini-lbl">智能櫃</div><input type="number" step="0.1" id="mSfLoc" value="0" onchange="calcTotal()"></div>
-      <div><div class="mini-lbl">簽單返還</div><input type="number" step="0.1" id="mSfPod" value="0" onchange="calcTotal()"></div>
-      <div><div class="mini-lbl">整月票價小計 ($)</div><input type="text" class="sub-input" id="mSfSub" readonly value="0.00"></div>
-    </div>
-  </div>
-
-  <div id="daysContainer"></div>
-
-  <div class="sum-bar" id="basicSummaryBar">
-    <div>PDD合計: 0件 ($0.00) | SF合計: 派0 / 收0 / 櫃0 / 簽0 ($0.00)</div>
-    <div>基本服務費合計: $0.00</div>
-  </div>
-
-  <div class="loan-grid">
-    <div class="f">
-      <label style="color:#92400e">原本借糧金額 ($)</label>
-      <input type="number" step="0.1" id="lp" value="0" onchange="recalcLoanBalance()">
-    </div>
-    <div class="f">
-      <label style="color:#92400e">今次借糧 ($)</label>
-      <input type="number" step="0.1" id="la" value="0" onchange="recalcLoanBalance();calcTotal()">
-    </div>
-    <div class="f">
-      <label style="color:#92400e">借糧後餘額 ($)</label>
-      <input type="number" step="0.1" id="afterLoanBal" value="0" onchange="calcTotal()">
-    </div>
-  </div>
-
-  <div class="adj-grid">
-    <div class="adj-box">
-      <div class="f"><label>車津 ($)</label><input type="number" step="0.1" id="tr" value="0" onchange="calcTotal()"></div>
-      <div class="f" style="margin-top:8px"><label>Bonus ($)</label><input type="number" step="0.1" id="bn" value="0" onchange="calcTotal()"></div>
-    </div>
-    <div class="adj-box">
-      <div class="f"><label>罰款金額 ($)</label><input type="number" step="0.1" id="fa" value="0" onchange="calcTotal()"></div>
-      <div class="f" style="margin-top:8px"><label>違規原因備註</label><input type="text" id="fineReason" placeholder="如違規請填原因"></div>
-    </div>
-    <div class="adj-box">
-      <div class="f"><label>借糧扣除 ($)</label><input type="number" step="0.1" id="ld" value="0" onchange="recalcLoanBalance();calcTotal()"></div>
-      <div class="f" style="margin-top:8px"><label>其他扣除 ($)</label><input type="number" step="0.1" id="od" value="0" onchange="calcTotal()"></div>
-    </div>
-  </div>
-
-  <div class="tot-box">
-    <div>基本服務費合計：<strong id="basicTotalText">$0.00</strong></div>
-    <div style="font-size:18px;color:#059669">實付服務費總額：<strong id="grandTotalText">$0.00</strong></div>
-  </div>
-
-  <div class="sig-wrap">
-    <div>
-      <div style="font-size:12px;font-weight:700;margin-bottom:4px">外包步兵簽署 / 確認（可手寫）</div>
-      <canvas class="sig" id="sigWorker"></canvas>
-      <div class="no-print" style="margin-top:4px">
-        <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="clearSig('sigWorker')">清除簽名</button>
+    <div id="monthlySummaryCard" class="month-card" style="display:none">
+      <div class="month-hd">
+        <div class="month-range" id="monthRangeLabel">整月總數結算（1/11/2026 - 30/11/2026）</div>
+        <div class="month-amt" id="monthTotalAmt">$0.00</div>
+      </div>
+      <div class="sf-grid">
+        <div class="tag-sf">整月</div>
+        <div><div class="mini-lbl">派件</div><input type="number" step="0.1" id="mSfDel" value="0" onchange="calcTotal()"></div>
+        <div><div class="mini-lbl">收件</div><input type="number" step="0.1" id="mSfPic" value="0" onchange="calcTotal()"></div>
+        <div><div class="mini-lbl">智能櫃</div><input type="number" step="0.1" id="mSfLoc" value="0" onchange="calcTotal()"></div>
+        <div><div class="mini-lbl">簽單返還</div><input type="number" step="0.1" id="mSfPod" value="0" onchange="calcTotal()"></div>
+        <div><div class="mini-lbl">整月票價小計 ($)</div><input type="text" class="sub-input" id="mSfSub" readonly value="0.00"></div>
       </div>
     </div>
-    <div>
-      <div style="font-size:12px;font-weight:700;margin-bottom:4px">Ming Yeung Logistics 核實簽署</div>
-      <canvas class="sig" id="sigAdmin"></canvas>
-      <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
-        <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="loadMiaSignature()">復原 Mia 簽名</button>
-        <label class="btn btn-out" style="padding:4px 9px;font-size:11px;cursor:pointer;margin:0">
-          🖼️ 上傳其他簽名圖
-          <input type="file" accept="image/*" style="display:none" onchange="uploadAdminSigImage(this.files[0]);this.value=''">
-        </label>
-        <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="clearSig('sigAdmin')">清除</button>
+
+    <div id="daysContainer"></div>
+
+    <div class="sum-bar" id="basicSummaryBar">
+      <div>PDD合計: 0件 ($0.00) | SF合計: 派0 / 收0 / 櫃0 / 簽0 ($0.00)</div>
+      <div>基本服務費合計: $0.00</div>
+    </div>
+
+    <div class="loan-grid">
+      <div class="f">
+        <label style="color:#92400e">原本借糧金額 ($)</label>
+        <input type="number" step="0.1" id="lp" value="0" onchange="recalcLoanBalance()">
+      </div>
+      <div class="f">
+        <label style="color:#92400e">今次借糧 ($)</label>
+        <input type="number" step="0.1" id="la" value="0" onchange="recalcLoanBalance();calcTotal()">
+      </div>
+      <div class="f">
+        <label style="color:#92400e">借糧後餘額 ($)</label>
+        <input type="number" step="0.1" id="afterLoanBal" value="0" onchange="calcTotal()">
       </div>
     </div>
-  </div>
 
-  <div class="pic2-wrap">
-    <div class="pic2-box">
-      <div class="pic2-hd">
-        <span class="pic2-title">圖1</span>
-        <div class="no-print" style="display:flex;gap:6px">
-          <label class="btn btn-out" style="padding:4px 9px;font-size:11px;cursor:pointer;margin:0">
-            📷 選取／拍照
-            <input type="file" accept="image/*" style="display:none" onchange="uploadSlotPhoto(1, this.files[0]);this.value=''">
-          </label>
-          <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="clearSlotPhoto(1)">清除</button>
+    <div class="adj-grid">
+      <div class="adj-box">
+        <div class="f"><label>車津 ($)</label><input type="number" step="0.1" id="tr" value="0" onchange="calcTotal()"></div>
+        <div class="f" style="margin-top:8px"><label>Bonus ($)</label><input type="number" step="0.1" id="bn" value="0" onchange="calcTotal()"></div>
+      </div>
+      <div class="adj-box">
+        <div class="f"><label>罰款金額 ($)</label><input type="number" step="0.1" id="fa" value="0" onchange="calcTotal()"></div>
+        <div class="f" style="margin-top:8px"><label>違規原因備註</label><input type="text" id="fineReason" placeholder="如違規請填原因"></div>
+      </div>
+      <div class="adj-box">
+        <div class="f"><label>借糧扣除 ($)</label><input type="number" step="0.1" id="ld" value="0" onchange="recalcLoanBalance();calcTotal()"></div>
+        <div class="f" style="margin-top:8px"><label>其他扣除 ($)</label><input type="number" step="0.1" id="od" value="0" onchange="calcTotal()"></div>
+      </div>
+    </div>
+
+    <div class="tot-box">
+      <div>基本服務費合計：<strong id="basicTotalText">$0.00</strong></div>
+      <div style="font-size:18px;color:#059669">實付服務費總額：<strong id="grandTotalText">$0.00</strong></div>
+    </div>
+
+    <div class="sig-wrap">
+      <div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:4px">外包步兵簽署 / 確認（可手寫）</div>
+        <canvas class="sig" id="sigWorker"></canvas>
+        <div class="no-print" style="margin-top:4px">
+          <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="clearSig('sigWorker')">清除簽名</button>
         </div>
       </div>
-      <div class="pic2-slot" id="pic1Slot">未有圖片（圖1）</div>
-    </div>
-
-    <div class="pic2-box">
-      <div class="pic2-hd">
-        <span class="pic2-title">圖2</span>
-        <div class="no-print" style="display:flex;gap:6px">
+      <div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:4px">Ming Yeung Logistics 核實簽署</div>
+        <canvas class="sig" id="sigAdmin"></canvas>
+        <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+          <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="loadMiaSignature()">復原 Mia 簽名</button>
           <label class="btn btn-out" style="padding:4px 9px;font-size:11px;cursor:pointer;margin:0">
-            📷 選取／拍照
-            <input type="file" accept="image/*" style="display:none" onchange="uploadSlotPhoto(2, this.files[0]);this.value=''">
+            🖼️ 上傳其他簽名圖
+            <input type="file" accept="image/*" style="display:none" onchange="uploadAdminSigImage(this.files[0]);this.value=''">
           </label>
-          <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="clearSlotPhoto(2)">清除</button>
+          <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="clearSig('sigAdmin')">清除</button>
         </div>
       </div>
-      <div class="pic2-slot" id="pic2Slot">未有圖片（圖2）</div>
+    </div>
+
+    <div class="pic2-wrap">
+      <div class="pic2-box">
+        <div class="pic2-hd">
+          <span class="pic2-title">圖1</span>
+          <div class="no-print" style="display:flex;gap:6px">
+            <label class="btn btn-out" style="padding:4px 9px;font-size:11px;cursor:pointer;margin:0">
+              📷 選取／拍照
+              <input type="file" accept="image/*" style="display:none" onchange="uploadSlotPhoto(1, this.files[0]);this.value=''">
+            </label>
+            <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="clearSlotPhoto(1)">清除</button>
+          </div>
+        </div>
+        <div class="pic2-slot" id="pic1Slot">未有圖片（圖1）</div>
+      </div>
+
+      <div class="pic2-box">
+        <div class="pic2-hd">
+          <span class="pic2-title">圖2</span>
+          <div class="no-print" style="display:flex;gap:6px">
+            <label class="btn btn-out" style="padding:4px 9px;font-size:11px;cursor:pointer;margin:0">
+              📷 選取／拍照
+              <input type="file" accept="image/*" style="display:none" onchange="uploadSlotPhoto(2, this.files[0]);this.value=''">
+            </label>
+            <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="clearSlotPhoto(2)">清除</button>
+          </div>
+        </div>
+        <div class="pic2-slot" id="pic2Slot">未有圖片（圖2）</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 生成出來的結算單版面（套用圖1版圖、圖2公司標誌、圖3簽名及程式資料） -->
+  <div class="doc-preview-sec" id="docPreviewSec">
+    <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <strong style="font-size:13px;color:#1e3a8a">🧾 結算單生成版面預覽（列印／存 PDF 即以此版面輸出）</strong>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button type="button" class="btn btn-out btn-sm" onclick="refreshDocPreview()">🔄 同步最新資料</button>
+        <button type="button" class="btn btn-green btn-sm" onclick="refreshDocPreview();window.print()">🖨️ 列印 / 存 PDF</button>
+      </div>
+    </div>
+
+    <div class="doc-sheet" id="docSheet">
+      <div class="doc-top">
+        <div>
+          <div class="doc-brand-title">Ming Yeung logistics Company Limited</div>
+          <div class="doc-brand-sub">物流外包合約服務費結算單<br>KMS Logistics 合約結算紀錄</div>
+        </div>
+        <div class="doc-logo-box">
+          <img id="docCompanyLogo" alt="公司標誌">
+        </div>
+      </div>
+
+      <div class="doc-meta-strip">
+        <div>
+          <div class="doc-worker-lbl">步兵 / 收款人姓名</div>
+          <div class="doc-worker-name" id="docWorkerName">未填寫</div>
+          <div class="doc-worker-sub" id="docWorkerSub">身份證：— ・ 結算時段：—</div>
+        </div>
+        <div class="doc-right-meta">
+          <div><strong>結算單編號：</strong><span id="docSlipId">—</span></div>
+          <div><strong>工資狀態：</strong><span id="docPayStatus">處理中</span></div>
+          <div><strong>結算日期：</strong><span id="docIssueDate">—</span></div>
+          <div><strong>工作區域：</strong><span id="docWorkArea">PDD</span></div>
+        </div>
+      </div>
+
+      <table class="doc-tbl">
+        <thead>
+          <tr>
+            <th style="width:48%">明細</th>
+            <th class="num" style="width:17%">票價／單價</th>
+            <th class="num" style="width:17%">派件／票數</th>
+            <th class="num" style="width:18%">總工資</th>
+          </tr>
+        </thead>
+        <tbody id="docItemsBody"></tbody>
+      </table>
+
+      <div class="doc-sum-wrap">
+        <div class="doc-sum-box" id="docSummaryBox"></div>
+      </div>
+
+      <div class="doc-pay-note" id="docPayNote">
+        <strong>付款說明</strong><br>
+        FPS ・ 處理中
+      </div>
+
+      <div class="doc-disclaimer">
+        簽署本文件，即表示雙方同意本文件所敘述的服務費結算明細和條件。
+      </div>
+
+      <div class="doc-sig-grid">
+        <div class="doc-sig-col">
+          <div class="doc-sig-role">Ming Yeung logistics Company Limited</div>
+          <div class="doc-sig-img-box"><img id="docAdminSigImg" alt="管理員簽名"></div>
+          <div class="doc-sig-date" id="docAdminSigDate">—</div>
+        </div>
+        <div class="doc-sig-col">
+          <div class="doc-sig-role" id="docWorkerSigRole">外包步兵簽署</div>
+          <div class="doc-sig-img-box"><img id="docWorkerSigImg" alt="步兵簽名"></div>
+          <div class="doc-sig-date" id="docWorkerSigDate">( &nbsp;&nbsp;&nbsp;&nbsp; / &nbsp;&nbsp;&nbsp;&nbsp; / &nbsp;&nbsp;&nbsp;&nbsp; )</div>
+        </div>
+      </div>
+
+      <div class="doc-extra-pics" id="docExtraPics" style="display:none"></div>
     </div>
   </div>
 
   <div class="hist-sec no-print" style="margin-top:16px;border-top:2px solid #e2e8f0;padding-top:12px">
-    <h3 style="margin:0 0 8px;font-size:15px;color:#1e3a8a">📂 已儲存結算單紀錄（可點「載入修改」）</h3>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+      <h3 style="margin:0;font-size:15px;color:#1e3a8a">📂 已儲存結算單紀錄（可點「載入修改」）</h3>
+      <button type="button" class="btn btn-out btn-sm" onclick="reloadAllRecords(true)">🔄 重新載入紀錄</button>
+    </div>
     <div id="savedSlipsBox"></div>
   </div>
 </div>
@@ -326,8 +454,19 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
 <script>
 const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 const SLIP_KEY = "kms_settlement_slips_v5";
-const RESET_FLAG_KEY = "kms_settlement_reset_20261213_v8";
+const DELETED_IDS_KEY = "kms_settlement_deleted_ids_v1";
 
+/* 圖2：公司標誌 SVG（幾何 M/Y 標誌） */
+const COMPANY_LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 280">
+  <polygon points="100,72 200,122 300,72 318,86 200,146 82,86" fill="#0f172a"/>
+  <polygon points="82,98 158,138 158,216 138,204 138,148 82,118" fill="#0f172a"/>
+  <polygon points="186,144 214,144 214,202 200,210 186,202" fill="#0f172a"/>
+  <polygon points="318,98 242,138 242,216 262,204 262,148 318,118" fill="#0f172a"/>
+  <polygon points="138,214 200,248 262,214 276,226 200,268 124,226" fill="#0f172a"/>
+</svg>`;
+const COMPANY_LOGO_DATA_URL = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(COMPANY_LOGO_SVG);
+
+/* 圖3：Mia 簽名 SVG */
 const MIA_SIG_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 420">
   <path d="M92 385 C155 340, 225 280, 345 148 C356 136, 362 145, 355 170 C342 215, 336 255, 342 272 C348 286, 362 275, 376 248 C392 216, 405 190, 412 192 C417 194, 410 228, 412 248 C414 264, 426 264, 444 236 C468 198, 502 142, 536 92 C542 84, 546 92, 534 128 C514 188, 496 244, 504 260 C512 274, 536 256, 562 226 C586 198, 608 176, 616 180 C622 183, 610 218, 612 242 C614 260, 628 264, 652 242 C682 214, 718 182, 742 178 C762 175, 768 194, 752 218 C734 244, 704 264, 684 258 C668 253, 672 230, 694 216" fill="none" stroke="#111827" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M598 92 C520 56, 405 56, 354 96 C318 124, 336 164, 428 194 C540 230, 652 268, 672 292 C688 312, 658 332, 578 326 C445 316, 265 282, 162 272 C104 266, 74 286, 86 308 C98 328, 152 324, 248 288 C395 232, 575 162, 692 142 C768 130, 818 158, 820 206 C822 254, 772 294, 718 288 C684 284, 676 262, 696 242" fill="none" stroke="#111827" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -345,6 +484,26 @@ let photo2DataUrl = "";
 
 function normalizeNameKey(nm){
   return String(nm || "").trim().replace(/\s+/g, "").toLowerCase();
+}
+
+function getDeletedIds(){
+  try{
+    const arr = JSON.parse(localStorage.getItem(DELETED_IDS_KEY) || "[]");
+    return Array.isArray(arr) ? arr : [];
+  }catch(e){ return []; }
+}
+
+function addDeletedId(id){
+  if(!id) return;
+  const set = new Set(getDeletedIds());
+  set.add(String(id));
+  try{ localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(Array.from(set))); }catch(e){}
+}
+
+function clearDeletedId(id){
+  if(!id) return;
+  const list = getDeletedIds().filter(x=>String(x) !== String(id));
+  try{ localStorage.setItem(DELETED_IDS_KEY, JSON.stringify(list)); }catch(e){}
 }
 
 function upsertStaffInfo(raw){
@@ -379,6 +538,7 @@ function renderPhotoSlots(){
   const s2 = document.getElementById("pic2Slot");
   s1.innerHTML = photo1DataUrl ? `<img src="${photo1DataUrl}" alt="圖1">` : "未有圖片（圖1）";
   s2.innerHTML = photo2DataUrl ? `<img src="${photo2DataUrl}" alt="圖2">` : "未有圖片（圖2）";
+  refreshDocPreview();
 }
 
 function uploadSlotPhoto(slotNum, file){
@@ -696,7 +856,167 @@ function calcTotal(){
 
   document.getElementById("basicTotalText").innerText = "$" + basicSum.toFixed(2);
   document.getElementById("grandTotalText").innerText = "$" + grand.toFixed(2);
+  refreshDocPreview();
   return { basicSum, grand };
+}
+
+function fmtHkd(v){
+  return "HKD" + (+v || 0).toLocaleString("en-US", { minimumFractionDigits:2, maximumFractionDigits:2 });
+}
+
+function refreshDocPreview(){
+  const rDel = +document.getElementById("sfP_del").value || 0;
+  const rPic = +document.getElementById("sfP_pic").value || 0;
+  const rLoc = +document.getElementById("sfP_loc").value || 0;
+  const rPod = +document.getElementById("sfP_pod").value || 0;
+
+  let basicSum = 0;
+  if(settleMode === "monthly"){
+    const mDel = +document.getElementById("mSfDel").value || 0;
+    const mPic = +document.getElementById("mSfPic").value || 0;
+    const mLoc = +document.getElementById("mSfLoc").value || 0;
+    const mPod = +document.getElementById("mSfPod").value || 0;
+    basicSum = mDel*rDel + mPic*rPic + mLoc*rLoc + mPod*rPod;
+  } else {
+    dayRows.forEach(r=>{ basicSum += calcSingleDayAmount(r); });
+  }
+
+  const tr = +document.getElementById("tr").value || 0;
+  const bn = +document.getElementById("bn").value || 0;
+  const fa = +document.getElementById("fa").value || 0;
+  const ld = +document.getElementById("ld").value || 0;
+  const od = +document.getElementById("od").value || 0;
+  const lp = +document.getElementById("lp").value || 0;
+  const la = +document.getElementById("la").value || 0;
+  const afterLoanBal = +document.getElementById("afterLoanBal").value || 0;
+  const grand = basicSum + tr + bn - fa - ld - od;
+
+  const wName = getWorkerName() || "未填寫";
+  const hkid = document.getElementById("hkid").value.trim() || "—";
+  const pm = document.getElementById("pm").value || "FPS";
+  const payoutAcct = document.getElementById("payoutAcct").value.trim();
+  const payStatus = document.getElementById("payStatus").value || "處理中";
+  const wa = document.getElementById("wa").value || "PDD";
+  const remark = document.getElementById("remark").value.trim();
+  const fineReason = document.getElementById("fineReason").value.trim();
+
+  const y1 = document.getElementById("y1").value, m1 = document.getElementById("m1").value, d1 = document.getElementById("d1").value;
+  const y2 = document.getElementById("y2").value, m2 = document.getElementById("m2").value, d2 = document.getElementById("d2").value;
+  const periodText = `${d1}/${m1}/${y1} - ${d2}/${m2}/${y2}`;
+  const now = new Date();
+  const todayText = `${now.getDate()} ${now.getMonth()+1}月 ${now.getFullYear()}`;
+
+  document.getElementById("docCompanyLogo").src = COMPANY_LOGO_DATA_URL;
+  document.getElementById("docWorkerName").innerText = wName;
+  document.getElementById("docWorkerSub").innerText = `身份證：${hkid} ・ 時段：${periodText}${payoutAcct ? ` ・ 戶口：${payoutAcct}` : ""}`;
+  document.getElementById("docSlipId").innerText = currentSlipId || "NEW-DRAFT";
+  document.getElementById("docPayStatus").innerText = payStatus;
+  document.getElementById("docIssueDate").innerText = todayText;
+  document.getElementById("docWorkArea").innerText = wa;
+  document.getElementById("docWorkerSigRole").innerText = wName;
+  document.getElementById("docAdminSigDate").innerText = todayText;
+
+  let rowsHtml = "";
+  if(settleMode === "monthly"){
+    const mDel = +document.getElementById("mSfDel").value || 0;
+    const mPic = +document.getElementById("mSfPic").value || 0;
+    const mLoc = +document.getElementById("mSfLoc").value || 0;
+    const mPod = +document.getElementById("mSfPod").value || 0;
+    const subDel = mDel * rDel, subPic = mPic * rPic, subLoc = mLoc * rLoc, subPod = mPod * rPod;
+    const subAll = subDel + subPic + subLoc + subPod;
+    const qtyAll = mDel + mPic + mLoc + mPod;
+
+    rowsHtml += `
+      <tr>
+        <td>
+          <div class="doc-item-main">${periodText} 每月整月總數結算（SF）</div>
+          <div class="doc-item-sub">
+            派件 ${mDel}（$${rDel}）＝ $${subDel.toFixed(2)} ・ 收件 ${mPic}（$${rPic}）＝ $${subPic.toFixed(2)}<br>
+            智能櫃 ${mLoc}（$${rLoc}）＝ $${subLoc.toFixed(2)} ・ 簽單返還 ${mPod}（$${rPod}）＝ $${subPod.toFixed(2)}
+            ${remark ? `<br>備註：${remark}` : ""}
+          </div>
+        </td>
+        <td class="num">按項目單價</td>
+        <td class="num">${qtyAll}</td>
+        <td class="num">${fmtHkd(subAll)}</td>
+      </tr>
+    `;
+  } else {
+    rowsHtml = dayRows.map(r=>{
+      const amt = calcSingleDayAmount(r);
+      if(r.unit === "休息"){
+        return `
+          <tr>
+            <td><div class="doc-item-main">${r.d}/${r.m} ${r.dayArea} ・ 休息</div></td>
+            <td class="num">—</td>
+            <td class="num">0</td>
+            <td class="num">${fmtHkd(0)}</td>
+          </tr>`;
+      }
+      const pddQty = (r.dayArea==="PDD"||r.dayArea==="PDD+SF") ? (+r.qty||0) : 0;
+      const pddPrice = +r.price || 0;
+      const sfQty = (r.dayArea==="SF"||r.dayArea==="PDD+SF") ? ((+r.sfDel||0)+(+r.sfPic||0)+(+r.sfLoc||0)+(+r.sfPod||0)) : 0;
+      const totalQty = (r.unit==="日薪"||r.unit==="實習"||r.unit==="試工") ? (+r.qty||0) : (pddQty + sfQty);
+      const unitRateLabel = (r.dayArea==="PDD" || r.unit==="日薪" || r.unit==="實習" || r.unit==="試工") ? fmtHkd(pddPrice) : "按項目單價";
+      const subLines = [];
+      if(r.dayArea==="PDD"||r.dayArea==="PDD+SF"){
+        subLines.push(`${r.unit}：單價 $${pddPrice} × ${pddQty} ＝ $${(pddQty*pddPrice).toFixed(2)}`);
+      }
+      if(r.dayArea==="SF"||r.dayArea==="PDD+SF"){
+        subLines.push(`SF：派${+r.sfDel||0} / 收${+r.sfPic||0} / 櫃${+r.sfLoc||0} / 簽${+r.sfPod||0}`);
+      }
+      if(remark) subLines.push(`備註：${remark}`);
+
+      return `
+        <tr>
+          <td>
+            <div class="doc-item-main">${r.d}/${r.m} ${r.dayArea} ${r.unit}</div>
+            <div class="doc-item-sub">${subLines.join(" ・ ")}</div>
+          </td>
+          <td class="num">${unitRateLabel}</td>
+          <td class="num">${totalQty}</td>
+          <td class="num">${fmtHkd(amt)}</td>
+        </tr>`;
+    }).join("");
+  }
+  document.getElementById("docItemsBody").innerHTML = rowsHtml;
+
+  const adjLines = [
+    `<div class="doc-sum-row"><span>基本服務費</span><span>${fmtHkd(basicSum)}</span></div>`
+  ];
+  if(tr) adjLines.push(`<div class="doc-sum-row"><span>車津</span><span>${fmtHkd(tr)}</span></div>`);
+  if(bn) adjLines.push(`<div class="doc-sum-row"><span>Bonus</span><span>${fmtHkd(bn)}</span></div>`);
+  if(fa) adjLines.push(`<div class="doc-sum-row"><span>罰款${fineReason?`（${fineReason}）`:""}</span><span>-${fmtHkd(fa)}</span></div>`);
+  if(ld) adjLines.push(`<div class="doc-sum-row"><span>借糧扣除</span><span>-${fmtHkd(ld)}</span></div>`);
+  if(od) adjLines.push(`<div class="doc-sum-row"><span>其他扣除</span><span>-${fmtHkd(od)}</span></div>`);
+  adjLines.push(`<div class="doc-sum-row"><span>總計</span><span>${fmtHkd(grand)}</span></div>`);
+  adjLines.push(`<div class="doc-sum-row due"><span>應付金額</span><span>${fmtHkd(grand)}</span></div>`);
+  document.getElementById("docSummaryBox").innerHTML = adjLines.join("");
+
+  const loanNote = (lp || la || ld || afterLoanBal)
+    ? `<br>借糧紀錄：原本 $${lp.toFixed(2)} ・ 今次借 $${la.toFixed(2)} ・ 扣除 $${ld.toFixed(2)} ・ 借糧後餘額 $${afterLoanBal.toFixed(2)}`
+    : "";
+  document.getElementById("docPayNote").innerHTML = `
+    <strong>付款說明</strong><br>
+    ${pm}${payoutAcct ? `（${payoutAcct}）` : ""} ・ 狀態：${payStatus}${loanNote}
+  `;
+
+  const adminCv = document.getElementById("sigAdmin");
+  const workerCv = document.getElementById("sigWorker");
+  document.getElementById("docAdminSigImg").src = adminCv ? adminCv.toDataURL() : MIA_SIG_DATA_URL;
+  document.getElementById("docWorkerSigImg").src = workerCv ? workerCv.toDataURL() : "";
+
+  const extraBox = document.getElementById("docExtraPics");
+  const extraCards = [];
+  if(photo1DataUrl) extraCards.push(`<div class="doc-extra-slot"><div style="font-size:11px;font-weight:700">圖1</div><img src="${photo1DataUrl}" alt="圖1"></div>`);
+  if(photo2DataUrl) extraCards.push(`<div class="doc-extra-slot"><div style="font-size:11px;font-weight:700">圖2</div><img src="${photo2DataUrl}" alt="圖2"></div>`);
+  if(extraCards.length){
+    extraBox.style.display = "grid";
+    extraBox.innerHTML = extraCards.join("");
+  } else {
+    extraBox.style.display = "none";
+    extraBox.innerHTML = "";
+  }
 }
 
 function getWorkerName(){
@@ -724,6 +1044,7 @@ function onWorkerDropdownChange(){
       if(map[st.payoutMethod]) document.getElementById("pm").value = map[st.payoutMethod];
     }
   }
+  refreshDocPreview();
 }
 
 function syncWorkerFromCustom(){
@@ -737,6 +1058,7 @@ function syncWorkerFromCustom(){
     if(st.hkid && !document.getElementById("hkid").value.trim()) document.getElementById("hkid").value = st.hkid;
     if(st.payoutAcct && !document.getElementById("payoutAcct").value.trim()) document.getElementById("payoutAcct").value = st.payoutAcct;
   }
+  refreshDocPreview();
 }
 
 function rebuildWorkerDropdown(){
@@ -816,17 +1138,19 @@ function saveSettlementRecord(){
   const data = collectFormData();
   if(!data.wName) return alert("請先揀選或填寫步兵姓名");
   currentSlipId = data.id;
-  const idx = savedSlips.findIndex(x=>x.id===data.id);
+  clearDeletedId(data.id);
+  const idx = savedSlips.findIndex(x=>String(x.id)===String(data.id));
   if(idx >= 0) savedSlips[idx] = data; else savedSlips.unshift(data);
   safeSaveLocalSlips(savedSlips);
-  fetch(FB+"/settlementSlips/"+data.id+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}).catch(()=>{});
+  fetch(FB+"/settlementSlips/"+encodeURIComponent(data.id)+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)}).catch(()=>{});
   rebuildWorkerDropdown();
   renderSavedSlips();
+  refreshDocPreview();
   alert(`已儲存「${data.wName}」結算單（${data.payStatus}・實付 $${data.grandTotal.toFixed(2)}）！`);
 }
 
 function applyProfileToForm(p, id){
-  currentSlipId = id || null;
+  currentSlipId = id || p.id || null;
   const nm = p.wName || p.wn || p.name || "";
   setWorkerName(nm);
   const st = staffList.find(x=>normalizeNameKey(x.name) === normalizeNameKey(nm));
@@ -921,10 +1245,11 @@ function applyProfileToForm(p, id){
   restoreCanvasImg("sigWorker", p.sigWorker || p.workerSig || "");
   if(p.sigAdmin) restoreCanvasImg("sigAdmin", p.sigAdmin);
   else loadMiaSignature();
+  refreshDocPreview();
 }
 
 function loadSlipById(id){
-  const s = savedSlips.find(x=>x.id===id);
+  const s = savedSlips.find(x=>String(x.id)===String(id));
   if(!s) return;
   applyProfileToForm(s, s.id);
   window.scrollTo({ top:0, behavior:"smooth" });
@@ -932,9 +1257,10 @@ function loadSlipById(id){
 
 function deleteSlipById(id){
   if(!confirm("確定刪除此份已存結算單嗎？")) return;
-  savedSlips = savedSlips.filter(x=>x.id!==id);
+  addDeletedId(id);
+  savedSlips = savedSlips.filter(x=>String(x.id)!==String(id));
   safeSaveLocalSlips(savedSlips);
-  fetch(FB+"/settlementSlips/"+id+".json",{method:"DELETE"}).catch(()=>{});
+  fetch(FB+"/settlementSlips/"+encodeURIComponent(id)+".json",{method:"DELETE"}).catch(()=>{});
   renderSavedSlips();
 }
 
@@ -942,7 +1268,7 @@ function renderSavedSlips(){
   const box = document.getElementById("savedSlipsBox");
   document.getElementById("ioSummary").innerText = `📂 已存 ${savedSlips.length} 份結算單・可匯出留底或匯入備份檔`;
   if(!savedSlips.length){
-    box.innerHTML = `<div style="padding:12px;color:#94a3b8;font-size:12px">已清除舊有預設紀錄，請自行新增糧單（或按上方「📥 匯入檔案」）</div>`;
+    box.innerHTML = `<div style="padding:12px;color:#94a3b8;font-size:12px">暫未有已存結算單紀錄，填寫後按上方「💾 儲存此糧單」或「📥 匯入檔案」還原。</div>`;
     return;
   }
   box.innerHTML = savedSlips.map(s=>{
@@ -953,15 +1279,37 @@ function renderSavedSlips(){
       <div class="hist-item">
         <div>
           <strong>${s.wName||"未填姓名"}</strong> ・ <span style="color:#475569">${s.m1||""}/${s.d1||""} ~ ${s.m2||""}/${s.d2||""}</span> <span class="st-badge ${badgeCls}">${st}</span> <span class="st-badge st-proc">${modeTag}</span>
-          <div style="font-size:11px;color:#64748b;margin-top:2px">實付：<strong style="color:#059669">$${(+s.grandTotal||0).toFixed(2)}</strong> ・ 借糧後餘額：$${(+s.afterLoanBal||0).toFixed(2)} ・ 支付：${s.pm||""}${s.payoutAcct?` (${s.payoutAcct})`:""}</div>
+          <div style="font-size:11px;color:#64748b;margin-top:2px">實付：<strong style="color:#059669">$${(+s.grandTotal||0).toFixed(2)}</strong> ・ 借糧後餘額：$${(+s.afterLoanBal||0).toFixed(2)} ・ 支付：${s.pm||""}${s.payoutAcct?` (${s.payoutAcct})`:""}${s.savedAt?` ・ 儲存於 ${s.savedAt}`:""}</div>
         </div>
         <div style="display:flex;gap:6px">
-          <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="loadSlipById('${s.id}')">載入修改</button>
-          <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="deleteSlipById('${s.id}')">刪</button>
+          <button type="button" class="btn btn-out" style="padding:4px 9px;font-size:11px" onclick="loadSlipById('${String(s.id).replace(/'/g,"\\'")}')">載入修改</button>
+          <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="deleteSlipById('${String(s.id).replace(/'/g,"\\'")}')">刪</button>
         </div>
       </div>
     `;
   }).join("");
+}
+
+function mergeSlips(incomingList){
+  const deletedSet = new Set(getDeletedIds());
+  const map = new Map();
+  savedSlips.forEach(item=>{
+    if(!item || !item.id || deletedSet.has(String(item.id))) return;
+    map.set(String(item.id), item);
+  });
+  (incomingList || []).forEach(item=>{
+    if(!item || !item.id || deletedSet.has(String(item.id))) return;
+    const prev = map.get(String(item.id));
+    if(!prev){
+      map.set(String(item.id), item);
+    } else {
+      const prevTime = String(prev.savedAt || "");
+      const nextTime = String(item.savedAt || "");
+      map.set(String(item.id), nextTime >= prevTime ? Object.assign({}, prev, item) : Object.assign({}, item, prev));
+    }
+  });
+  savedSlips = Array.from(map.values()).sort((a,b)=>String(b.id).localeCompare(String(a.id)));
+  safeSaveLocalSlips(savedSlips);
 }
 
 function exportJsonFile(){
@@ -1003,7 +1351,9 @@ function importBackupFile(file){
         parsed.forEach((item,idx)=>{
           upsertStaffInfo(item);
           if(item && (item.grandTotal !== undefined || item.dayRows || item.dStart || item.rows || item.monthSf)){
-            list.push(Object.assign({ id:"imp_"+Date.now()+"_"+idx }, item));
+            const rec = Object.assign({ id: item.id || ("imp_"+Date.now()+"_"+idx) }, item);
+            clearDeletedId(rec.id);
+            list.push(rec);
           }
         });
       } else if(parsed && typeof parsed === "object"){
@@ -1016,7 +1366,9 @@ function importBackupFile(file){
         if(Array.isArray(parsed.slips)){
           parsed.slips.forEach((item,idx)=>{
             upsertStaffInfo(item);
-            list.push(Object.assign({ id:"imp_"+Date.now()+"_"+idx }, item));
+            const rec = Object.assign({ id: item.id || ("imp_"+Date.now()+"_"+idx) }, item);
+            clearDeletedId(rec.id);
+            list.push(rec);
           });
         } else if(parsed.profiles && typeof parsed.profiles === "object"){
           Object.entries(parsed.profiles).forEach(([k, p])=>{
@@ -1024,17 +1376,15 @@ function importBackupFile(file){
             upsertStaffInfo(p);
             const nm = (p.wn || p.name || "").trim();
             if(k === "p1" && !nm) return;
-            list.push(Object.assign({ id: k, wName: nm || k }, p));
+            const recId = p.id || k;
+            clearDeletedId(recId);
+            list.push(Object.assign({ id: recId, wName: nm || k }, p));
           });
         }
       }
 
       if(list.length){
-        const map = {};
-        savedSlips.forEach(x=>{ map[x.id] = x; });
-        list.forEach(item=>{ map[item.id] = item; });
-        savedSlips = Object.values(map);
-        safeSaveLocalSlips(savedSlips);
+        mergeSlips(list);
       }
 
       rebuildWorkerDropdown();
@@ -1054,13 +1404,20 @@ function importBackupFile(file){
   rd.readAsText(file);
 }
 
-function scanStorageAndCloudStaff(){
+function reloadAllRecords(showToast){
   savedSlips = [];
   staffList = [];
+  const deletedSet = new Set(getDeletedIds());
+
   try{
-    if(!localStorage.getItem(RESET_FLAG_KEY)){
-      localStorage.removeItem(SLIP_KEY);
-      localStorage.setItem(RESET_FLAG_KEY, "1");
+    const localMain = JSON.parse(localStorage.getItem(SLIP_KEY) || "[]");
+    if(Array.isArray(localMain)){
+      localMain.forEach(item=>{
+        if(item && item.id && !deletedSet.has(String(item.id))){
+          savedSlips.push(item);
+          upsertStaffInfo(item);
+        }
+      });
     }
   }catch(e){}
 
@@ -1068,16 +1425,25 @@ function scanStorageAndCloudStaff(){
     for(let i=0;i<localStorage.length;i++){
       const k = localStorage.key(i);
       const raw = localStorage.getItem(k);
-      if(!raw || k === SLIP_KEY) continue;
+      if(!raw || k === SLIP_KEY || k === DELETED_IDS_KEY) continue;
       let parsed = null;
       try{ parsed = JSON.parse(raw); }catch(e){ continue; }
       if(Array.isArray(parsed)){
-        parsed.forEach(item=>upsertStaffInfo(item));
+        parsed.forEach(item=>{
+          upsertStaffInfo(item);
+          if(item && item.id && item.grandTotal !== undefined && !deletedSet.has(String(item.id))){
+            mergeSlips([item]);
+          }
+        });
       } else if(parsed && typeof parsed === "object"){
         ["staff", "newHires", "couriers", "workers"].forEach(prop=>{
           if(Array.isArray(parsed[prop])) parsed[prop].forEach(st=>upsertStaffInfo(st));
           else if(parsed[prop] && typeof parsed[prop] === "object") Object.values(parsed[prop]).forEach(st=>upsertStaffInfo(st));
         });
+        if(parsed.slips && typeof parsed.slips === "object"){
+          const arr = Array.isArray(parsed.slips) ? parsed.slips : Object.entries(parsed.slips).map(([id,v])=>Object.assign({id}, v));
+          mergeSlips(arr);
+        }
       }
     }
   }catch(e){}
@@ -1086,10 +1452,17 @@ function scanStorageAndCloudStaff(){
   renderSavedSlips();
 
   Promise.all([
+    fetch(FB+"/settlementSlips.json").then(r=>r.json()).catch(()=>null),
     fetch(FB+"/roster.json").then(r=>r.json()).catch(()=>null),
     fetch(FB+"/newHires.json").then(r=>r.json()).catch(()=>null),
     fetch(FB+"/staff.json").then(r=>r.json()).catch(()=>null)
-  ]).then(([rosterData, newHiresData, staffData])=>{
+  ]).then(([cloudSlips, rosterData, newHiresData, staffData])=>{
+    if(cloudSlips && typeof cloudSlips === "object"){
+      const list = Array.isArray(cloudSlips)
+        ? cloudSlips.map((v,idx)=>v && Object.assign({ id: v.id || ("fb_"+idx) }, v)).filter(Boolean)
+        : Object.entries(cloudSlips).map(([id,v])=>v && Object.assign({ id: v.id || id }, v)).filter(Boolean);
+      mergeSlips(list);
+    }
     if(rosterData && Array.isArray(rosterData.staff)){
       rosterData.staff.forEach(st=>upsertStaffInfo(st));
     }
@@ -1099,6 +1472,8 @@ function scanStorageAndCloudStaff(){
       else if(typeof src === "object") Object.values(src).forEach(st=>upsertStaffInfo(st));
     });
     rebuildWorkerDropdown();
+    renderSavedSlips();
+    if(showToast) alert(`已同步載入 ${savedSlips.length} 份結算單紀錄！`);
   });
 }
 
@@ -1111,16 +1486,17 @@ function initSig(id){
     return { x:(t.clientX-rect.left)*(cv.width/rect.width), y:(t.clientY-rect.top)*(cv.height/rect.height) };
   }
   cv.addEventListener("mousedown", e=>{ drawing=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); });
-  cv.addEventListener("mousemove", e=>{ if(!drawing) return; const p=pos(e); ctx.lineWidth=2; ctx.strokeStyle="#0f172a"; ctx.lineTo(p.x,p.y); ctx.stroke(); });
-  window.addEventListener("mouseup", ()=>drawing=false);
+  cv.addEventListener("mousemove", e=>{ if(!drawing) return; const p=pos(e); ctx.lineWidth=2; ctx.strokeStyle="#0f172a"; ctx.lineTo(p.x,p.y); ctx.stroke(); refreshDocPreview(); });
+  window.addEventListener("mouseup", ()=>{ if(drawing){ drawing=false; refreshDocPreview(); } });
   cv.addEventListener("touchstart", e=>{ e.preventDefault(); drawing=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); },{passive:false});
   cv.addEventListener("touchmove", e=>{ e.preventDefault(); if(!drawing) return; const p=pos(e); ctx.lineWidth=2; ctx.strokeStyle="#0f172a"; ctx.lineTo(p.x,p.y); ctx.stroke(); },{passive:false});
-  cv.addEventListener("touchend", ()=>drawing=false);
+  cv.addEventListener("touchend", ()=>{ if(drawing){ drawing=false; refreshDocPreview(); } });
 }
 
 function clearSig(id){
   const cv = document.getElementById(id);
   cv.getContext("2d").clearRect(0, 0, cv.width, cv.height);
+  refreshDocPreview();
 }
 
 function loadMiaSignature(){
@@ -1146,6 +1522,7 @@ function restoreCanvasImg(id, dataUrl){
     const x = (cv.width - w) / 2;
     const y = (cv.height - h) / 2;
     ctx.drawImage(img, x, y, w, h);
+    refreshDocPreview();
   };
   img.src = dataUrl;
 }
@@ -1158,7 +1535,8 @@ window.onload = function(){
   initSig("sigAdmin");
   loadMiaSignature();
   renderPhotoSlots();
-  scanStorageAndCloudStaff();
+  reloadAllRecords(false);
+  refreshDocPreview();
 };
 </script>
 </body>
