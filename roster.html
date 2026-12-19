@@ -38,7 +38,7 @@
         <button type="button" onclick="window.print()" class="secondary">列印</button>
       </div>
     </div>
-    <div class="status-bar" id="syncStatus">就緒 — 改完順序／分工／圍欄／車線後按「一鍵按順序整理」或直接同步。</div>
+    <div class="status-bar" id="syncStatus">就緒 — 改完自動儲存，亦可手動同步。</div>
   </div>
 
   <div class="tabs no-print">
@@ -109,8 +109,9 @@
       <table>
         <thead>
           <tr>
-            <th>組別</th><th>姓名</th><th>ID / 電話</th><th>糧期</th>
-            <th>出糧方式</th><th>銀行及戶口號碼</th><th>備註</th><th class="no-print">操作</th>
+            <th>組別</th><th>姓名</th><th>電話</th><th>身份證</th>
+            <th>糧期</th><th>出糧方式</th><th>銀行</th><th>戶口</th>
+            <th>類型</th><th>備註</th><th class="no-print">操作</th>
           </tr>
         </thead>
         <tbody id="staffBody"></tbody>
@@ -125,7 +126,7 @@
       <div><label>聯絡電話</label><input id="nhPhone" placeholder="電話號碼"></div>
       <div><label>分配組別</label><select id="nhGroup"><option>AA組</option><option>BB組</option><option>CC組</option></select></div>
       <div><label>糧期</label><select id="nhCycle"><option>日薪</option><option>星期糧</option><option>月薪糧</option></select></div>
-      <div><label>出糧方式</label><select id="nhPay"><option>Alipay FPS</option><option>銀行轉帳</option><option>現金</option></select></div>
+      <div><label>出糧方式</label><select id="nhPay"><option>FPS</option><option>Alipay FPS</option><option>銀行轉帳</option><option>現金</option></select></div>
       <div><label>戶口 / 備註</label><input id="nhBank" placeholder="銀行名稱/號碼/備註"></div>
     </div>
     <button type="button" onclick="addNewHire()">登記新人並加入名單</button>
@@ -148,47 +149,19 @@ const TRUCK_OPTIONS = ['第一車','第二車','第三車','第四車','第五�
 const GROUP_OPTIONS = ['AA組','BB組','CC組','休假區'];
 const ROLE_OPTIONS = ['主步兵','跟車','派件','收件','智能櫃','清尾/支援','帶場/組長','實習/新人','休假'];
 const DEFAULT_FENCES = [
-  'PDD-東區',
-  'SF-柴灣',
-  '03F 東旭苑',
-  '06F 東濤苑',
-  '64F 愛東村',
-  '15F 明華A-E',
-  '16F 明華 1-2',
-  '17F 香島',
-  '75F 阿公岩',
-  '68F 東大街',
-  '69F 峻峰花園',
-  '70F 南安街',
-  '72F 型薈',
-  '46F 康翠台',
-  '73F 樂翠台',
-  '30F 新翠花園',
-  '39F 柴工',
-  '27F 興華2',
-  '29F 山翠苑',
-  '28F 興民邨'
+  'PDD-東區','SF-柴灣','03F 東旭苑','06F 東濤苑','64F 愛東村',
+  '15F 明華A-E','16F 明華 1-2','17F 香島','75F 阿公岩','68F 東大街',
+  '69F 峻峰花園','70F 南安街','72F 型薈','46F 康翠台','73F 樂翠台',
+  '30F 新翠花園','39F 柴工','27F 興華2','29F 山翠苑','28F 興民邨'
 ];
 const SHIFT_OPTIONS = ['WD','AM','PM','自訂','Off','SL','NL'];
 
-let state = {
-  fences: [...DEFAULT_FENCES],
-  staff: [
-    { id: 'w1', group: 'AA組', name: 'Wong King Hung David 黃景鴻(組長AA)', phone: '92066435', area: 'PDD-東區', cycle: '星期糧', payMethod: 'FPS', bank: '', remark: '組長' },
-    { id: 'w2', group: 'BB組', name: 'Hui Chun Wa 許俊華(組長BB)', phone: '', area: 'PDD-東區', cycle: '星期糧', payMethod: 'FPS', bank: '', remark: '組長' },
-    { id: 'w3', group: 'CC組', name: 'Wong Chin Ho 黃展豪(C組長)', phone: '', area: 'SF-柴灣', cycle: '星期糧', payMethod: 'FPS', bank: '', remark: '組長' }
-  ],
-  roster: {},
-  newHires: []
-};
+let state = { fences: [...DEFAULT_FENCES], staff: [], roster: {}, newHires: [] };
+let saveTimer = null;
 
-function switchTab(id, btn) {
-  document.querySelectorAll('#tab-roster, #tab-staff, #tab-newhire').forEach(el => el.classList.add('hidden'));
-  const target = document.getElementById(id);
-  if (target) target.classList.remove('hidden');
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  renderAll();
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => saveAll(true), 600);
 }
 
 function collectExistingFences() {
@@ -203,28 +176,36 @@ function collectExistingFences() {
 }
 
 async function loadAll() {
-  const localRaw = localStorage.getItem('kms_roster_system');
-  const remoteRaw = await dbGet('roster_system');
-  const merged = { ...(localRaw ? JSON.parse(localRaw) : {}), ...(remoteRaw || {}) };
-  if (merged && typeof merged === 'object') {
-    state = {
-      ...state,
-      ...merged,
-      staff: Array.isArray(merged.staff) && merged.staff.length ? merged.staff : state.staff,
-      roster: merged.roster && typeof merged.roster === 'object' ? merged.roster : {},
-      newHires: Array.isArray(merged.newHires) ? merged.newHires : []
-    };
-  }
+  const [staffRaw, rosterRaw, nhRaw, rsRaw] = await Promise.all([
+    dbGet('staff'), dbGet('roster'), dbGet('new_hires'), dbGet('roster_system')
+  ]);
+  state.staff = normList(staffRaw);
+  if (!state.staff.length && rsRaw) state.staff = normList(rsRaw.staff);
+  state.roster = normObj(rosterRaw);
+  if (!Object.keys(state.roster).length && rsRaw) state.roster = normObj(rsRaw.roster);
+  state.newHires = normList(nhRaw);
+  if (!state.newHires.length && rsRaw) state.newHires = normList(rsRaw.newHires);
   collectExistingFences();
   renderAll();
 }
 
-async function saveAll() {
+async function saveAll(silent) {
   collectExistingFences();
-  const ok = await dbSet('roster_system', state);
+  const ok1 = await dbSet('staff', state.staff);
+  const ok2 = await dbSet('roster', state.roster);
+  const ok = ok1 && ok2;
   document.getElementById('syncStatus').textContent = ok
-    ? '已同步至 Firebase (' + new Date().toLocaleTimeString() + ')'
+    ? (silent ? '已自動同步 (' : '已同步至 Firebase (') + new Date().toLocaleTimeString() + ')'
     : '已暫存本機（Firebase 未連線）';
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('#tab-roster, #tab-staff, #tab-newhire').forEach(el => el.classList.add('hidden'));
+  const target = document.getElementById(id);
+  if (target) target.classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderAll();
 }
 
 function renderAll() {
@@ -260,6 +241,7 @@ function moveToPosition(oldIdx, newPos) {
   list.splice(targetIdx, 0, item);
   list.forEach((r, i) => { r.order = i + 1; });
   renderRoster();
+  scheduleSave();
 }
 
 function sortByOrder() {
@@ -272,7 +254,8 @@ function sortByOrder() {
   });
   list.forEach((r, i) => { r.order = i + 1; });
   renderRoster();
-  document.getElementById('syncStatus').textContent = '已按車線及順序自動排好！記得按「同步至雲端」。';
+  scheduleSave();
+  document.getElementById('syncStatus').textContent = '已按車線及順序自動排好！';
 }
 
 function buildSelect(options, current, onChangeExpr, extraClass = '') {
@@ -291,9 +274,11 @@ function handleFenceSelect(idx, val) {
       getDayList()[idx].area = name;
     }
     renderRoster();
+    scheduleSave();
     return;
   }
   getDayList()[idx].area = val;
+  scheduleSave();
 }
 
 function renderRoster() {
@@ -332,7 +317,7 @@ function renderRoster() {
   });
 }
 
-function updateRoster(idx, k, v) { getDayList()[idx][k] = v; }
+function updateRoster(idx, k, v) { getDayList()[idx][k] = v; scheduleSave(); }
 
 function addCourierRow() {
   const list = getDayList();
@@ -342,6 +327,7 @@ function addCourierRow() {
     shift: 'WD', customTime: '', remark: ''
   });
   renderRoster();
+  scheduleSave();
 }
 
 function delRoster(idx) {
@@ -349,15 +335,17 @@ function delRoster(idx) {
   list.splice(idx, 1);
   list.forEach((r, i) => { r.order = i + 1; });
   renderRoster();
+  scheduleSave();
 }
 
 function addStaffRow() {
   state.staff.push({
-    id: 'w' + Date.now(), group: 'AA組', name: '', phone: '',
-    area: state.fences[0] || DEFAULT_FENCES[0], cycle: '日薪',
-    payMethod: '現金', bank: '', remark: ''
+    id: 'w' + Date.now(), group: 'AA組', name: '', phone: '', idNo: '', hkid: '',
+    area: 'PDD-東區', payCycle: '日薪', payoutMethod: '現金',
+    bankName: '', acctNo: '', otherBank: '', type: 'FT', note: '', remark: ''
   });
   renderStaff();
+  scheduleSave();
 }
 
 function renderStaff() {
@@ -368,20 +356,25 @@ function renderStaff() {
     const dis = isAdmin ? '' : 'disabled';
     const tr = document.createElement('tr');
     tr.innerHTML = `
-      <td><select ${dis} onchange="state.staff[${i}].group=this.value">
+      <td><select ${dis} onchange="state.staff[${i}].group=this.value;scheduleSave()">
         ${['AA組','BB組','CC組'].map(g => `<option ${(s.group===g)?'selected':''}>${g}</option>`).join('')}
       </select></td>
-      <td><input ${dis} value="${s.name||''}" onchange="state.staff[${i}].name=this.value"></td>
-      <td><input ${dis} value="${s.phone||''}" onchange="state.staff[${i}].phone=this.value"></td>
-      <td><select ${dis} onchange="state.staff[${i}].cycle=this.value">
-        ${['月薪糧','星期糧','日薪'].map(c => `<option ${(s.cycle===c)?'selected':''}>${c}</option>`).join('')}
+      <td><input ${dis} value="${s.name||''}" onchange="state.staff[${i}].name=this.value;scheduleSave()"></td>
+      <td><input ${dis} value="${s.phone||''}" onchange="state.staff[${i}].phone=this.value;scheduleSave()"></td>
+      <td><input ${dis} value="${s.idNo||s.hkid||''}" onchange="state.staff[${i}].idNo=this.value;scheduleSave()"></td>
+      <td><select ${dis} onchange="state.staff[${i}].payCycle=this.value;scheduleSave()">
+        ${['月薪糧','星期糧','日薪'].map(c => `<option ${(s.payCycle===c)?'selected':''}>${c}</option>`).join('')}
       </select></td>
-      <td><select ${dis} onchange="state.staff[${i}].payMethod=this.value">
-        ${['FPS','Alipay FPS','銀行轉帳','現金'].map(p => `<option ${(s.payMethod===p)?'selected':''}>${p}</option>`).join('')}
+      <td><select ${dis} onchange="state.staff[${i}].payoutMethod=this.value;scheduleSave()">
+        ${['FPS','Alipay FPS','銀行轉帳','現金'].map(p => `<option ${(s.payoutMethod===p)?'selected':''}>${p}</option>`).join('')}
       </select></td>
-      <td><input ${dis} value="${isAdmin ? (s.bank||'') : '***'}" onchange="state.staff[${i}].bank=this.value"></td>
-      <td><input ${dis} value="${s.remark||''}" onchange="state.staff[${i}].remark=this.value"></td>
-      <td class="no-print">${isAdmin ? `<button type="button" class="danger sm" onclick="state.staff.splice(${i},1);renderStaff();">刪</button>` : '唯讀'}</td>
+      <td><input ${dis} value="${isAdmin ? (s.bankName||'') : '***'}" onchange="state.staff[${i}].bankName=this.value;scheduleSave()"></td>
+      <td><input ${dis} value="${isAdmin ? (s.acctNo||'') : '***'}" onchange="state.staff[${i}].acctNo=this.value;scheduleSave()"></td>
+      <td><select ${dis} onchange="state.staff[${i}].type=this.value;scheduleSave()">
+        ${['FT','PT','替更','散工'].map(t => `<option ${(s.type===t)?'selected':''}>${t}</option>`).join('')}
+      </select></td>
+      <td><input ${dis} value="${s.note||''}" onchange="state.staff[${i}].note=this.value;scheduleSave()"></td>
+      <td class="no-print">${isAdmin ? `<button type="button" class="danger sm" onclick="state.staff.splice(${i},1);renderStaff();scheduleSave();">刪</button>` : '唯讀'}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -396,11 +389,11 @@ function addNewHire() {
   }
   const item = {
     id: 'w' + Date.now(), group: document.getElementById('nhGroup').value,
-    name, phone, area: state.fences[0] || DEFAULT_FENCES[0],
-    cycle: document.getElementById('nhCycle').value,
-    payMethod: document.getElementById('nhPay').value,
-    bank: document.getElementById('nhBank').value,
-    remark: '新人', date: today
+    name, phone, idNo: '', hkid: '', area: 'PDD-東區',
+    payCycle: document.getElementById('nhCycle').value,
+    payoutMethod: document.getElementById('nhPay').value,
+    bankName: '', acctNo: '', otherBank: document.getElementById('nhBank').value,
+    type: 'FT', note: '新人', remark: '新人', date: today
   };
   state.newHires.unshift(item);
   state.staff.push(item);
@@ -408,13 +401,13 @@ function addNewHire() {
   document.getElementById('nhPhone').value = '';
   document.getElementById('nhBank').value = '';
   renderAll();
-  saveAll();
+  saveAll(true);
 }
 
 function renderNewHires() {
   const tbody = document.getElementById('newHireBody');
   tbody.innerHTML = (state.newHires || []).map(n => `
-    <tr><td>${n.name||''}</td><td>${n.phone||''}</td><td>${n.group||''}</td><td>${n.cycle||''}</td><td>${n.payMethod||''}</td><td>${n.bank||''}</td><td>${n.date||''}</td></tr>
+    <tr><td>${n.name||''}</td><td>${n.phone||''}</td><td>${n.group||''}</td><td>${n.payCycle||n.cycle||''}</td><td>${n.payoutMethod||n.payMethod||''}</td><td>${n.otherBank||n.bank||''}</td><td>${n.date||''}</td></tr>
   `).join('');
 }
 
