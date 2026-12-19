@@ -3,760 +3,420 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>每日排更與一星期易睇更表 — Ming Yeung Logistics</title>
+<title>更表系統 | KMS Logistics</title>
 <style>
-*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
-body{margin:0;padding:12px;background:#f1f5f9;color:#0f172a;font-size:13px}
-.wrap{max-width:1360px;margin:auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
-.pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
-.pill.cur{background:#1e3a8a;color:#fff}
-.chip{margin-left:auto;font-size:11px;font-weight:800;color:#1e3a8a;background:#eff6ff;padding:4px 8px;border-radius:5px;border:1px solid #bfdbfe}
-.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:14px}
-.hd h1{margin:0;font-size:19px;color:#1e3a8a}
-.hd-sub{font-size:12px;color:#475569;margin-top:3px}
-.btn{padding:6px 11px;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;background:#1e3a8a}
-.btn-green{background:#059669}
-.btn-amber{background:#d97706}
-.btn-purple{background:#7c3aed}
-.btn-red{background:#dc2626}
-.btn-out{background:#fff;color:#1e3a8a;border:1px solid #93c5fd}
-.btn-sm{padding:4px 8px;font-size:11px}
-.sec{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-bottom:14px;background:#fff}
-.sec-title{font-size:13.5px;font-weight:800;color:#1e3a8a;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
-label{display:block;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:4px}
-input,select,textarea{padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:12.5px;background:#fff;color:#0f172a}
-.mono-amt{font-variant-numeric:tabular-nums;font-weight:700;color:#0f172a;white-space:nowrap}
-.table-wrap{overflow:auto}
-table{width:100%;border-collapse:collapse;min-width:1020px}
-th,td{padding:6px 5px;border:1px solid #e2e8f0;text-align:center;font-size:12px;vertical-align:middle}
-th{background:#eff6ff;color:#1e3a8a;font-weight:800}
-th .dt-tag{display:block;font-size:11px;font-weight:700;color:#0f172a;margin-top:2px}
-td.left,th.left{text-align:left}
-td.right,th.right{text-align:right}
-.shift-cell select{width:100%;margin-bottom:3px;font-size:11.5px;padding:3px 4px}
-.badge{display:inline-block;padding:3px 8px;border-radius:6px;font-size:11.5px;font-weight:800}
-.b-wd{background:#dbeafe;color:#1e40af}
-.b-am{background:#dcfce7;color:#166534}
-.b-pm{background:#fef3c7;color:#92400e}
-.b-off{background:#f1f5f9;color:#475569}
-.b-sl{background:#fee2e2;color:#991b1b}
-.b-nl{background:#ede9fe;color:#5b21b6}
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:999;padding:16px;overflow:auto}
-.modal-card{max-width:1060px;margin:24px auto;background:#fff;border-radius:10px;padding:18px;box-shadow:0 12px 32px rgba(0,0,0,.22)}
-.badge-st{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800}
-.st-done{background:#dcfce7;color:#166534}
-.st-ing{background:#fef3c7;color:#92400e}
-.st-todo{background:#fee2e2;color:#991b1b}
-.img-preview-box{max-width:100%;overflow:auto;border:1px solid #cbd5e1;border-radius:8px;background:#f8fafc;padding:10px;text-align:center}
-.img-preview-box img{max-width:100%;height:auto;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
-@media print{
-  .no-print,.nav,.modal-bg{display:none!important}
-  body{background:#fff;padding:0}
-  .wrap{box-shadow:none;padding:0}
-}
+.container{max-width:1320px;}
+.seq-select{font-weight:700;color:#1e3a8a;background:#eff6ff;border-color:#93c5fd;min-width:96px;}
+.fence-box{display:flex;gap:4px;align-items:center;min-width:220px;}
+.pill-note{font-size:.78rem;color:#475569;background:#f1f5f9;padding:8px 10px;border-radius:6px;}
 </style>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 </head>
 <body>
-<div class="wrap">
-  <div class="nav no-print">
-    <a class="pill" href="index.html">🏠 總控制台</a>
-    <a class="pill cur" href="roster.html">📅 每日排更</a>
-    <a class="pill" href="work-progress.html">🚚 工作進度</a>
-    <a class="pill" href="daily-report.html">📦 每日報數</a>
-    <a class="pill" href="Claim.html">🧾 Claim 錢</a>
-    <a class="pill" href="new-hire.html">🆕 新人資料</a>
-    <a class="pill" href="settlement-v5.html">💰 結算單</a>
-    <a class="pill" style="background:#fef2f2;color:#991b1b" href="work_orders_violations.html">⚠️ 工單及違規（<span id="woBadgeCount">0</span>）</a>
-    <span class="chip" id="userBadge">👤 Mia 管理員</span>
+<div id="navMount"></div>
+<div class="container">
+  <div class="card no-print">
+    <h2>角色登入 / 日期及同步</h2>
+    <div class="grid-3">
+      <div>
+        <label>選擇帳號</label>
+        <select id="userRole" onchange="renderAll()">
+          <option value="Mia">Mia (Admin 完全權限)</option>
+          <option value="黃景鴻">黃景鴻 (組長)</option>
+          <option value="許俊華">許俊華 (組長)</option>
+          <option value="黃展豪">黃展豪 (組長)</option>
+        </select>
+      </div>
+      <div>
+        <label>日期</label>
+        <input type="date" id="rosterDate" onchange="renderAll()">
+      </div>
+      <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+        <button type="button" onclick="saveAll()" class="success">同步至雲端</button>
+        <button type="button" onclick="window.print()" class="secondary">列印</button>
+      </div>
+    </div>
+    <div class="status-bar" id="syncStatus">就緒 — 改完順序／分工／圍欄／車線後按「一鍵按順序整理」或直接同步。</div>
   </div>
 
-  <div class="hd">
-    <div>
-      <h1>📅 每日排更與一星期易睇更表</h1>
-      <div class="hd-sub">Ming Yeung Logistics ・ 高清加寬版 PNG 導出（含星期日期）、逐日雙區（主區+副區）、備註欄、保留戶口欄位</div>
-    </div>
-    <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap">
-      <button type="button" class="btn btn-green" onclick="generateRosterImage()">🖼️ 生成高清更表相片 (PNG)</button>
-      <button type="button" class="btn btn-red" onclick="openWorkOrderModal()">⚠️ 工單及違規</button>
-      <button type="button" class="btn btn-amber" onclick="saveRoster()">💾 儲存更表</button>
-      <button type="button" class="btn btn-out" onclick="exportJson()">📤 備份 JSON</button>
-      <button type="button" class="btn btn-out" onclick="window.print()">🖨️ 列印一週更表</button>
-    </div>
+  <div class="tabs no-print">
+    <button type="button" id="btn-roster" class="tab-btn active" onclick="switchTab('tab-roster', this)">每日排更</button>
+    <button type="button" id="btn-staff" class="tab-btn" onclick="switchTab('tab-staff', this)">人員及出糧資料</button>
+    <button type="button" id="btn-newhire" class="tab-btn" onclick="switchTab('tab-newhire', this)">新人資料模組</button>
   </div>
 
-  <div class="sec no-print">
-    <div class="row" style="margin-bottom:8px">
-      <label style="font-weight:800;color:#1e3a8a;margin:0">一週開始日（Mon）：</label>
-      <input type="date" id="weekStart" onchange="onWeekStartChange()">
-      <span id="weekRangeLabel" style="font-size:12px;font-weight:700;color:#475569"></span>
+  <div id="tab-roster" class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <h2 style="margin:0;border:none;padding:0;">每日更表排班 — 分工 / 圍欄 / 車線</h2>
+      <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="warning sm" onclick="sortByOrder()">一鍵按順序／車線整理</button>
+        <button type="button" class="sm" onclick="addCourierRow()">+ 新增車手排更</button>
+        <button type="button" class="success sm" onclick="exportRosterImage()">匯出排更表圖片</button>
+      </div>
     </div>
-    <div class="row">
-      <input type="text" id="newName" placeholder="步兵姓名" style="width:140px">
-      <select id="newGroup">
-        <option value="AA組">AA組</option>
-        <option value="BB組">BB組</option>
-        <option value="CC組">CC組</option>
-      </select>
-      <select id="newArea">
-        <option value="PDD東區">PDD東區</option>
-        <option value="PDD尖沙咀">PDD尖沙咀</option>
-        <option value="SF康怡">SF康怡</option>
-        <option value="SF柴灣">SF柴灣</option>
-      </select>
-      <select id="newCycle">
-        <option value="月薪糧">月薪糧</option>
-        <option value="星期糧">星期糧</option>
-        <option value="日薪">日薪</option>
-      </select>
-      <input type="text" id="newNote" placeholder="備註（選填）" style="width:150px">
-      <input type="text" id="newAcct" placeholder="銀行/FPS戶口" style="width:160px">
-      <button type="button" class="btn btn-green" onclick="addStaff()">＋ 新增在職</button>
-    </div>
-  </div>
 
-  <div class="sec">
-    <div class="sec-title">
-      <span>🚚 在職排更名單（<span id="staffCount">0</span> 人）— 每日可揀班次＋主區＋副區</span>
-      <div class="row no-print">
-        <input type="text" id="searchBox" placeholder="搜尋姓名 / 備註 / 戶口" oninput="renderAll()" style="width:180px">
-        <select id="filterGroup" onchange="renderAll()">
-          <option value="">全部組別</option>
+    <div class="grid-3 no-print" style="margin-bottom:12px;">
+      <div>
+        <label>篩選組別</label>
+        <select id="filterGroup" onchange="renderRoster()">
+          <option value="ALL">全部組別</option>
           <option value="AA組">AA組</option>
           <option value="BB組">BB組</option>
           <option value="CC組">CC組</option>
-        </select>
-      </div>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead id="editHead"></thead>
-        <tbody id="editBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="sec">
-    <div class="sec-title">
-      <span>📋 一星期易睇更表（<span id="easyRangeTitle"></span>）</span>
-      <div class="row no-print">
-        <button type="button" class="btn btn-green btn-sm" onclick="generateRosterImage()">🖼️ 生成高清相片 (PNG)</button>
-        <button type="button" class="btn btn-out btn-sm" onclick="copyWhatsApp()">📱 複製 WhatsApp 易睇版</button>
-      </div>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead id="easyHead"></thead>
-        <tbody id="easyBody"></tbody>
-      </table>
-    </div>
-  </div>
-</div>
-
-<!-- 高清更表相片預覽 Modal -->
-<div class="modal-bg" id="imgModal">
-  <div class="modal-card" style="max-width:1160px">
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #059669;padding-bottom:10px;margin-bottom:12px">
-      <h2 style="margin:0;font-size:18px;color:#065f46">🖼️ 高清一星期更表相片（已加寬・清晰易讀）</h2>
-      <div style="display:flex;gap:8px;align-items:center">
-        <a id="downloadImgBtn" class="btn btn-green btn-sm" style="text-decoration:none" download="roster.png">⬇️ 下載 PNG</a>
-        <button type="button" class="btn btn-out btn-sm" onclick="document.getElementById('imgModal').style.display='none'">✕ 關閉</button>
-      </div>
-    </div>
-    <div style="font-size:12px;color:#475569;margin-bottom:8px">手機用戶可長按圖片儲存到相簿，或直接按「下載 PNG」發送至 WhatsApp 群組。</div>
-    <div class="img-preview-box">
-      <img id="rosterPreviewImg" alt="高清更表預覽">
-    </div>
-  </div>
-</div>
-
-<!-- 工單及違規管理 Modal -->
-<div class="modal-bg" id="woModal">
-  <div class="modal-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #dc2626;padding-bottom:10px;margin-bottom:14px">
-      <h2 style="margin:0;font-size:18px;color:#991b1b">⚠️ 工單及違規紀錄管理</h2>
-      <button type="button" class="btn btn-out btn-sm" onclick="closeWorkOrderModal()">✕ 關閉</button>
-    </div>
-
-    <div class="grid" style="margin-bottom:12px">
-      <div><label>日期</label><input type="date" id="woDate" style="width:100%"></div>
-      <div><label>單號</label><input type="text" id="woOrderNo" placeholder="例如：SF1234567890" style="width:100%"></div>
-      <div><label>負責步兵</label><input type="text" id="woStaff" list="staffDatalist" placeholder="揀選或輸入步兵" style="width:100%"></div>
-      <div><label>賠付金額 (HKD)</label><input type="number" id="woAmount" step="0.01" value="0" style="width:100%"></div>
-      <div>
-        <label>判責</label>
-        <select id="woFault" style="width:100%">
-          <option value="派錯">派錯</option>
-          <option value="誤會">誤會</option>
-          <option value="被偷貨">被偷貨</option>
+          <option value="休假區">休假區</option>
         </select>
       </div>
       <div>
-        <label>狀態</label>
-        <select id="woStatus" style="width:100%">
-          <option value="未處理">未處理</option>
-          <option value="處理中">處理中</option>
-          <option value="已處理">已處理</option>
+        <label>篩選車線</label>
+        <select id="filterTruck" onchange="renderRoster()">
+          <option value="ALL">全部車線</option>
+          <option value="第一車">第一車</option>
+          <option value="第二車">第二車</option>
+          <option value="第三車">第三車</option>
+          <option value="第四車">第四車</option>
+          <option value="第五車">第五車</option>
+          <option value="機動/支援">機動/支援</option>
+          <option value="休假">休假</option>
         </select>
       </div>
-    </div>
-    <datalist id="staffDatalist"></datalist>
-
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-      <button type="button" class="btn btn-red" onclick="addWorkOrder()">＋ 新增工單／違規</button>
-      <select id="woFilterStatus" onchange="renderWorkOrders()" style="width:150px">
-        <option value="">全部狀態</option>
-        <option value="未處理">未處理</option>
-        <option value="處理中">處理中</option>
-        <option value="已處理">已處理</option>
-      </select>
-      <select id="woFilterFault" onchange="renderWorkOrders()" style="width:150px">
-        <option value="">全部判責</option>
-        <option value="派錯">派錯</option>
-        <option value="誤會">誤會</option>
-        <option value="被偷貨">被偷貨</option>
-      </select>
+      <div>
+        <label>圍欄管理</label>
+        <div class="pill-note">圍欄會自動合併你本身 Firebase / 本機嘅舊圍欄；揀「自訂圍欄」可直接輸入新圍欄並記低。</div>
+      </div>
     </div>
 
-    <div style="overflow:auto">
-      <table style="min-width:780px">
+    <div class="table-wrap">
+      <table>
         <thead>
           <tr>
-            <th>日期</th>
-            <th>單號</th>
-            <th class="left">負責步兵</th>
-            <th class="right">賠付金額</th>
-            <th>判責</th>
-            <th>狀態</th>
-            <th>操作</th>
+            <th>順序</th><th>車線</th><th>組別</th><th>姓名</th><th>分工</th>
+            <th>圍欄 / 區域</th><th>更別</th><th>自訂時間</th><th>備註</th><th class="no-print">操作</th>
           </tr>
         </thead>
-        <tbody id="woBody"></tbody>
+        <tbody id="rosterBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-staff" class="card hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <h2 style="margin:0;border:none;padding:0;">人員及出糧資料</h2>
+      <button type="button" class="sm" onclick="addStaffRow()">+ 新增人員出糧資料</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>組別</th><th>姓名</th><th>ID / 電話</th><th>糧期</th>
+            <th>出糧方式</th><th>銀行及戶口號碼</th><th>備註</th><th class="no-print">操作</th>
+          </tr>
+        </thead>
+        <tbody id="staffBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="tab-newhire" class="card hidden">
+    <h2>新人資料登記</h2>
+    <div class="grid-3" style="margin-bottom:12px;">
+      <div><label>姓名</label><input id="nhName" placeholder="例如：陳大文"></div>
+      <div><label>聯絡電話</label><input id="nhPhone" placeholder="電話號碼"></div>
+      <div><label>分配組別</label><select id="nhGroup"><option>AA組</option><option>BB組</option><option>CC組</option></select></div>
+      <div><label>糧期</label><select id="nhCycle"><option>日薪</option><option>星期糧</option><option>月薪糧</option></select></div>
+      <div><label>出糧方式</label><select id="nhPay"><option>Alipay FPS</option><option>銀行轉帳</option><option>現金</option></select></div>
+      <div><label>戶口 / 備註</label><input id="nhBank" placeholder="銀行名稱/號碼/備註"></div>
+    </div>
+    <button type="button" onclick="addNewHire()">登記新人並加入名單</button>
+    <div class="table-wrap" style="margin-top:12px;">
+      <table>
+        <thead><tr><th>姓名</th><th>電話</th><th>組別</th><th>糧期</th><th>出糧方式</th><th>戶口/備註</th><th>登記日期</th></tr></thead>
+        <tbody id="newHireBody"></tbody>
       </table>
     </div>
   </div>
 </div>
 
 <script>
-const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
-const STORE_KEY = "kms_roster_data_v2";
-const WO_KEY = "kms_work_orders_violations_v1";
-const DAY_NAMES = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"];
-const SHIFTS = ["", "WD", "AM", "PM", "Off", "SL", "NL"];
-const AREAS = ["", "PDD東區", "PDD尖沙咀", "SF康怡", "SF柴灣"];
+document.getElementById('navMount').innerHTML = renderNav('roster.html');
 
-let roster = { weekStart: "", active: [] };
-let workOrders = [];
+const today = new Date().toISOString().slice(0,10);
+document.getElementById('rosterDate').value = today;
 
-function parseMoneyInput(val){
-  const n = parseFloat(String(val ?? "").replace(/[^0-9.-]/g, ""));
-  return Number.isFinite(n) ? n : 0;
-}
+const TRUCK_OPTIONS = ['第一車','第二車','第三車','第四車','第五車','機動/支援','休假'];
+const GROUP_OPTIONS = ['AA組','BB組','CC組','休假區'];
+const ROLE_OPTIONS = ['主車手','跟車','派件','收件','智能櫃','清尾/支援','帶場/組長','實習/新人','休假'];
+const DEFAULT_FENCES = [
+  '東區 - 愛東邨/東旭苑','東區 - 筲箕灣/形薈','東區 - 柴灣/環翠邨',
+  '東區 - 漁灣邨/康翠臺','東區 - 興華二邨/興民邨','東區 - 小西灣工業區',
+  '東區 - 康怡/樂翠臺','觀塘 - 工商區','觀塘 - 麗港城/Koko Hills',
+  '沙田 - 新翠邨','尖沙咀 - 商業區','SF 康怡','SF 柴灣',
+  'PDD+SF 綜合','未分配/待定'
+];
+const SHIFT_OPTIONS = ['WD','AM','PM','自訂','Off','SL','NL'];
 
-function fmtHkd(val){
-  const n = parseMoneyInput(val);
-  return (n < 0 ? "-" : "") + "HKD " + Math.abs(n).toFixed(2);
-}
+let state = {
+  fences: [...DEFAULT_FENCES],
+  staff: [
+    { id: 'C001', group: 'AA組', name: '黃景鴻', phone: '', area: '東區 - 筲箕灣/形薈', cycle: '月薪糧', payMethod: '銀行轉帳', bank: '', remark: '組長' },
+    { id: 'C002', group: 'BB組', name: '許俊華', phone: '', area: 'SF 康怡', cycle: '月薪糧', payMethod: '銀行轉帳', bank: '', remark: '組長' },
+    { id: 'C003', group: 'CC組', name: '黃展豪', phone: '', area: '尖沙咀 - 商業區', cycle: '月薪糧', payMethod: '銀行轉帳', bank: '', remark: '組長' }
+  ],
+  roster: {},
+  newHires: []
+};
 
-function getMonday(d){
-  const dt = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const day = dt.getDay();
-  const diff = (day === 0 ? -6 : 1 - day);
-  dt.setDate(dt.getDate() + diff);
-  return dt;
-}
-
-function toIsoDate(dt){
-  const y = dt.getFullYear();
-  const m = String(dt.getMonth() + 1).padStart(2, "0");
-  const d = String(dt.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-function fmtShortMD(dt){ return `${dt.getMonth() + 1}/${dt.getDate()}`; }
-
-function getWeekDates(){
-  const startStr = document.getElementById("weekStart").value || roster.weekStart;
-  let base;
-  if(startStr){
-    const [y, m, d] = startStr.split("-").map(Number);
-    base = new Date(y, m - 1, d);
-  } else {
-    base = getMonday(new Date());
-  }
-  const out = [];
-  for(let i = 0; i < 7; i++){
-    const dt = new Date(base.getFullYear(), base.getMonth(), base.getDate() + i);
-    out.push({ dayName: DAY_NAMES[i], md: fmtShortMD(dt), iso: toIsoDate(dt) });
-  }
-  return out;
-}
-
-function onWeekStartChange(){
-  roster.weekStart = document.getElementById("weekStart").value;
+function switchTab(id, btn) {
+  document.querySelectorAll('#tab-roster, #tab-staff, #tab-newhire').forEach(el => el.classList.add('hidden'));
+  const target = document.getElementById(id);
+  if (target) target.classList.remove('hidden');
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
   renderAll();
 }
 
-function loadRoster(){
-  try{
-    const local = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-    if(local && Array.isArray(local.active)) roster = local;
-  }catch(e){}
-  if(!roster.weekStart) roster.weekStart = toIsoDate(getMonday(new Date()));
-  document.getElementById("weekStart").value = roster.weekStart;
-  renderAll();
-
-  fetch(FB + "/roster.json").then(r => r.json()).then(fb => {
-    if(fb && Array.isArray(fb.active) && fb.active.length && !roster.active.length){
-      roster = fb;
-      if(roster.weekStart) document.getElementById("weekStart").value = roster.weekStart;
-      renderAll();
-    }
-  }).catch(() => {});
-}
-
-function saveRoster(){
-  roster.weekStart = document.getElementById("weekStart").value;
-  try{ localStorage.setItem(STORE_KEY, JSON.stringify(roster)); }catch(e){}
-  fetch(FB + "/roster.json", {
-    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(roster)
-  }).catch(() => {});
-  alert("已儲存更表（含星期日期）！");
-}
-
-function exportJson(){
-  const blob = new Blob([JSON.stringify(roster, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `roster_${roster.weekStart || "backup"}.json`;
-  a.click();
-}
-
-function addStaff(){
-  const name = document.getElementById("newName").value.trim();
-  if(!name) return alert("請輸入步兵姓名");
-  const days = Array.from({ length: 7 }, () => ({ shift: "WD", area1: document.getElementById("newArea").value, area2: "" }));
-  roster.active.push({
-    name,
-    group: document.getElementById("newGroup").value,
-    area: document.getElementById("newArea").value,
-    cycle: document.getElementById("newCycle").value,
-    note: document.getElementById("newNote").value.trim(),
-    acct: document.getElementById("newAcct").value.trim(),
-    days
+function collectExistingFences() {
+  const set = new Set(Array.isArray(state.fences) ? state.fences : DEFAULT_FENCES);
+  DEFAULT_FENCES.forEach(f => set.add(f));
+  (state.staff || []).forEach(s => { if (s && s.area) set.add(s.area); });
+  Object.values(state.roster || {}).forEach(dayList => {
+    if (Array.isArray(dayList)) dayList.forEach(r => { if (r && r.area) set.add(r.area); });
   });
-  document.getElementById("newName").value = "";
-  document.getElementById("newNote").value = "";
-  document.getElementById("newAcct").value = "";
-  renderAll();
+  state.fences = Array.from(set);
+  return state.fences;
 }
 
-function removeStaff(idx){
-  if(!confirm("確定移除此步兵？")) return;
-  roster.active.splice(idx, 1);
-  renderAll();
-}
-
-function shiftBadgeClass(s){
-  if(s === "WD") return "b-wd";
-  if(s === "AM") return "b-am";
-  if(s === "PM") return "b-pm";
-  if(s === "Off") return "b-off";
-  if(s === "SL") return "b-sl";
-  if(s === "NL") return "b-nl";
-  return "";
-}
-
-function getFilteredList(){
-  const kw = document.getElementById("searchBox").value.trim().toLowerCase();
-  const fg = document.getElementById("filterGroup").value;
-  return roster.active.map((p, idx) => ({ p, idx })).filter(({ p }) => {
-    if(fg && p.group !== fg) return false;
-    if(kw){
-      const hay = `${p.name} ${p.note || ""} ${p.acct || ""}`.toLowerCase();
-      if(!hay.includes(kw)) return false;
-    }
-    return true;
-  });
-}
-
-function renderAll(){
-  const dates = getWeekDates();
-  const rangeText = `${dates[0].md} (${dates[0].dayName}) – ${dates[6].md} (${dates[6].dayName})`;
-  document.getElementById("weekRangeLabel").innerText = `本週範圍：${rangeText}`;
-  document.getElementById("easyRangeTitle").innerText = rangeText;
-  document.getElementById("staffDatalist").innerHTML = roster.active.map(p => `<option value="${p.name}">`).join("");
-
-  const dayThs = dates.map(d => `<th>${d.dayName}<span class="dt-tag">${d.md}</span></th>`).join("");
-  document.getElementById("editHead").innerHTML = `<tr>
-    <th class="left" style="min-width:150px">步兵姓名 / 戶口</th>
-    <th style="width:72px">組別</th>
-    <th style="width:92px">預設區</th>
-    <th style="width:110px">備註</th>
-    ${dayThs}
-    <th class="no-print" style="width:58px">操作</th>
-  </tr>`;
-
-  document.getElementById("easyHead").innerHTML = `<tr>
-    <th class="left" style="min-width:150px">步兵 / 預設區</th>
-    <th style="width:72px">組別</th>
-    ${dayThs}
-  </tr>`;
-
-  const filtered = getFilteredList();
-  document.getElementById("staffCount").innerText = filtered.length;
-
-  document.getElementById("editBody").innerHTML = filtered.map(({ p, idx }) => {
-    if(!Array.isArray(p.days) || p.days.length < 7){
-      p.days = Array.from({ length: 7 }, () => ({ shift: "", area1: p.area || "", area2: "" }));
-    }
-    const dayTds = p.days.slice(0, 7).map((d, di) => `
-      <td class="shift-cell">
-        <select onchange="roster.active[${idx}].days[${di}].shift=this.value;renderEasy()">
-          ${SHIFTS.map(s => `<option value="${s}"${d.shift===s?" selected":""}>${s || "-"}</option>`).join("")}
-        </select>
-        <select onchange="roster.active[${idx}].days[${di}].area1=this.value;renderEasy()">
-          ${AREAS.map(a => `<option value="${a}"${d.area1===a?" selected":""}>${a || "主區"}</option>`).join("")}
-        </select>
-        <select onchange="roster.active[${idx}].days[${di}].area2=this.value;renderEasy()">
-          ${AREAS.map(a => `<option value="${a}"${d.area2===a?" selected":""}>${a || "副區"}</option>`).join("")}
-        </select>
-      </td>
-    `).join("");
-
-    return `<tr>
-      <td class="left">
-        <strong>${p.name}</strong>
-        <div style="font-size:11px;color:#64748b">${p.acct || "未填戶口"} ・ ${p.cycle || "月薪糧"}</div>
-      </td>
-      <td>${p.group || ""}</td>
-      <td>${p.area || ""}</td>
-      <td><input type="text" value="${p.note || ""}" onchange="roster.active[${idx}].note=this.value" style="width:100%"></td>
-      ${dayTds}
-      <td class="no-print"><button type="button" class="btn btn-out btn-sm" onclick="removeStaff(${idx})">刪除</button></td>
-    </tr>`;
-  }).join("");
-
-  renderEasy();
-}
-
-function renderEasy(){
-  const filtered = getFilteredList().map(x => x.p);
-  document.getElementById("easyBody").innerHTML = filtered.map(p => {
-    const tds = (p.days || []).slice(0, 7).map(d => {
-      if(!d.shift) return `<td style="color:#94a3b8">-</td>`;
-      const areaTxt = [d.area1, d.area2].filter(Boolean).join("+");
-      return `<td>
-        <span class="badge ${shiftBadgeClass(d.shift)}">${d.shift}</span>
-        ${areaTxt ? `<div style="font-size:10.5px;color:#334155;margin-top:2px">${areaTxt}</div>` : ""}
-      </td>`;
-    }).join("");
-    return `<tr>
-      <td class="left"><strong>${p.name}</strong><div style="font-size:11px;color:#64748b">${p.area || ""}</div></td>
-      <td>${p.group || ""}</td>
-      ${tds}
-    </tr>`;
-  }).join("");
-}
-
-// 高清加寬版 PNG 更表相片生成器（2x Retina）
-function generateRosterImage(){
-  const dates = getWeekDates();
-  const list = getFilteredList().map(x => x.p);
-
-  const padX = 28;
-  const headerH = 92;
-  const thH = 58;
-  const rowH = 68;
-  const footerH = 44;
-
-  const colNameW = 210;
-  const colGrpW = 90;
-  const colDayW = 165; // 加寬每一日欄位，唔會再窄
-  const tableW = colNameW + colGrpW + colDayW * 7;
-  const totalW = tableW + padX * 2;
-  const bodyRows = Math.max(list.length, 1);
-  const totalH = headerH + thH + bodyRows * rowH + footerH;
-
-  const scale = 2; // 高清 2x 輸出
-  const cv = document.createElement("canvas");
-  cv.width = totalW * scale;
-  cv.height = totalH * scale;
-  const ctx = cv.getContext("2d");
-  ctx.scale(scale, scale);
-
-  const fontFam = '"PingFang HK","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,sans-serif';
-
-  // 白底
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, totalW, totalH);
-
-  // 頂部藍色標題條
-  ctx.fillStyle = "#1e3a8a";
-  ctx.fillRect(0, 0, totalW, headerH);
-  ctx.fillStyle = "#ffffff";
-  ctx.font = `800 28px ${fontFam}`;
-  ctx.textBaseline = "middle";
-  ctx.textAlign = "left";
-  ctx.fillText("Ming Yeung Logistics — 一星期排更表", padX, 34);
-
-  ctx.fillStyle = "#dbeafe";
-  ctx.font = `600 16px ${fontFam}`;
-  const fgLabel = document.getElementById("filterGroup").value || "全部組別";
-  ctx.fillText(`日期範圍：${dates[0].md} (${dates[0].dayName}) – ${dates[6].md} (${dates[6].dayName})    ｜    組別：${fgLabel}    ｜    共 ${list.length} 人`, padX, 68);
-
-  // 表頭
-  const yTh = headerH;
-  ctx.fillStyle = "#eff6ff";
-  ctx.fillRect(padX, yTh, tableW, thH);
-  ctx.strokeStyle = "#cbd5e1";
-  ctx.lineWidth = 1;
-  ctx.strokeRect(padX, yTh, tableW, thH);
-
-  let x = padX;
-  ctx.fillStyle = "#1e3a8a";
-  ctx.font = `800 16px ${fontFam}`;
-  ctx.textAlign = "left";
-  ctx.fillText("步兵姓名 / 預設區", x + 14, yTh + thH / 2);
-  x += colNameW;
-  ctx.beginPath(); ctx.moveTo(x, yTh); ctx.lineTo(x, yTh + thH); ctx.stroke();
-
-  ctx.textAlign = "center";
-  ctx.fillText("組別", x + colGrpW / 2, yTh + thH / 2);
-  x += colGrpW;
-  ctx.beginPath(); ctx.moveTo(x, yTh); ctx.lineTo(x, yTh + thH); ctx.stroke();
-
-  dates.forEach(d => {
-    ctx.fillStyle = "#1e3a8a";
-    ctx.font = `800 16px ${fontFam}`;
-    ctx.fillText(d.dayName, x + colDayW / 2, yTh + 20);
-    ctx.fillStyle = "#0f172a";
-    ctx.font = `700 14px ${fontFam}`;
-    ctx.fillText(d.md, x + colDayW / 2, yTh + 42);
-    x += colDayW;
-    ctx.beginPath(); ctx.moveTo(x, yTh); ctx.lineTo(x, yTh + thH); ctx.stroke();
-  });
-
-  // 班次配色
-  const badgeColors = {
-    WD:  { bg: "#dbeafe", fg: "#1e40af" },
-    AM:  { bg: "#dcfce7", fg: "#166534" },
-    PM:  { bg: "#fef3c7", fg: "#92400e" },
-    Off: { bg: "#f1f5f9", fg: "#475569" },
-    SL:  { bg: "#fee2e2", fg: "#991b1b" },
-    NL:  { bg: "#ede9fe", fg: "#5b21b6" }
-  };
-
-  function drawRoundRect(rx, ry, rw, rh, rad){
-    ctx.beginPath();
-    ctx.moveTo(rx + rad, ry);
-    ctx.lineTo(rx + rw - rad, ry);
-    ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + rad);
-    ctx.lineTo(rx + rw, ry + rh - rad);
-    ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - rad, ry + rh);
-    ctx.lineTo(rx + rad, ry + rh);
-    ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - rad);
-    ctx.lineTo(rx, ry + rad);
-    ctx.quadraticCurveTo(rx, ry, rx + rad, ry);
-    ctx.closePath();
+async function loadAll() {
+  const localRaw = localStorage.getItem('kms_roster_system');
+  const remoteRaw = await dbGet('roster_system');
+  const merged = { ...(localRaw ? JSON.parse(localRaw) : {}), ...(remoteRaw || {}) };
+  if (merged && typeof merged === 'object') {
+    state = {
+      ...state,
+      ...merged,
+      staff: Array.isArray(merged.staff) && merged.staff.length ? merged.staff : state.staff,
+      roster: merged.roster && typeof merged.roster === 'object' ? merged.roster : {},
+      newHires: Array.isArray(merged.newHires) ? merged.newHires : []
+    };
   }
+  collectExistingFences();
+  renderAll();
+}
 
-  // 資料行
-  if(!list.length){
-    const yRow = yTh + thH;
-    ctx.fillStyle = "#64748b";
-    ctx.font = `600 16px ${fontFam}`;
-    ctx.textAlign = "center";
-    ctx.fillText("（暫無在職排更紀錄）", padX + tableW / 2, yRow + rowH / 2);
-  } else {
-    list.forEach((p, idx) => {
-      const yRow = yTh + thH + idx * rowH;
-      ctx.fillStyle = idx % 2 === 1 ? "#f8fafc" : "#ffffff";
-      ctx.fillRect(padX, yRow, tableW, rowH);
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.strokeRect(padX, yRow, tableW, rowH);
+async function saveAll() {
+  collectExistingFences();
+  const ok = await dbSet('roster_system', state);
+  document.getElementById('syncStatus').textContent = ok
+    ? '已同步至 Firebase (' + new Date().toLocaleTimeString() + ')'
+    : '已暫存本機（Firebase 未連線）';
+}
 
-      let cx = padX;
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#0f172a";
-      ctx.font = `800 16px ${fontFam}`;
-      ctx.fillText(p.name || "-", cx + 14, yRow + 24);
-      ctx.fillStyle = "#64748b";
-      ctx.font = `600 13px ${fontFam}`;
-      ctx.fillText(p.area || "", cx + 14, yRow + 47);
-      cx += colNameW;
-      ctx.beginPath(); ctx.moveTo(cx, yRow); ctx.lineTo(cx, yRow + rowH); ctx.stroke();
+function renderAll() {
+  collectExistingFences();
+  renderRoster();
+  renderStaff();
+  renderNewHires();
+}
 
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#334155";
-      ctx.font = `700 14px ${fontFam}`;
-      ctx.fillText(p.group || "-", cx + colGrpW / 2, yRow + rowH / 2);
-      cx += colGrpW;
-      ctx.beginPath(); ctx.moveTo(cx, yRow); ctx.lineTo(cx, yRow + rowH); ctx.stroke();
-
-      (p.days || []).slice(0, 7).forEach(d => {
-        if(!d || !d.shift){
-          ctx.fillStyle = "#94a3b8";
-          ctx.font = `600 14px ${fontFam}`;
-          ctx.fillText("-", cx + colDayW / 2, yRow + rowH / 2);
-        } else {
-          const pal = badgeColors[d.shift] || { bg: "#e2e8f0", fg: "#0f172a" };
-          const bw = 64, bh = 24;
-          const bx = cx + (colDayW - bw) / 2;
-          const by = yRow + 10;
-          ctx.fillStyle = pal.bg;
-          drawRoundRect(bx, by, bw, bh, 6);
-          ctx.fill();
-          ctx.fillStyle = pal.fg;
-          ctx.font = `800 13px ${fontFam}`;
-          ctx.fillText(d.shift, cx + colDayW / 2, by + bh / 2 + 1);
-
-          const areaTxt = [d.area1, d.area2].filter(Boolean).join(" + ");
-          if(areaTxt){
-            ctx.fillStyle = "#334155";
-            ctx.font = `600 12.5px ${fontFam}`;
-            ctx.fillText(areaTxt, cx + colDayW / 2, yRow + 50);
-          }
-        }
-        cx += colDayW;
-        ctx.beginPath(); ctx.moveTo(cx, yRow); ctx.lineTo(cx, yRow + rowH); ctx.stroke();
-      });
-    });
+function getDayList() {
+  const d = document.getElementById('rosterDate').value || today;
+  if (!Array.isArray(state.roster[d])) {
+    state.roster[d] = (state.staff || []).map((s, i) => ({
+      order: i + 1, truck: '第一車', group: s.group || 'AA組', name: s.name || '',
+      role: '派件', area: s.area || state.fences[0] || DEFAULT_FENCES[0],
+      shift: 'WD', customTime: '', remark: ''
+    }));
   }
-
-  // 底部浮水印/時間
-  const yFoot = yTh + thH + bodyRows * rowH;
-  ctx.fillStyle = "#64748b";
-  ctx.font = `600 13px ${fontFam}`;
-  ctx.textAlign = "right";
-  const nowStr = new Date().toLocaleString("zh-HK", { hour12: false });
-  ctx.fillText(`生成時間：${nowStr}    ｜    KMS Logistics / Ming Yeung Logistics`, padX + tableW, yFoot + footerH / 2);
-
-  const dataUrl = cv.toDataURL("image/png");
-  document.getElementById("rosterPreviewImg").src = dataUrl;
-  const dl = document.getElementById("downloadImgBtn");
-  dl.href = dataUrl;
-  dl.download = `MingYeung_Roster_${dates[0].iso}.png`;
-  document.getElementById("imgModal").style.display = "block";
+  state.roster[d].forEach((r, i) => {
+    if (!r.order) r.order = i + 1;
+    if (!r.truck) r.truck = '第一車';
+    if (!r.role) r.role = '派件';
+    if (!r.area) r.area = state.fences[0] || DEFAULT_FENCES[0];
+  });
+  return state.roster[d];
 }
 
-function copyWhatsApp(){
-  const dates = getWeekDates();
-  let txt = `📅 Ming Yeung Logistics 一週更表 (${dates[0].md}–${dates[6].md})\n`;
-  dates.forEach((d, di) => {
-    txt += `\n【${d.dayName} ${d.md}】\n`;
-    const working = roster.active.filter(p => p.days && p.days[di] && p.days[di].shift && !["Off","SL","NL"].includes(p.days[di].shift));
-    if(!working.length){
-      txt += "（未有排更）\n";
-    } else {
-      working.forEach(p => {
-        const dd = p.days[di];
-        const area = [dd.area1, dd.area2].filter(Boolean).join("+");
-        txt += `• ${p.name} (${dd.shift}${area ? " / " + area : ""})\n`;
-      });
+function moveToPosition(oldIdx, newPos) {
+  const list = getDayList();
+  const targetIdx = Math.max(0, Math.min(list.length - 1, Number(newPos) - 1));
+  if (oldIdx === targetIdx) return;
+  const [item] = list.splice(oldIdx, 1);
+  list.splice(targetIdx, 0, item);
+  list.forEach((r, i) => { r.order = i + 1; });
+  renderRoster();
+}
+
+function sortByOrder() {
+  const list = getDayList();
+  const truckRank = t => { const idx = TRUCK_OPTIONS.indexOf(t); return idx === -1 ? 99 : idx; };
+  list.sort((a, b) => {
+    const td = truckRank(a.truck) - truckRank(b.truck);
+    if (td !== 0) return td;
+    return (Number(a.order) || 999) - (Number(b.order) || 999);
+  });
+  list.forEach((r, i) => { r.order = i + 1; });
+  renderRoster();
+  document.getElementById('syncStatus').textContent = '已按車線及順序自動排好！記得按「同步至雲端」。';
+}
+
+function buildSelect(options, current, onChangeExpr, extraClass = '') {
+  const opts = options.includes(current) ? options : [current, ...options].filter(Boolean);
+  return `<select class="${extraClass}" onchange="${onChangeExpr}">` +
+    opts.map(o => `<option value="${o}" ${o === current ? 'selected' : ''}>${o}</option>`).join('') +
+    `</select>`;
+}
+
+function handleFenceSelect(idx, val) {
+  if (val === '__CUSTOM__') {
+    const custom = prompt('輸入新圍欄名稱（會自動加入下拉名單）：');
+    if (custom && custom.trim()) {
+      const name = custom.trim();
+      if (!state.fences.includes(name)) state.fences.push(name);
+      getDayList()[idx].area = name;
     }
-  });
-  navigator.clipboard.writeText(txt).then(() => alert("已複製 WhatsApp 易睇版（含星期同日期）！")).catch(() => alert(txt));
-}
-
-// 工單及違規（與結算單同步共用）
-function loadWorkOrders(){
-  try{
-    const raw = JSON.parse(localStorage.getItem(WO_KEY) || "[]");
-    if(Array.isArray(raw)) workOrders = raw;
-  }catch(e){}
-  updateWoBadge();
-  fetch(FB + "/workOrdersViolations.json").then(r => r.json()).then(fb => {
-    if(fb && typeof fb === "object" && !workOrders.length){
-      workOrders = Array.isArray(fb) ? fb : Object.values(fb);
-      updateWoBadge();
-    }
-  }).catch(() => {});
-}
-
-function saveWorkOrders(){
-  try{ localStorage.setItem(WO_KEY, JSON.stringify(workOrders)); }catch(e){}
-  fetch(FB + "/workOrdersViolations.json", {
-    method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(workOrders)
-  }).catch(() => {});
-  updateWoBadge();
-}
-
-function updateWoBadge(){ document.getElementById("woBadgeCount").innerText = workOrders.length; }
-
-function openWorkOrderModal(){
-  if(!document.getElementById("woDate").value) document.getElementById("woDate").value = new Date().toISOString().slice(0,10);
-  renderWorkOrders();
-  document.getElementById("woModal").style.display = "block";
-}
-
-function closeWorkOrderModal(){ document.getElementById("woModal").style.display = "none"; }
-
-function addWorkOrder(){
-  const orderNo = document.getElementById("woOrderNo").value.trim();
-  const staff = document.getElementById("woStaff").value.trim();
-  if(!orderNo && !staff) return alert("請輸入單號或負責步兵");
-  workOrders.unshift({
-    id: "WO_" + Date.now(),
-    date: document.getElementById("woDate").value,
-    orderNo,
-    staff,
-    amount: parseMoneyInput(document.getElementById("woAmount").value),
-    fault: document.getElementById("woFault").value,
-    status: document.getElementById("woStatus").value
-  });
-  document.getElementById("woOrderNo").value = "";
-  document.getElementById("woAmount").value = "0";
-  saveWorkOrders();
-  renderWorkOrders();
-}
-
-function updateWoStatus(idx, st){ workOrders[idx].status = st; saveWorkOrders(); renderWorkOrders(); }
-function deleteWo(idx){ if(!confirm("確定刪除此工單／違規紀錄？")) return; workOrders.splice(idx, 1); saveWorkOrders(); renderWorkOrders(); }
-
-function renderWorkOrders(){
-  const fs = document.getElementById("woFilterStatus").value;
-  const ff = document.getElementById("woFilterFault").value;
-  const rows = workOrders.map((w, idx) => ({ w, idx })).filter(({ w }) => {
-    if(fs && w.status !== fs) return false;
-    if(ff && w.fault !== ff) return false;
-    return true;
-  });
-  const tb = document.getElementById("woBody");
-  if(!rows.length){
-    tb.innerHTML = `<tr><td colspan="7" style="color:#64748b;padding:16px">暫無工單／違規紀錄</td></tr>`;
+    renderRoster();
     return;
   }
-  tb.innerHTML = rows.map(({ w, idx }) => {
-    const cls = w.status === "已處理" ? "st-done" : (w.status === "處理中" ? "st-ing" : "st-todo");
-    return `<tr>
-      <td>${w.date || "-"}</td>
-      <td><strong>${w.orderNo || "-"}</strong></td>
-      <td class="left">${w.staff || "-"}</td>
-      <td class="right mono-amt">${fmtHkd(w.amount)}</td>
-      <td>${w.fault}</td>
-      <td>
-        <span class="badge-st ${cls}">${w.status}</span>
-        <select onchange="updateWoStatus(${idx},this.value)" style="width:auto;margin-left:4px;font-size:11px;padding:2px 4px">
-          <option value="未處理"${w.status==="未處理"?" selected":""}>未處理</option>
-          <option value="處理中"${w.status==="處理中"?" selected":""}>處理中</option>
-          <option value="已處理"${w.status==="已處理"?" selected":""}>已處理</option>
-        </select>
-      </td>
-      <td style="white-space:nowrap">
-        <button type="button" class="btn btn-out btn-sm" onclick="deleteWo(${idx})">刪除</button>
-      </td>
-    </tr>`;
-  }).join("");
+  getDayList()[idx].area = val;
 }
 
-window.onload = function(){
-  try{ const u = JSON.parse(localStorage.getItem("kms_logged_in_user_v1") || "null"); if(u?.displayName) document.getElementById("userBadge").innerText = "👤 " + u.displayName; }catch(e){}
-  loadRoster();
-  loadWorkOrders();
-};
+function renderRoster() {
+  const list = getDayList();
+  const fg = document.getElementById('filterGroup').value;
+  const ft = document.getElementById('filterTruck').value;
+  const tbody = document.getElementById('rosterBody');
+  tbody.innerHTML = '';
+  const total = list.length;
+  const fences = collectExistingFences();
+
+  list.forEach((row, idx) => {
+    if (fg !== 'ALL' && row.group !== fg) return;
+    if (ft !== 'ALL' && row.truck !== ft) return;
+
+    const seqOpts = Array.from({ length: total }, (_, k) =>
+      `<option value="${k+1}" ${idx === k ? 'selected' : ''}>第 ${k+1} 位</option>`
+    ).join('');
+    const fenceOpts = fences.map(f => `<option value="${f}" ${f === row.area ? 'selected' : ''}>${f}</option>`).join('')
+      + `<option value="__CUSTOM__">+ 自訂圍欄...</option>`;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><select class="seq-select" onchange="moveToPosition(${idx}, this.value)">${seqOpts}</select></td>
+      <td>${buildSelect(TRUCK_OPTIONS, row.truck, `updateRoster(${idx}, 'truck', this.value)`)}</td>
+      <td>${buildSelect(GROUP_OPTIONS, row.group, `updateRoster(${idx}, 'group', this.value)`)}</td>
+      <td><input value="${row.name||''}" onchange="updateRoster(${idx}, 'name', this.value)" style="min-width:85px;"></td>
+      <td>${buildSelect(ROLE_OPTIONS, row.role, `updateRoster(${idx}, 'role', this.value)`)}</td>
+      <td><div class="fence-box"><select onchange="handleFenceSelect(${idx}, this.value)">${fenceOpts}</select></div></td>
+      <td>${buildSelect(SHIFT_OPTIONS, row.shift, `updateRoster(${idx}, 'shift', this.value)`)}</td>
+      <td><input value="${row.customTime||''}" placeholder="09:00-18:00" onchange="updateRoster(${idx}, 'customTime', this.value)" style="min-width:95px;"></td>
+      <td><input value="${row.remark||''}" onchange="updateRoster(${idx}, 'remark', this.value)" style="min-width:90px;"></td>
+      <td class="no-print"><button type="button" class="danger sm" onclick="delRoster(${idx})">刪</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function updateRoster(idx, k, v) { getDayList()[idx][k] = v; }
+
+function addCourierRow() {
+  const list = getDayList();
+  list.push({
+    order: list.length + 1, truck: '第一車', group: 'AA組', name: '',
+    role: '派件', area: state.fences[0] || DEFAULT_FENCES[0],
+    shift: 'WD', customTime: '', remark: ''
+  });
+  renderRoster();
+}
+
+function delRoster(idx) {
+  const list = getDayList();
+  list.splice(idx, 1);
+  list.forEach((r, i) => { r.order = i + 1; });
+  renderRoster();
+}
+
+function addStaffRow() {
+  state.staff.push({
+    id: 'C' + Date.now().toString().slice(-4), group: 'AA組', name: '', phone: '',
+    area: state.fences[0] || DEFAULT_FENCES[0], cycle: '月薪糧',
+    payMethod: '銀行轉帳', bank: '', remark: ''
+  });
+  renderStaff();
+}
+
+function renderStaff() {
+  const isAdmin = document.getElementById('userRole').value === 'Mia';
+  const tbody = document.getElementById('staffBody');
+  tbody.innerHTML = '';
+  state.staff.forEach((s, i) => {
+    const dis = isAdmin ? '' : 'disabled';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><select ${dis} onchange="state.staff[${i}].group=this.value">
+        ${['AA組','BB組','CC組'].map(g => `<option ${(s.group===g)?'selected':''}>${g}</option>`).join('')}
+      </select></td>
+      <td><input ${dis} value="${s.name||''}" onchange="state.staff[${i}].name=this.value"></td>
+      <td><input ${dis} value="${s.phone||''}" onchange="state.staff[${i}].phone=this.value"></td>
+      <td><select ${dis} onchange="state.staff[${i}].cycle=this.value">
+        ${['月薪糧','星期糧','日薪'].map(c => `<option ${(s.cycle===c)?'selected':''}>${c}</option>`).join('')}
+      </select></td>
+      <td><select ${dis} onchange="state.staff[${i}].payMethod=this.value">
+        ${['Alipay FPS','銀行轉帳','現金'].map(p => `<option ${(s.payMethod===p)?'selected':''}>${p}</option>`).join('')}
+      </select></td>
+      <td><input ${dis} value="${isAdmin ? (s.bank||'') : '***'}" onchange="state.staff[${i}].bank=this.value"></td>
+      <td><input ${dis} value="${s.remark||''}" onchange="state.staff[${i}].remark=this.value"></td>
+      <td class="no-print">${isAdmin ? `<button type="button" class="danger sm" onclick="state.staff.splice(${i},1);renderStaff();">刪</button>` : '唯讀'}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function addNewHire() {
+  const name = document.getElementById('nhName').value.trim();
+  if (!name) return alert('請輸入新人姓名');
+  const phone = document.getElementById('nhPhone').value.trim();
+  if (state.staff.find(s => s.name === name && s.phone === phone)) {
+    return alert('此新人已存在，唔會重複加入');
+  }
+  const item = {
+    id: 'NH' + Date.now().toString().slice(-4),
+    group: document.getElementById('nhGroup').value,
+    name, phone,
+    area: state.fences[0] || DEFAULT_FENCES[0],
+    cycle: document.getElementById('nhCycle').value,
+    payMethod: document.getElementById('nhPay').value,
+    bank: document.getElementById('nhBank').value,
+    remark: '新人', date: today
+  };
+  state.newHires.unshift(item);
+  state.staff.push(item);
+  document.getElementById('nhName').value = '';
+  document.getElementById('nhPhone').value = '';
+  document.getElementById('nhBank').value = '';
+  renderAll();
+  saveAll();
+}
+
+function renderNewHires() {
+  const tbody = document.getElementById('newHireBody');
+  tbody.innerHTML = (state.newHires || []).map(n => `
+    <tr><td>${n.name||''}</td><td>${n.phone||''}</td><td>${n.group||''}</td><td>${n.cycle||''}</td><td>${n.payMethod||''}</td><td>${n.bank||''}</td><td>${n.date||''}</td></tr>
+  `).join('');
+}
+
+async function exportRosterImage() {
+  const target = document.getElementById('tab-roster');
+  const date = document.getElementById('rosterDate').value || today;
+  document.querySelectorAll('.no-print').forEach(el => el.style.visibility = 'hidden');
+  const canvas = await html2canvas(target, { backgroundColor: '#ffffff', scale: 2 });
+  document.querySelectorAll('.no-print').forEach(el => el.style.visibility = '');
+  const link = document.createElement('a');
+  link.download = `排更表_${date}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+loadAll();
 </script>
 </body>
 </html>
