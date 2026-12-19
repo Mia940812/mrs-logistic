@@ -14,7 +14,7 @@
     <div class="grid-3">
       <div><label>日期</label><input type="date" id="wvDate"></div>
       <div><label>組別</label><select id="wvGroup"><option>AA組</option><option>BB組</option><option>CC組</option></select></div>
-      <div><label>車手姓名</label><input id="wvName" placeholder="輸入姓名"></div>
+      <div><label>步兵姓名</label><input id="wvName" placeholder="輸入姓名"></div>
       <div><label>類型</label>
         <select id="wvType">
           <option>工單扣款 (F58 / $50)</option>
@@ -28,7 +28,7 @@
       <div><label>處理狀態</label><select id="wvStatus"><option>待跟進</option><option>已扣款</option><option>已申訴/豁免</option></select></div>
       <div style="grid-column: span 3;"><label>單號 / 詳情備註</label><input id="wvNote" placeholder="例如：運單號、屋苑或說明"></div>
     </div>
-    <div style="margin-top:12px;">
+    <div style="margin-top:14px;">
       <button class="warning" onclick="addWV()">儲存紀錄</button>
     </div>
   </div>
@@ -57,7 +57,7 @@ async function loadWV() {
 
 async function addWV() {
   const name = document.getElementById('wvName').value.trim();
-  if (!name) return alert('請輸入車手姓名');
+  if (!name) return alert('請輸入步兵姓名');
   list.unshift({
     date: document.getElementById('wvDate').value,
     group: document.getElementById('wvGroup').value,
@@ -81,14 +81,14 @@ function renderWV() {
       <td>$${Number(w.fine||0).toFixed(2)}</td>
       <td><span class="badge ${w.status==='已扣款'?'green':w.status==='待跟進'?'red':'amber'}">${w.status}</span></td>
       <td>${w.note||''}</td>
-      <td><button class="danger" onclick="delWV(${i})">刪</button></td>
+      <td><button class="danger sm" onclick="delWV(${i})">刪</button></td>
     </tr>
   `).join('');
 }
 
 async function delWV(i) {
   list.splice(i, 1);
-  await dborders_violations', list);
+  await dbSet('work_orders_violations', list);
   renderWV();
 }
 
