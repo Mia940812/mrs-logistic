@@ -20,7 +20,7 @@
       <div><label>銀行及戶口 / 備註</label><input id="nhBank" placeholder="例如：HSBC / 備註"></div>
     </div>
     <div style="margin-top:14px;display:flex;gap:8px;">
-      <button class="success" onclick="saveNewHire()">儲存並同步至更表人員名單</button>
+      <button class="success" onclick="saveNewHire()">儲存並同步至 staff</button>
     </div>
     <div class="status-bar" id="nhStatus"></div>
   </div>
@@ -42,8 +42,9 @@ const today = new Date().toISOString().slice(0,10);
 let newHires = [];
 
 async function loadNH() {
-  const data = await dbGet('new_hires');
-  newHires = normList(data);
+  const data = await dbGet('staff');
+  const staff = normList(data);
+  newHires = staff.filter(s => (s.remark && s.remark.includes('新人')) || (s.note && s.note.includes('新人')));
   renderNH();
 }
 
@@ -51,7 +52,9 @@ async function saveNewHire() {
   const name = document.getElementById('nhName').value.trim();
   if (!name) return alert('請輸入新人姓名');
   const phone = document.getElementById('nhPhone').value.trim();
-  if (newHires.find(n => n.name === name && n.phone === phone)) {
+  const staffRaw = await dbGet('staff');
+  const staff = normList(staffRaw);
+  if (staff.find(s => s.name === name && s.phone === phone)) {
     return alert('此新人已登記，唔會重複加入');
   }
   const item = {
@@ -64,20 +67,15 @@ async function saveNewHire() {
     payoutMethod: document.getElementById('nhPay').value,
     bank: document.getElementById('nhBank').value.trim(),
     otherBank: document.getElementById('nhBank').value.trim(),
-    area: 'PDD-東區', remark: '新人', type: 'FT'
+    area: 'PDD-東區', remark: '新人', note: '新人', type: 'FT'
   };
+  staff.push(item);
+  const ok = await dbSet('staff', staff);
   newHires.unshift(item);
-  await dbSet('new_hires', newHires);
-
-  const staffRaw = await dbGet('staff');
-  const staff = normList(staffRaw);
-  if (!staff.find(s => s.id === item.id)) staff.push(item);
-  await dbSet('staff', staff);
-
   document.getElementById('nhName').value = '';
   document.getElementById('nhPhone').value = '';
   document.getElementById('nhBank').value = '';
-  document.getElementById('nhStatus').textContent = '已儲存並同步至更表人員名單！';
+  document.getElementById('nhStatus').textContent = ok ? '已儲存並同步至 staff！' : '已暫存本機！';
   renderNH();
 }
 
@@ -93,8 +91,12 @@ function renderNH() {
 }
 
 async function delNH(i) {
+  const target = newHires[i];
   newHires.splice(i, 1);
-  await dbSet('new_hires', newHires);
+  const staffRaw = await dbGet('staff');
+  let staff = normList(staffRaw);
+  staff = staff.filter(s => s.id !== target.id);
+  await dbSet('staff', staff);
   renderNH();
 }
 
