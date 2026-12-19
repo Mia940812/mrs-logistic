@@ -28,6 +28,7 @@ input,select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-siz
 .btn-slate{background:#475569}
 .btn-red{background:#dc2626}
 .btn-out{background:#fff;color:#1e3a8a;border:1px solid #93c5fd}
+.btn-sm{padding:4px 8px;font-size:11px}
 
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center}
@@ -53,12 +54,25 @@ input,select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-siz
 .st-wait{background:#fef3c7;color:#92400e}
 .st-un{background:#fee2e2;color:#b91c1c}
 
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:99;align-items:center;justify-content:center;padding:12px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:99;align-items:center;justify-content:center;padding:12px;overflow:auto}
 .modal-bg.show{display:flex}
 .modal{background:#fff;border-radius:8px;max-width:420px;width:100%;padding:16px}
+.wo-modal{max-width:1060px;max-height:90vh;overflow:auto}
 .frow{margin-bottom:8px}
 .frow label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:3px}
 .frow input,.frow select{width:100%}
+.wo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:780px}
+th,td{padding:8px 6px;border-bottom:1px solid #e2e8f0;text-align:center;font-size:12px;vertical-align:middle}
+th{background:#fef2f2;color:#991b1b;font-weight:800}
+td.left,th.left{text-align:left}
+td.right,th.right{text-align:right}
+.mono-amt{font-variant-numeric:tabular-nums;font-weight:700;color:#0f172a;white-space:nowrap}
+.badge-st{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800}
+.st-done-b{background:#dcfce7;color:#166534}
+.st-ing-b{background:#fef3c7;color:#92400e}
+.st-todo-b{background:#fee2e2;color:#991b1b}
 
 @media(max-width:720px){
   .ftabs{grid-template-columns:repeat(2,1fr)}
@@ -76,6 +90,7 @@ input,select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-siz
     <a class="pill" href="daily-report.html">📦 每日報數</a>
     <a class="pill" href="Claim.html">🧾 Claim 錢</a>
     <a class="pill" href="new-hire.html">🆕 新人資料</a>
+    <a class="pill" style="background:#fef2f2;color:#991b1b" href="work_orders_violations.html">⚠️ 工單及違規（<span id="woBadgeCount">0</span>）</a>
     <span class="chip" id="userBadge">👤 操作人員</span>
   </div>
 
@@ -84,7 +99,8 @@ input,select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-siz
       <div class="co">Ming Yeung Logistics — 工作進度及圍欄管理</div>
       <div style="font-size:12px;color:#475569">圍欄檔案庫・自由分工・貨量/T3/壓車及排車線・進度表</div>
     </div>
-    <div style="display:flex;gap:6px;align-items:center">
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="openWorkOrderModal()">⚠️ 工單及違規</button>
       <button type="button" class="btn btn-out" style="padding:4px 8px;font-size:11px" onclick="pullCloud()">↻ 刷新雲端</button>
       <span class="badge" id="saveStatus">☁️ 準備就緒</span>
     </div>
@@ -119,6 +135,7 @@ input,select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-siz
   <div id="fv4" style="display:none"></div>
 </div>
 
+<!-- 新增圍欄 Modal -->
 <div class="modal-bg" id="fModal">
   <div class="modal">
     <h3 style="margin:0 0 10px;color:#1e3a8a">新增固定圍欄 / 屋苑</h3>
@@ -140,8 +157,76 @@ input,select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-siz
   </div>
 </div>
 
+<!-- 工單及違規 Modal -->
+<div class="modal-bg" id="woModal">
+  <div class="modal wo-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #dc2626;padding-bottom:10px;margin-bottom:14px">
+      <h3 style="margin:0;font-size:18px;color:#991b1b">⚠️ 工單及違規紀錄管理</h3>
+      <button type="button" class="btn btn-out btn-sm" onclick="closeWorkOrderModal()">✕ 關閉</button>
+    </div>
+
+    <div class="wo-grid">
+      <div class="frow"><label>日期</label><input type="date" id="woDate"></div>
+      <div class="frow"><label>單號</label><input type="text" id="woOrderNo" placeholder="例如：SF1234567890"></div>
+      <div class="frow"><label>負責步兵</label><input type="text" id="woStaff" list="staffDatalist" placeholder="輸入或揀選步兵"></div>
+      <div class="frow"><label>賠付金額 (HKD)</label><input type="number" id="woAmount" step="0.01" value="0"></div>
+      <div class="frow">
+        <label>判責</label>
+        <select id="woFault">
+          <option value="派錯">派錯</option>
+          <option value="誤會">誤會</option>
+          <option value="被偷貨">被偷貨</option>
+        </select>
+      </div>
+      <div class="frow">
+        <label>狀態</label>
+        <select id="woStatus">
+          <option value="未處理">未處理</option>
+          <option value="處理中">處理中</option>
+          <option value="已處理">已處理</option>
+        </select>
+      </div>
+    </div>
+    <datalist id="staffDatalist"></datalist>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <button type="button" class="btn btn-red" onclick="addWorkOrder()">＋ 新增工單／違規</button>
+      <select id="woFilterStatus" onchange="renderWorkOrders()" style="width:150px">
+        <option value="">全部狀態</option>
+        <option value="未處理">未處理</option>
+        <option value="處理中">處理中</option>
+        <option value="已處理">已處理</option>
+      </select>
+      <select id="woFilterFault" onchange="renderWorkOrders()" style="width:150px">
+        <option value="">全部判責</option>
+        <option value="派錯">派錯</option>
+        <option value="誤會">誤會</option>
+        <option value="被偷貨">被偷貨</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>日期</th>
+            <th>單號</th>
+            <th class="left">負責步兵</th>
+            <th class="right">賠付金額</th>
+            <th>判責</th>
+            <th>狀態</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="woBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
 <script>
 const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
+const WO_KEY = "kms_work_orders_violations_v1";
 const AREAS = ["PDD-東區","PDD-TST","SF-康怡","SF-柴灣"];
 const STATUS_OPTS = ["進行中","未到貨","未接貨","已完成","當天沒有貨"];
 let user = { username:"guest", displayName:"操作人員", role:"leader" };
@@ -152,8 +237,11 @@ let fences = [
 ];
 let dayOps = {};
 let rosterCache = null;
+let workOrders = [];
 
 function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function parseMoneyInput(val){ const n=parseFloat(String(val??"").replace(/[^0-9.-]/g,"")); return Number.isFinite(n)?n:0; }
+function fmtHkd(val){ const n=parseMoneyInput(val); return (n<0?"-":"")+"HKD "+Math.abs(n).toFixed(2); }
 
 function saveAll(act){
   const payload = { fences: fences, dayOps: dayOps };
@@ -183,6 +271,7 @@ function pullCloud(){
     if(r && Array.isArray(r.staff)) rosterCache = r;
     document.getElementById("saveStatus").innerText = "☁️ 雲端最新";
     renderCurrent();
+    populateStaffDatalist();
   });
 }
 
@@ -412,6 +501,125 @@ function copyProgWA(){
   if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>alert("已複製進度表！")); else alert(t);
 }
 
+// 工單及違規（與總控制台、更表、結算單共用）
+function populateStaffDatalist(){
+  const names = new Set();
+  ["kms_staff_profiles_v1","kms_roster_data_v2","kms_roster_data_v1"].forEach(k=>{
+    try{
+      const raw = JSON.parse(localStorage.getItem(k)||"null");
+      if(!raw) return;
+      const arr = Array.isArray(raw) ? raw : (Array.isArray(raw.active) ? raw.active : []);
+      arr.forEach(p=>{ if(p && p.name) names.add(p.name); });
+    }catch(e){}
+  });
+  document.getElementById("staffDatalist").innerHTML = Array.from(names).map(n=>`<option value="${n}">`).join("");
+}
+
+function loadWorkOrders(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(WO_KEY)||"[]");
+    if(Array.isArray(raw)) workOrders = raw;
+  }catch(e){}
+  updateWoBadge();
+  fetch(FB+"/workOrdersViolations.json").then(r=>r.json()).then(fb=>{
+    if(fb && typeof fb==="object" && !workOrders.length){
+      workOrders = Array.isArray(fb) ? fb : Object.values(fb);
+      updateWoBadge();
+    }
+  }).catch(()=>{});
+}
+
+function saveWorkOrders(){
+  try{ localStorage.setItem(WO_KEY, JSON.stringify(workOrders)); }catch(e){}
+  fetch(FB+"/workOrdersViolations.json",{
+    method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(workOrders)
+  }).catch(()=>{});
+  updateWoBadge();
+}
+
+function updateWoBadge(){ document.getElementById("woBadgeCount").innerText = workOrders.length; }
+
+function openWorkOrderModal(){
+  if(!document.getElementById("woDate").value) document.getElementById("woDate").value = today();
+  populateStaffDatalist();
+  renderWorkOrders();
+  document.getElementById("woModal").classList.add("show");
+}
+
+function closeWorkOrderModal(){ document.getElementById("woModal").classList.remove("show"); }
+
+function addWorkOrder(){
+  const orderNo = document.getElementById("woOrderNo").value.trim();
+  const staff = document.getElementById("woStaff").value.trim();
+  if(!orderNo && !staff) return alert("請輸入單號或負責步兵");
+  const amt = parseMoneyInput(document.getElementById("woAmount").value);
+  const fault = document.getElementById("woFault").value;
+  const status = document.getElementById("woStatus").value;
+  workOrders.unshift({
+    id:"WO_"+Date.now(),
+    date:document.getElementById("woDate").value,
+    orderNo, staff, amount:amt, fault, status
+  });
+  document.getElementById("woOrderNo").value="";
+  document.getElementById("woAmount").value="0";
+  saveWorkOrders();
+  renderWorkOrders();
+  fetch(FB+"/auditLogs.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    ts:Date.now(), timeStr:today()+" "+new Date().toTimeString().slice(0,5),
+    who:user.displayName+" ("+user.username+")", role:user.role, module:"工單及違規",
+    action:`新增 ${orderNo||staff}（${fault} / ${status} / ${fmtHkd(amt)}）`
+  })}).catch(()=>{});
+}
+
+function updateWoStatus(idx, st){
+  workOrders[idx].status = st;
+  saveWorkOrders();
+  renderWorkOrders();
+}
+
+function deleteWo(idx){
+  if(!confirm("確定刪除此工單／違規紀錄？")) return;
+  workOrders.splice(idx, 1);
+  saveWorkOrders();
+  renderWorkOrders();
+}
+
+function renderWorkOrders(){
+  const fs = document.getElementById("woFilterStatus").value;
+  const ff = document.getElementById("woFilterFault").value;
+  const rows = workOrders.map((w,idx)=>({w,idx})).filter(({w})=>{
+    if(fs && w.status!==fs) return false;
+    if(ff && w.fault!==ff) return false;
+    return true;
+  });
+  const tb = document.getElementById("woBody");
+  if(!rows.length){
+    tb.innerHTML = `<tr><td colspan="7" style="color:#64748b;padding:16px">暫無工單／違規紀錄</td></tr>`;
+    return;
+  }
+  tb.innerHTML = rows.map(({w,idx})=>{
+    const cls = w.status==="已處理"?"st-done-b":(w.status==="處理中"?"st-ing-b":"st-todo-b");
+    return `<tr>
+      <td>${w.date||"-"}</td>
+      <td><strong>${w.orderNo||"-"}</strong></td>
+      <td class="left">${w.staff||"-"}</td>
+      <td class="right mono-amt">${fmtHkd(w.amount)}</td>
+      <td>${w.fault}</td>
+      <td>
+        <span class="badge-st ${cls}">${w.status}</span>
+        <select onchange="updateWoStatus(${idx},this.value)" style="width:auto;margin-left:4px;font-size:11px;padding:2px 4px">
+          <option value="未處理"${w.status==="未處理"?" selected":""}>未處理</option>
+          <option value="處理中"${w.status==="處理中"?" selected":""}>處理中</option>
+          <option value="已處理"${w.status==="已處理"?" selected":""}>已處理</option>
+        </select>
+      </td>
+      <td style="white-space:nowrap">
+        <button type="button" class="btn btn-out btn-sm" onclick="deleteWo(${idx})">刪除</button>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
 window.onload = function(){
   try{ const u=JSON.parse(localStorage.getItem("kms_logged_in_user_v1")||"null"); if(u&&u.displayName) user=u; }catch(e){}
   try{
@@ -422,6 +630,8 @@ window.onload = function(){
   document.getElementById("wDate").value = today();
   renderTopBtns();
   renderCurrent();
+  loadWorkOrders();
+  populateStaffDatalist();
   pullCloud();
 };
 </script>

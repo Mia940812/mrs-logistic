@@ -25,6 +25,7 @@ input,select{padding:7px 8px;border:1px solid #cbd5e1;border-radius:5px;font-siz
 .btn-green{background:#059669}
 .btn-red{background:#dc2626}
 .btn-out{background:#fff;color:#1e3a8a;border:1px solid #93c5fd}
+.btn-sm{padding:4px 8px;font-size:11px}
 .tot-bar{display:flex;justify-content:space-between;align-items:center;margin:10px 0;padding:8px 10px;background:#eff6ff;border-radius:6px;font-weight:800;color:#1e3a8a}
 .rec{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:8px;background:#fff}
 .rec img{max-width:120px;max-height:90px;border-radius:5px;border:1px solid #cbd5e1;margin-top:6px}
@@ -40,6 +41,8 @@ input,select{padding:7px 8px;border:1px solid #cbd5e1;border-radius:5px;font-siz
     <a class="pill" href="daily-report.html">📦 每日報數</a>
     <a class="pill cur" href="Claim.html">🧾 Claim 錢</a>
     <a class="pill" href="new-hire.html">🆕 新人資料</a>
+    <a class="pill" href="Settlement-v5.html">💰 結算單</a>
+    <a class="pill" style="background:#fef2f2;color:#991b1b" href="work_orders_violations.html">⚠️ 工單及違規（<span id="woBadgeCount">0</span>）</a>
     <span class="chip" id="userBadge">👤 操作人員</span>
   </div>
 
@@ -48,7 +51,10 @@ input,select{padding:7px 8px;border:1px solid #cbd5e1;border-radius:5px;font-siz
       <div class="co">Ming Yeung Logistics — 報銷 / Claim 錢申請</div>
       <div style="font-size:12px;color:#475569">GoGoVan / 車費 / 耗材單據拍照上傳及雲端記錄</div>
     </div>
-    <span class="badge" id="saveStatus">☁️ 準備就緒</span>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <a class="btn btn-red btn-sm" style="text-decoration:none" href="work_orders_violations.html">⚠️ 工單及違規</a>
+      <span class="badge" id="saveStatus">☁️ 準備就緒</span>
+    </div>
   </div>
 
   <div class="box">
@@ -70,7 +76,7 @@ input,select{padding:7px 8px;border:1px solid #cbd5e1;border-radius:5px;font-siz
     <div style="margin-top:8px">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
         <strong style="font-size:13px;color:#1e3a8a">報銷明細項目</strong>
-        <button type="button" class="btn btn-out" style="padding:4px 8px;font-size:11px" onclick="addRow()">+ 加一行項目</button>
+        <button type="button" class="btn btn-out btn-sm" onclick="addRow()">+ 加一行項目</button>
       </div>
       <div id="rowsBox"></div>
     </div>
@@ -89,6 +95,7 @@ input,select{padding:7px 8px;border:1px solid #cbd5e1;border-radius:5px;font-siz
 
 <script>
 const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
+const WO_KEY = "kms_work_orders_violations_v1";
 let user = { username:"guest", displayName:"操作人員", role:"leader" };
 let items = [{ cat:"GoGoVan / 車費", desc:"", amt:"" }];
 let receiptB64 = "";
@@ -106,7 +113,7 @@ function renderRows(){
       `</select>`+
       `<input type="text" value="${it.desc||""}" placeholder="項目說明（例如：柴灣→觀塘車）" onchange="items[${i}].desc=this.value">`+
       `<input type="number" step="0.1" value="${it.amt||""}" placeholder="金額 ($)" onchange="items[${i}].amt=this.value;renderRows()">`+
-      `<button type="button" class="btn btn-red" style="padding:5px 8px;font-size:11px" onclick="rmRow(${i})">刪</button>`+
+      `<button type="button" class="btn btn-red btn-sm" onclick="rmRow(${i})">刪</button>`+
     `</div>`;
   }).join("");
   document.getElementById("totAmt").innerText = "$" + sum.toFixed(2);
@@ -179,6 +186,20 @@ function renderHist(){
   `).join("") : `<div style="padding:12px;color:#94a3b8;font-size:12px">暫無報銷紀錄</div>`;
 }
 
+function syncWoBadge(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(WO_KEY)||"[]");
+    if(Array.isArray(raw)) document.getElementById("woBadgeCount").innerText = raw.length;
+  }catch(e){}
+  fetch(FB+"/workOrdersViolations.json").then(r=>r.json()).then(fb=>{
+    if(fb && typeof fb==="object"){
+      const arr = Array.isArray(fb) ? fb : Object.values(fb);
+      document.getElementById("woBadgeCount").innerText = arr.length;
+      try{ localStorage.setItem(WO_KEY, JSON.stringify(arr)); }catch(e){}
+    }
+  }).catch(()=>{});
+}
+
 window.onload = function(){
   try{ const u=JSON.parse(localStorage.getItem("kms_logged_in_user_v1")||"null"); if(u&&u.displayName) user=u; }catch(e){}
   try{ const raw=JSON.parse(localStorage.getItem("kms_claims_v1")||"null"); if(Array.isArray(raw)) claims=raw; }catch(e){}
@@ -187,6 +208,7 @@ window.onload = function(){
   document.getElementById("cWho").value = user.displayName;
   renderRows();
   renderHist();
+  syncWoBadge();
   fetch(FB+"/claimRecords.json").then(r=>r.json()).then(d=>{
     if(d && typeof d==="object"){
       const arr = Object.values(d).sort((a,b)=>(b.id||"").localeCompare(a.id||""));
