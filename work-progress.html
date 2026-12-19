@@ -12,8 +12,10 @@
   <div class="card">
     <h2>新增圍欄 / 區域工作進度</h2>
     <div class="grid-3">
-      <div><label>日期</label><input type="date" id="wpDate"></div>
-      <div><label>區域 (zones)</label><select id="wpZone" onchange="onZoneChange()"></select></div>
+      <div><label>日期</label><input type="date" id="wpDate" onchange="renderWP()"></div>
+      <div><label>區域 area</label>
+        <select id="wpArea" onchange="onAreaChange()"></select>
+      </div>
       <div id="wpSfWrap" style="display:none;">
         <label>SF 業務類型</label>
         <select id="wpSfType">
@@ -23,22 +25,24 @@
           <option value="簽單回收">簽單回收</option>
         </select>
       </div>
-      <div><label>圍欄名稱 (fenceName)</label><input id="wpFenceName" placeholder="例如：03F"></div>
-      <div><label>屋苑/位置 (estateLoc)</label><input id="wpEstate" placeholder="例如：東旭苑"></div>
-      <div><label>車線 (route)</label><input id="wpRoute" placeholder="例如：第1車— 强"></div>
-      <div><label>負責步兵 (assign)</label><input id="wpAssign" placeholder="步兵姓名"></div>
-      <div><label>最終數量 (finalQty)</label><input type="number" id="wpFinalQty" value="0"></div>
-      <div><label>積壓數量 (backlogQty)</label><input type="number" id="wpBacklogQty" value="0"></div>
-      <div><label>狀態</label>
+      <div><label>圍欄名稱 fenceName</label><input id="wpFenceName" placeholder="例如：03F"></div>
+      <div><label>屋苑/位置 estateLoc</label><input id="wpEstate" placeholder="例如：東旭苑"></div>
+      <div><label>車線次序 routeOrder</label><input id="wpRouteOrder" placeholder="例如：第2車線"></div>
+      <div><label>負責步兵 workersOrder</label><input id="wpWorkers" placeholder="步兵姓名"></div>
+      <div><label>T3 到貨 t3Qty</label><input type="number" id="wpT3Qty" value="0"></div>
+      <div><label>最終數量 finalQty</label><input type="number" id="wpFinalQty" value="0"></div>
+      <div><label>積壓數量 backlogQty</label><input type="number" id="wpBacklogQty" value="0"></div>
+      <div><label>狀態 status</label>
         <select id="wpStatus">
           <option>未到貨</option><option>進行中</option><option>已完成</option><option>積壓待清</option><option>當天沒有貨</option>
         </select>
       </div>
-      <div style="grid-column: span 3;"><label>備註</label><input id="wpNote" placeholder="補充說明"></div>
+      <div style="grid-column: span 3;"><label>備註 note</label><input id="wpNote" placeholder="補充說明"></div>
     </div>
     <div style="margin-top:14px;">
       <button class="success" onclick="addWP()">新增並同步</button>
     </div>
+    <div class="status-bar" id="wpStatusBar"></div>
   </div>
 
   <div class="card">
@@ -46,7 +50,11 @@
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>日期</th><th>區域</th><th>SF類型</th><th>圍欄名稱</th><th>屋苑/位置</th><th>車線</th><th>負責步兵</th><th>最終數量</th><th>積壓數量</th><th>狀態</th><th>備註</th><th>操作</th></tr>
+          <tr>
+            <th>日期</th><th>區域</th><th>SF類型</th><th>圍欄名稱</th><th>屋苑/位置</th>
+            <th>車線</th><th>負責步兵</th><th>T3到貨</th><th>最終數量</th><th>積壓數量</th>
+            <th>狀態</th><th>備註</th><th class="no-print">操作</th>
+          </tr>
         </thead>
         <tbody id="wpBody"></tbody>
       </table>
@@ -56,47 +64,59 @@
 
 <script>
 document.getElementById('navMount').innerHTML = renderNav('work-progress.html');
-document.getElementById('wpDate').value = new Date().toISOString().slice(0,10);
-let wpList = [];
+const today = new Date().toISOString().slice(0,10);
+document.getElementById('wpDate').value = today;
+let progressCache = {};
+let zonesCache = {};
 
 async function loadZones() {
-  const zones = normObj(await dbGet('zones'));
-  const keys = Object.keys(zones);
+  zonesCache = normObj(await dbGet('report/zones'));
+  if (!Object.keys(zonesCache).length) {
+    zonesCache = normObj(await dbGet('zones'));
+  }
+  const keys = Object.keys(zonesCache);
   const fallback = ['PDD-TST','PDD-東區','SF-康怡','SF-柴灣'];
   const list = keys.length ? keys : fallback;
-  const sel = document.getElementById('wpZone');
+  const sel = document.getElementById('wpArea');
   sel.innerHTML = list.map(z => `<option value="${z}">${z}</option>`).join('');
-  onZoneChange();
+  onAreaChange();
 }
 
-function onZoneChange() {
-  const z = document.getElementById('wpZone').value || '';
+function onAreaChange() {
+  const z = document.getElementById('wpArea').value || '';
   document.getElementById('wpSfWrap').style.display = z.startsWith('SF') ? 'block' : 'none';
 }
 
 async function loadWP() {
-  const data = await dbGet('work_progress');
-  wpList = normList(data);
+  progressCache = normObj(await dbGet('progress'));
   renderWP();
 }
 
 async function addWP() {
+  const date = document.getElementById('wpDate').value || today;
   const fenceName = document.getElementById('wpFenceName').value.trim();
   if (!fenceName) return alert('請輸入圍欄名稱');
-  const zone = document.getElementById('wpZone').value;
-  const sfType = zone.startsWith('SF') ? document.getElementById('wpSfType').value : '';
-  wpList.unshift({
-    date: document.getElementById('wpDate').value,
-    zone, sfType, fenceName,
+  const area = document.getElementById('wpArea').value;
+  const sfType = area.startsWith('SF') ? document.getElementById('wpSfType').value : '';
+
+  if (!Array.isArray(progressCache[date])) progressCache[date] = [];
+  progressCache[date].push({
+    id: 'f_' + Date.now(),
+    area,
+    sfType,
     estateLoc: document.getElementById('wpEstate').value.trim(),
-    route: document.getElementById('wpRoute').value.trim(),
-    assign: document.getElementById('wpAssign').value.trim(),
+    fenceName,
+    routeOrder: document.getElementById('wpRouteOrder').value.trim(),
+    workersOrder: document.getElementById('wpWorkers').value.trim(),
+    t3Qty: Number(document.getElementById('wpT3Qty').value || 0),
     finalQty: Number(document.getElementById('wpFinalQty').value || 0),
     backlogQty: Number(document.getElementById('wpBacklogQty').value || 0),
     status: document.getElementById('wpStatus').value,
     note: document.getElementById('wpNote').value.trim()
   });
-  await dbSet('work_progress', wpList);
+
+  const ok = await dbSet('progress', progressCache);
+  document.getElementById('wpStatusBar').textContent = ok ? '已新增並同步至 progress！' : '已暫存本機！';
   document.getElementById('wpFenceName').value = '';
   document.getElementById('wpEstate').value = '';
   document.getElementById('wpNote').value = '';
@@ -104,28 +124,36 @@ async function addWP() {
 }
 
 function renderWP() {
+  const date = document.getElementById('wpDate').value || today;
+  const list = Array.isArray(progressCache[date]) ? progressCache[date] : [];
   const tbody = document.getElementById('wpBody');
-  tbody.innerHTML = wpList.map((w, i) => `
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="13" style="text-align:center;color:#64748b;">${date} 未有進度紀錄</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map((w, i) => `
     <tr>
-      <td>${w.date||''}</td>
-      <td>${w.zone||w.area||''}</td>
+      <td>${date}</td>
+      <td>${w.area||''}</td>
       <td>${w.sfType||''}</td>
-      <td>${w.fenceName||w.fence||''}</td>
+      <td><strong>${w.fenceName||''}</strong></td>
       <td>${w.estateLoc||''}</td>
-      <td>${w.route||''}</td>
-      <td>${w.assign||w.owner||''}</td>
-      <td>${w.finalQty ?? w.done ?? 0}</td>
-      <td>${w.backlogQty ?? w.backlog ?? 0}</td>
+      <td>${w.routeOrder||''}</td>
+      <td>${w.workersOrder||''}</td>
+      <td>${w.t3Qty ?? 0}</td>
+      <td>${w.finalQty ?? 0}</td>
+      <td>${w.backlogQty ?? 0}</td>
       <td><span class="badge ${w.status==='已完成'?'green':(w.status==='積壓待清'||w.status==='未到貨')?'red':'amber'}">${w.status||''}</span></td>
       <td>${w.note||''}</td>
-      <td><button class="danger sm" onclick="delWP(${i})">刪</button></td>
+      <td class="no-print"><button class="danger sm" onclick="delWP('${date}', ${i})">刪</button></td>
     </tr>
   `).join('');
 }
 
-async function delWP(i) {
-  wpList.splice(i, 1);
-  await dbSet('work_progress', wpList);
+async function delWP(date, i) {
+  if (!Array.isArray(progressCache[date])) return;
+  progressCache[date].splice(i, 1);
+  await dbSet('progress', progressCache);
   renderWP();
 }
 
