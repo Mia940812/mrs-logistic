@@ -235,15 +235,22 @@ function toggleRow(inputId, rowId) {
 let staffList = [];
 
 async function loadStaffPicker() {
-  let data = await dbGet('staff');
-  staffList = normList(data);
-  if (!staffList.length) {
+  let raw = await dbGet('staff');
+  let list = normList(raw);
+  if (!list.length) {
     const rs = await dbGet('roster_system');
-    staffList = normList(rs && rs.staff);
+    list = normList(rs && rs.staff);
   }
+  staffList = list;
   const picker = document.getElementById('staffPicker');
-  picker.innerHTML = '<option value="">-- 請選擇 --</option>' +
-    staffList.map((s, i) => `<option value="${i}">${s.name||''}${s.area ? ' (' + s.area + ')' : ''}</option>`).join('');
+  if (!staffList.length) {
+    picker.innerHTML = '<option value="">⚠️ 讀取不到 staff（請檢查 Firebase）</option>';
+    return;
+  }
+  picker.innerHTML = '<option value="">-- 請選擇員工（共 ' + staffList.length + ' 人）--</option>' +
+    staffList.map((s, i) =>
+      `<option value="${i}">${s.name || s.id || '未命名'}${s.area ? ' (' + s.area + ')' : ''}</option>`
+    ).join('');
 }
 
 function applyStaff() {
