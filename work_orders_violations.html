@@ -51,7 +51,7 @@ let list = [];
 
 async function loadWV() {
   const data = await dbGet('work_orders_violations');
-  if (Array.isArray(data)) list = data;
+  list = normList(data);
   renderWV();
 }
 
@@ -77,9 +77,9 @@ function renderWV() {
   const tbody = document.getElementById('wvBody');
   tbody.innerHTML = list.map((w, i) => `
     <tr>
-      <td>${w.date}</td><td>${w.group}</td><td>${w.name}</td><td>${w.type}</td>
+      <td>${w.date||''}</td><td>${w.group||''}</td><td>${w.name||''}</td><td>${w.type||''}</td>
       <td>$${Number(w.fine||0).toFixed(2)}</td>
-      <td><span class="badge ${w.status==='已扣款'?'green':w.status==='待跟進'?'red':'amber'}">${w.status}</span></td>
+      <td><span class="badge ${w.status==='已扣款'?'green':w.status==='待跟進'?'red':'amber'}">${w.status||''}</span></td>
       <td>${w.note||''}</td>
       <td><button class="danger sm" onclick="delWV(${i})">刪</button></td>
     </tr>
