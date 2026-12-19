@@ -44,6 +44,16 @@
   </div>
 
   <div class="card">
+    <h2>Zones 即時總覽</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>區域</th><th>到貨 arrival</th><th>派件 delivered</th><th>T3</th><th>異常 abnormal</th></tr></thead>
+        <tbody id="zoneBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
     <h2>已提交報數紀錄</h2>
     <div class="table-wrap">
       <table>
@@ -58,38 +68,50 @@
 document.getElementById('navMount').innerHTML = renderNav('daily-report.html');
 document.getElementById('repDate').value = new Date().toISOString().slice(0,10);
 let reports = [];
-
-function normObj(raw) {
-  if (!raw) return {};
-  if (typeof raw === 'object') return raw;
-  return {};
-}
+let zonesCache = {};
 
 async function loadZones() {
-  const zones = normObj(await dbGet('zones'));
-  const keys = Object.keys(zones);
+  zonesCache = normObj(await dbGet('zones'));
+  const keys = Object.keys(zonesCache);
   const fallback = ['PDD-TST','PDD-東區','SF-康怡','SF-柴灣'];
   const list = keys.length ? keys : fallback;
   const sel = document.getElementById('repZone');
   sel.innerHTML = list.map(z => `<option value="${z}">${z}</option>`).join('');
   onZoneChange();
+  renderZones();
+}
+
+function renderZones() {
+  const tbody = document.getElementById('zoneBody');
+  const keys = Object.keys(zonesCache);
+  if (!keys.length) {
+    tbody.innerHTML = '<tr><td colspan="5">未有 zones 資料</td></tr>';
+    return;
+  }
+  tbody.innerHTML = keys.map(k => {
+    const z = zonesCache[k] || {};
+    return `<tr>
+      <td><strong>${k}</strong></td>
+      <td>${z.arrival ?? 0}</td>
+      <td>${z.delivered ?? 0}</td>
+      <td>${z.t3 ?? 0}</td>
+      <td>${z.abnormal ?? 0}</td>
+    </tr>`;
+  }).join('');
 }
 
 function onZoneChange() {
   const z = document.getElementById('repZone').value || '';
-  const wrap = document.getElementById('sfTypeWrap');
-  wrap.style.display = z.startsWith('SF') ? 'block' : 'none';
+  document.getElementById('sfTypeWrap').style.display = z.startsWith('SF') ? 'block' : 'none';
 }
 
 async function loadReports() {
   const data = await dbGet('daily_reports');
-  if (Array.isArray(data)) reports = data;
-  else if (data && typeof datatd === 'object') reports = Object.values(data);
->
-  renderReports     ();
+  reports = normList(data);
+  renderReports();
 }
 
-function readFile <AsDataURL(file) {
+function readFileAsDataURL(file) {
   return new Promise(resolve => {
     if (!file) return resolve('');
     const r = new FileReader();
@@ -103,22 +125,35 @@ async function submitReport() {
   if (!name) return alert('請輸入步兵姓名');
   const zone = document.getElementById('repZone').value;
   const sfType = zone.startsWith('SF') ? document.getElementById('repSfType').value : '';
+  const delivered = Number(document.getElementById('repCount').value || 0);
+  const t3 = Number(document.getElementById('repT3').value || 0);
+  const arrival = Number(document.getElementById('repArrival').value || 0);
+  const abnormal = Number(document.getElementById('repAbnormal').value || 0);
   const photo = await readFileAsDataURL(document.getElementById('repPhoto').files[0]);
+
   reports.unshift({
     date: document.getElementById('repDate').value,
     group: document.getElementById('repGroup').value,
-    name,
-    zone,
-    sfType,
-    delivered: Number(document.getElementById('repCount').value || 0),
-    t3: Number(document.getElementById('repT3').value || 0),
-    arrival: Number(document.getElementById('repArrival').value || 0),
-    abnormal: Number(document.getElementById('repAbnormal').value || 0),
+    name, zone, sfType,
+    delivered, t3, arrival, abnormal,
     note: document.getElementById('repNote').value,
     photo
   });
-  const ok = await dbSet('daily_reports', reports);
-  document.getElementById('repStatus').textContent = ok ? '已提交並同步！' : '已暫存本機！';
+  const ok1 = await dbSet('daily_reports', reports);
+
+  // 同步累加更新 zones/{zone}（保留現有數字，唔覆蓋走）
+  const z = zonesCache[zone] || { abnormal: 0, arrival: 0, delivered: 0, t3: 0 };
+  const nextZone = {
+    abnormal: Number(z.abnormal || 0) + abnormal,
+    arrival: Number(z.arrival || 0) + arrival,
+    delivered: Number(z.delivered || 0) + delivered,
+    t3: Number(z.t3 || 0) + t3
+  };
+  const ok2 = await dbUpdate('zones/' + zone, nextZone);
+  zonesCache[zone] = nextZone;
+  renderZones();
+
+  document.getElementById('repStatus').textContent = (ok1 && ok2) ? '已提交並同步！' : '已暫存本機！';
   document.getElementById('repName').value = '';
   document.getElementById('repNote').value = '';
   document.getElementById('repPhoto').value = '';
@@ -133,7 +168,8 @@ function renderReports() {
       <td>${r.zone||r.area||''}</td><td>${r.sfType||''}</td>
       <td>${r.delivered ?? r.count ?? 0}</td><td>${r.t3 ?? 0}</td>
       <td>${r.arrival ?? 0}</td><td>${r.abnormal ?? 0}</td>
-      <td>${r.photo ? `<img src="${r.photo}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;">` : '無'}</td>${r.note||''}</td>
+      <td>${r.photo ? `<img src="${r.photo}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;">` : '無'}</td>
+      <td>${r.note||''}</td>
       <td><button class="danger sm" onclick="delRep(${i})">刪</button></td>
     </tr>
   `).join('');
