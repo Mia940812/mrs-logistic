@@ -21,7 +21,7 @@
       <div><label>上傳單據相片</label><input type="file" id="clPhoto" accept="image/*"></div>
       <div><label>說明 / 備註</label><input id="clNote" placeholder="例如：柴灣停車場"></div>
     </div>
-    <div style="margin-top:12px;">
+    <div style="margin-top:14px;">
       <button class="success" onclick="submitClaim()">提交報銷</button>
     </div>
   </div>
@@ -91,12 +91,12 @@ function renderClaims() {
   tbody.innerHTML = claims.map((c, i) => `
     <tr>
       <td>${c.date}</td><td>${c.name}</td><td>${c.cat}</td><td>$${Number(c.amount||0).toFixed(2)}</td>
-      <td>${c.photo ? `<img src="${c.photo}" style="width:48px;height:48px;object-fit:cover;border-radius:4px;">` : '無'}</td>
+      <td>${c.photo ? `<img src="${c.photo}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;">` : '無'}</td>
       <td><span class="badge ${c.status==='已批核'?'green':'amber'}">${c.status}</span></td>
       <td>${c.note||''}</td>
       <td>
-        <button class="secondary" onclick="toggleStatus(${i})">轉狀態</button>
-        <button class="danger" onclick="delClaim(${i})">刪</button>
+        <button class="secondary sm" onclick="toggleStatus(${i})">轉狀態</button>
+        <button class="danger sm" onclick="delClaim(${i})">刪</button>
       </td>
     </tr>
   `).join('');
