@@ -5,26 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>主頁 | KMS Logistics</title>
 <style>
-.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;}
-.menu-card{
-  display:block;text-decoration:none;color:var(--text);background:#fff;
-  border:1px solid var(--border);border-radius:14px;padding:20px;
-  transition:transform .18s,box-shadow .18s,border-color .18s;position:relative;overflow:hidden;
-}
-.menu-card::before{
-  content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
-  background:linear-gradient(180deg,#1e3a8a,#3b82f6);
-}
+.hero{background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 60%,#3b82f6 100%);color:#fff;border-radius:16px;padding:26px 24px;margin-bottom:18px;box-shadow:0 10px 30px rgba(30,58,138,.28);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
+.hero h2{margin:0 0 6px;font-size:1.45rem;font-weight:900;letter-spacing:.5px;}
+.hero p{margin:0;font-size:.88rem;opacity:.9;}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px;}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:var(--shadow);}
+.kpi .k{font-size:.76rem;color:var(--muted);font-weight:700;}
+.kpi .v{font-size:1.45rem;font-weight:900;color:#1e3a8a;margin-top:6px;}
+.kpi .sub{font-size:.72rem;color:var(--muted);margin-top:2px;}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;}
+.menu-card{display:block;text-decoration:none;color:var(--text);background:#fff;border:1px solid var(--border);border-radius:14px;padding:18px;transition:transform .18s,box-shadow .18s,border-color .18s;position:relative;overflow:hidden;}
+.menu-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(180deg,#1e3a8a,#3b82f6);}
 .menu-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(30,58,138,.15);border-color:#93c5fd;}
-.menu-card h3{margin:0 0 6px;color:#1e3a8a;font-size:1.08rem;font-weight:800;padding-left:6px;}
-.menu-card p{margin:0;font-size:.86rem;color:var(--muted);padding-left:6px;}
-.hero{
-  background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 60%,#3b82f6 100%);
-  color:#fff;border-radius:16px;padding:28px 26px;margin-bottom:20px;
-  box-shadow:0 10px 30px rgba(30,58,138,.28);
-}
-.hero h2{margin:0 0 6px;font-size:1.5rem;font-weight:900;letter-spacing:.5px;}
-.hero p{margin:0;font-size:.9rem;opacity:.9;}
+.menu-card h3{margin:0 0 6px;color:#1e3a8a;font-size:1.05rem;font-weight:800;padding-left:6px;}
+.menu-card p{margin:0;font-size:.84rem;color:var(--muted);padding-left:6px;}
+.backup-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:12px;}
 </style>
 <script src="config.js"></script>
 </head>
@@ -32,9 +27,40 @@
 <div id="navMount"></div>
 <div class="container">
   <div class="hero">
-    <h2>KMS Logistics 管理系統</h2>
-    <p>Ming Yeung Logistics — 更表、報數、進度、工單、報銷、結算一站式管理</p>
+    <div>
+      <h2>KMS Logistics 管理平台</h2>
+      <p>Ming Yeung Logistics — 更表、報數、進度、工單、報銷、結算即時同步</p>
+    </div>
+    <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="secondary sm" onclick="downloadFullBackup()">下載完整備份 JSON</button>
+      <a href="restore-staff.html" style="text-decoration:none;"><button class="warning sm">員工資料恢復</button></a>
+    </div>
   </div>
+
+  <div class="kpi-grid" id="kpiGrid">
+    <div class="kpi"><div class="k">員工總數</div><div class="v" id="kpiStaff">—</div><div class="sub">staff</div></div>
+    <div class="kpi"><div class="k">今日排更人數</div><div class="v" id="kpiRoster">—</div><div class="sub" id="kpiDate"></div></div>
+    <div class="kpi"><div class="k">總派件 delivered</div><div class="v" id="kpiDelivered">—</div><div class="sub">report/zones</div></div>
+    <div class="kpi"><div class="k">總到貨 arrival</div><div class="v" id="kpiArrival">—</div><div class="sub">report/zones</div></div>
+    <div class="kpi"><div class="k">T3 到貨</div><div class="v" id="kpiT3">—</div><div class="sub">report/zones</div></div>
+    <div class="kpi"><div class="k">待批報銷</div><div class="v" id="kpiClaims">—</div><div class="sub">claimRecords</div></div>
+    <div class="kpi"><div class="k">未出糧結算單</div><div class="v" id="kpiSettle">—</div><div class="sub">settlementSlips</div></div>
+    <div class="kpi"><div class="k">今日積壓</div><div class="v" id="kpiBacklog">—</div><div class="sub">progress</div></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+      <h2 style="margin:0;border:none;padding:0;">區域即時數據（report/zones）</h2>
+      <button class="secondary sm" onclick="loadDashboard()">重新整理</button>
+    </div>
+    <div class="table-wrap" style="margin-top:12px;">
+      <table>
+        <thead><tr><th>區域</th><th>到貨 arrival</th><th>派件 delivered</th><th>T3</th><th>異常 abnormal</th></tr></thead>
+        <tbody id="zoneBody"></tbody>
+      </table>
+    </div>
+  </div>
+
   <div class="card">
     <h2>系統導航中心</h2>
     <div class="menu-grid">
@@ -47,11 +73,71 @@
       <a class="menu-card" href="settlement-v5.html"><h3>結算單</h3><p>Admin 密碼保護、明細計數、Bonus、借糧、簽署及列印。</p></a>
     </div>
   </div>
+
+  <div class="card">
+    <h2>最近操作紀錄 (auditLogs)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>時間</th><th>模組</th><th>操作</th><th>操作人</th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+    </div>
+  </div>
 </div>
+
 <script>
 document.getElementById('navMount').innerHTML = renderNav('index.html');
-// 主頁一載入試連 Firebase，令 badge 即時顯示 ✅ / ⚠️
-dbGet('staff');
+const today = new Date().toISOString().slice(0,10);
+document.getElementById('kpiDate').textContent = today;
+
+async function loadDashboard() {
+  const [staffRaw, rosterRaw, zonesRaw, progressRaw, claimsRaw, settleRaw, logsRaw] = await Promise.all([
+    dbGet('staff'), dbGet('roster'), dbGet('report/zones'),
+    dbGet('progress'), dbGet('claimRecords'), dbGet('settlementSlips'), dbGet('auditLogs')
+  ]);
+
+  const staff = normList(staffRaw);
+  document.getElementById('kpiStaff').textContent = staff.length;
+
+  const roster = normObj(rosterRaw);
+  const todayRoster = normList(roster[today]);
+  document.getElementById('kpiRoster').textContent = todayRoster.filter(r => (r.shift||'WD') !== 'Off' && r.status !== 'OFF').length;
+
+  let zones = normObj(zonesRaw);
+  if (!Object.keys(zones).length) {
+    zones = normObj(await dbGet('zones'));
+  }
+  let totDel = 0, totArr = 0, totT3 = 0;
+  const zKeys = Object.keys(zones);
+  document.getElementById('zoneBody').innerHTML = zKeys.length ? zKeys.map(k => {
+    const z = zones[k] || {};
+    totDel += Number(z.delivered || 0);
+    totArr += Number(z.arrival || 0);
+    totT3 += Number(z.t3 || 0);
+    return `<tr><td><strong>${k}</strong></td><td>${z.arrival ?? 0}</td><td>${z.delivered ?? 0}</td><td>${z.t3 ?? 0}</td><td>${z.abnormal ?? 0}</td></tr>`;
+  }).join('') : '<tr><td colspan="5">未有 zones 資料</td></tr>';
+  document.getElementById('kpiDelivered').textContent = totDel;
+  document.getElementById('kpiArrival').textContent = totArr;
+  document.getElementById('kpiT3').textContent = totT3;
+
+  const claims = normList(claimsRaw);
+  document.getElementById('kpiClaims').textContent = claims.filter(c => (c.status||'待批核') === '待批核').length;
+
+  const settlements = normObj(settleRaw);
+  document.getElementById('kpiSettle').textContent = Object.values(settlements).filter(s => s && (s.paid || '未出糧') !== '已出糧').length;
+
+  const progress = normObj(progressRaw);
+  const todayProgress = normList(progress[today]);
+  const backlog = todayProgress.reduce((a, r) => a + Number(r.backlogQty || 0), 0);
+  document.getElementById('kpiBacklog').textContent = backlog;
+
+  const logs = normList(logsRaw).sort((a,b) => (b.ts||0)-(a.ts||0)).slice(0,8);
+  document.getElementById('logBody').innerHTML = logs.length ? logs.map(l => `
+    <tr><td>${l.timeStr||''}</td><td>${l.module||''}</td><td>${l.action||''}</td><td>${l.who||''}</td></tr>
+  `).join('') : '<tr><td colspan="4">未有紀錄</td></tr>';
+}
+
+loadDashboard();
 </script>
 </body>
 </html>
