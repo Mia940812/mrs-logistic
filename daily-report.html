@@ -3,511 +3,108 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>每日步兵派件報數及逐一拍照存檔</title>
-<style>
-*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
-body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
-.wrap{max-width:980px;margin:auto;background:#fff;padding:16px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.nav{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
-.pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
-.pill.cur{background:#1e3a8a;color:#fff}
-.chip{margin-left:auto;font-size:11px;font-weight:800;color:#1e3a8a;background:#eff6ff;padding:4px 8px;border-radius:5px;border:1px solid #bfdbfe}
-.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:12px;flex-wrap:wrap;gap:6px}
-.co{font-size:18px;font-weight:800;color:#1e3a8a}
-.badge{font-size:11px;color:#059669;background:#ecfdf5;padding:4px 8px;border-radius:4px;font-weight:700}
-.bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-input,select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff}
-.btn{padding:7px 12px;border:none;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;background:#1e3a8a}
-.btn-green{background:#059669}
-.btn-amber{background:#d97706}
-.btn-red{background:#dc2626}
-.btn-out{background:#fff;color:#1e3a8a;border:1px solid #93c5fd}
-.btn-sm{padding:4px 8px;font-size:11px}
-.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:8px;text-align:center}
-.kpi-t{font-size:11px;font-weight:800;color:#475569}
-.kpi-n{font-size:19px;font-weight:800;color:#1e3a8a;margin-top:2px}
-
-.w-card{border:1px solid #cbd5e1;border-radius:8px;padding:11px;margin-bottom:10px;background:#fff}
-.w-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #e2e8f0}
-.tag{font-size:11px;padding:2px 7px;border-radius:4px;background:#dbeafe;color:#1e40af;font-weight:700}
-.w-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:end}
-.f{display:flex;flex-direction:column}
-.f label{font-size:11px;font-weight:700;color:#64748b;margin-bottom:2px}
-.f input,.f select{width:100%}
-
-.w-photo-area{margin-top:8px;padding-top:8px;border-top:1px dashed #cbd5e1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.thumbs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.th-wrap{position:relative;display:inline-block}
-.th-wrap img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid #cbd5e1}
-.th-del{position:absolute;top:-5px;right:-5px;background:#dc2626;color:#fff;border:none;border-radius:50%;width:18px;height:18px;font-size:11px;font-weight:800;cursor:pointer;line-height:1}
-
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:999;padding:16px;overflow:auto}
-.modal-card{max-width:1060px;margin:24px auto;background:#fff;border-radius:10px;padding:18px;box-shadow:0 12px 32px rgba(0,0,0,.22)}
-.wo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
-.wo-grid label{display:block;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:4px}
-.wo-grid input,.wo-grid select{width:100%}
-.table-wrap{overflow:auto}
-table{width:100%;border-collapse:collapse;min-width:780px}
-th,td{padding:8px 6px;border-bottom:1px solid #e2e8f0;text-align:center;font-size:12px;vertical-align:middle}
-th{background:#fef2f2;color:#991b1b;font-weight:800}
-td.left,th.left{text-align:left}
-td.right,th.right{text-align:right}
-.mono-amt{font-variant-numeric:tabular-nums;font-weight:700;color:#0f172a;white-space:nowrap}
-.badge-st{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800}
-.st-done{background:#dcfce7;color:#166534}
-.st-ing{background:#fef3c7;color:#92400e}
-.st-todo{background:#fee2e2;color:#991b1b}
-@media(max-width:680px){.kpis{grid-template-columns:1fr}.w-grid{grid-template-columns:1fr 1fr}}
-</style>
+<title>每日報數 | KMS Logistics</title>
+<script src="config.js"></script>
 </head>
 <body>
-<div class="wrap">
-  <div class="nav">
-    <a class="pill" href="index.html">🏠 總控制台</a>
-    <a class="pill" href="roster.html">📅 每日排更</a>
-    <a class="pill" href="work-progress.html">🚚 工作進度</a>
-    <a class="pill cur" href="daily-report.html">📦 每日報數</a>
-    <a class="pill" href="Claim.html">🧾 Claim 錢</a>
-    <a class="pill" href="new-hire.html">🆕 新人資料</a>
-    <a class="pill" style="background:#fef2f2;color:#991b1b" href="work_orders_violations.html">⚠️ 工單及違規（<span id="woBadgeCount">0</span>）</a>
-    <span class="chip" id="userBadge">👤 操作人員</span>
-  </div>
-
-  <div class="hd">
-    <div>
-      <div class="co">Ming Yeung Logistics — 步兵每日派件報數及拍照</div>
-      <div style="font-size:12px;color:#475569">每位步兵獨立報派件數・隔離上傳各自相片・自動匯入當值步兵</div>
-    </div>
-    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-      <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px" onclick="openWorkOrderModal()">⚠️ 工單及違規</button>
-      <span class="badge" id="saveStatus">☁️ 準備就緒</span>
-    </div>
-  </div>
-
-  <div class="bar">
-    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-      <input type="date" id="rDate" style="font-weight:800;color:#1e3a8a" onchange="loadDay()">
-      <select id="areaFilter" style="font-weight:700;color:#1e3a8a" onchange="renderList()">
-        <option value="ALL">全部區域</option>
-        <option value="PDD-東區">PDD - 東區</option>
-        <option value="PDD-TST">PDD - TST</option>
-        <option value="SF-康怡">SF - 康怡</option>
-        <option value="SF-柴灣">SF - 柴灣</option>
-      </select>
-    </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap">
-      <button type="button" class="btn btn-out" onclick="importRosterToday()">👥 匯入排更步兵</button>
-      <button type="button" class="btn" onclick="addManualWorker()">+ 加步兵行</button>
-      <button type="button" class="btn btn-amber" onclick="copyWA()">📱 複製報數</button>
-    </div>
-  </div>
-
-  <div class="kpis">
-    <div class="kpi"><div class="kpi-t">報數步兵人數</div><div class="kpi-n" id="kCnt">0 人</div></div>
-    <div class="kpi"><div class="kpi-t">全體當日派件總數</div><div class="kpi-n" id="kQty" style="color:#059669">0 件</div></div>
-    <div class="kpi"><div class="kpi-t">已上傳相片張數</div><div class="kpi-n" id="kPhoto" style="color:#7c3aed">0 張</div></div>
-  </div>
-
-  <div id="workersListBox"></div>
-</div>
-
-<!-- 工單及違規 Modal -->
-<div class="modal-bg" id="woModal">
-  <div class="modal-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #dc2626;padding-bottom:10px;margin-bottom:14px">
-      <h2 style="margin:0;font-size:18px;color:#991b1b">⚠️ 工單及違規紀錄管理</h2>
-      <button type="button" class="btn btn-out btn-sm" onclick="closeWorkOrderModal()">✕ 關閉</button>
-    </div>
-
-    <div class="wo-grid">
-      <div><label>日期</label><input type="date" id="woDate"></div>
-      <div><label>單號</label><input type="text" id="woOrderNo" placeholder="例如：SF1234567890"></div>
-      <div><label>負責步兵</label><input type="text" id="woStaff" list="staffDatalist" placeholder="輸入或揀選步兵"></div>
-      <div><label>賠付金額 (HKD)</label><input type="number" id="woAmount" step="0.01" value="0"></div>
-      <div>
-        <label>判責</label>
-        <select id="woFault">
-          <option value="派錯">派錯</option>
-          <option value="誤會">誤會</option>
-          <option value="被偷貨">被偷貨</option>
+<div id="navMount"></div>
+<div class="container">
+  <div class="card">
+    <h2>提交每日報數及 T3 到貨量</h2>
+    <div class="grid-3">
+      <div><label>日期</label><input type="date" id="repDate"></div>
+      <div><label>組別</label><select id="repGroup"><option>AA組</option><option>BB組</option><option>CC組</option></select></div>
+      <div><label>車手姓名</label><input id="repName" placeholder="輸入姓名"></div>
+      <div><label>區域 / 業務</label>
+        <select id="repArea">
+          <option>PDD 東區</option><option>PDD 尖沙咀</option>
+          <option>SF 康怡</option><option>SF 柴灣</option>
         </select>
       </div>
-      <div>
-        <label>狀態</label>
-        <select id="woStatus">
-          <option value="未處理">未處理</option>
-          <option value="處理中">處理中</option>
-          <option value="已處理">已處理</option>
-        </select>
-      </div>
+      <div><label>完成件數</label><input type="number" id="repCount" value="0"></div>
+      <div><label>T3 到貨量</label><input type="number" id="repT3" value="0"></div>
+      <div><label>上傳證明相片</label><input type="file" id="repPhoto" accept="image/*"></div>
+      <div style="grid-column: span 2;"><label>備註</label><input id="repNote" placeholder="例如：智能櫃爆滿、天氣延誤等"></div>
     </div>
-    <datalist id="staffDatalist"></datalist>
-
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
-      <button type="button" class="btn btn-red" onclick="addWorkOrder()">＋ 新增工單／違規</button>
-      <select id="woFilterStatus" onchange="renderWorkOrders()" style="width:150px">
-        <option value="">全部狀態</option>
-        <option value="未處理">未處理</option>
-        <option value="處理中">處理中</option>
-        <option value="已處理">已處理</option>
-      </select>
-      <select id="woFilterFault" onchange="renderWorkOrders()" style="width:150px">
-        <option value="">全部判責</option>
-        <option value="派錯">派錯</option>
-        <option value="誤會">誤會</option>
-        <option value="被偷貨">被偷貨</option>
-      </select>
+    <div style="margin-top:12px;">
+      <button class="success" onclick="submitReport()">提交並同步至雲端</button>
     </div>
+    <div class="status-bar" id="repStatus"></div>
+  </div>
 
+  <div class="card">
+    <h2>已提交報數紀錄</h2>
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr>
-            <th>日期</th>
-            <th>單號</th>
-            <th class="left">負責步兵</th>
-            <th class="right">賠付金額</th>
-            <th>判責</th>
-            <th>狀態</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody id="woBody"></tbody>
+        <thead><tr><th>日期</th><th>組別</th><th>姓名</th><th>區域</th><th>件數</th><th>T3到貨</th><th>相片</th><th>備註</th><th>操作</th></tr></thead>
+        <tbody id="repTable"></tbody>
       </table>
     </div>
   </div>
 </div>
 
 <script>
-const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
-const WO_KEY = "kms_work_orders_violations_v1";
-const AREAS = ["PDD-東區","PDD-TST","SF-康怡","SF-柴灣"];
-let user = { username:"guest", displayName:"操作人員", role:"leader" };
-let entries = []; // [{ id, name, area, qty, note, photos:[] }]
-let workOrders = [];
+document.getElementById('navMount').innerHTML = renderNav('daily-report.html');
+document.getElementById('repDate').value = new Date().toISOString().slice(0,10);
+let reports = [];
 
-function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-function parseMoneyInput(val){ const n=parseFloat(String(val??"").replace(/[^0-9.-]/g,"")); return Number.isFinite(n)?n:0; }
-function fmtHkd(val){ const n=parseMoneyInput(val); return (n<0?"-":"")+"HKD "+Math.abs(n).toFixed(2); }
-
-function loadDay(){
-  const dt = document.getElementById("rDate").value || today();
-  document.getElementById("rDate").value = dt;
-  entries = [];
-  try{
-    const loc = JSON.parse(localStorage.getItem("kms_courier_report_"+dt)||"null");
-    if(Array.isArray(loc)) entries = loc;
-  }catch(e){}
-  renderList();
-  fetch(FB+"/courierReports/"+dt+".json").then(r=>r.json()).then(d=>{
-    if(Array.isArray(d) && d.length){
-      entries = d;
-      try{ localStorage.setItem("kms_courier_report_"+dt, JSON.stringify(entries)); }catch(e){}
-      renderList();
-    }else if(!entries.length){
-      importRosterToday(true);
-    }
-  }).catch(()=>{ if(!entries.length) importRosterToday(true); });
+async function loadReports() {
+  const data = await dbGet('daily_reports');
+  if (Array.isArray(data)) reports = data;
+  renderReports();
 }
 
-function saveDay(act){
-  const dt = document.getElementById("rDate").value || today();
-  try{ localStorage.setItem("kms_courier_report_"+dt, JSON.stringify(entries)); }catch(e){}
-  document.getElementById("saveStatus").innerText = "☁️ 同步中...";
-  fetch(FB+"/courierReports/"+dt+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(entries)})
-    .then(()=>document.getElementById("saveStatus").innerText="☁️ 已同步")
-    .catch(()=>document.getElementById("saveStatus").innerText="⚠️ 本機存檔");
-  if(act){
-    fetch(FB+"/auditLogs.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-      ts:Date.now(), timeStr:today()+" "+new Date().toTimeString().slice(0,5),
-      who:user.displayName+" ("+user.username+")", role:user.role, module:"每日報數", action:act
-    })}).catch(()=>{});
-  }
-}
-
-function importRosterToday(silent){
-  const dt = document.getElementById("rDate").value || today();
-  fetch(FB+"/roster.json").then(r=>r.json()).catch(()=>null).then(remote=>{
-    let r = remote;
-    if(!r || !Array.isArray(r.staff)){
-      try{ r = JSON.parse(localStorage.getItem("kms_daily_roster_v2")||"null"); }catch(e){}
-    }
-    if(!r || !Array.isArray(r.staff)){
-      if(!silent) alert("搵唔到排更步兵名單");
-      return;
-    }
-    const dm = (r.daily && r.daily[dt]) || {};
-    let added = 0;
-    r.staff.forEach(s=>{
-      const rec = dm[s.id] || { area:s.area, status:"WD" };
-      if(["WD","AM","PM"].includes(rec.status)){
-        const ar = rec.area || s.area || "PDD-東區";
-        if(!entries.some(e=>e.name===s.name && e.area===ar)){
-          entries.push({ id:"cr_"+s.id+"_"+Date.now()+"_"+added, name:s.name, area:ar, qty:0, note:"", photos:[] });
-          added++;
-        }
-      }
-    });
-    if(added > 0){
-      saveDay(`(${dt}) 匯入 ${added} 位當值步兵報數`);
-      renderList();
-      if(!silent) alert(`已匯入 ${added} 位當值步兵！`);
-    }else if(!silent){
-      alert("當值步兵已經喺名單入面，或當日未有排更出勤步兵。");
-    }
+function readFileAsDataURL(file) {
+  return new Promise(resolve => {
+    if (!file) return resolve('');
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.readAsDataURL(file);
   });
 }
 
-function addManualWorker(){
-  entries.push({ id:"cr_"+Date.now(), name:"", area:document.getElementById("areaFilter").value==="ALL"?"PDD-東區":document.getElementById("areaFilter").value, qty:0, note:"", photos:[] });
-  renderList();
-}
-
-function updEntry(id, k, v){
-  const item = entries.find(x=>x.id===id);
-  if(!item) return;
-  item[k] = (k==="qty") ? (+v || 0) : v.trim();
-  saveDay(`(${document.getElementById("rDate").value}) ${item.name||"步兵"} ${k} → ${item[k]}`);
-  if(k==="qty" || k==="area") renderList();
-}
-
-function delEntry(id){
-  if(!confirm("確定刪除此步兵報數行嗎？")) return;
-  entries = entries.filter(x=>x.id!==id);
-  saveDay("刪除步兵報數行");
-  renderList();
-}
-
-function onWorkerPhoto(id, files){
-  const item = entries.find(x=>x.id===id);
-  if(!item || !files || !files.length) return;
-  if(!Array.isArray(item.photos)) item.photos = [];
-  Array.from(files).forEach(file=>{
-    const rd = new FileReader();
-    rd.onload = function(ev){
-      const img = new Image();
-      img.onload = function(){
-        const cv = document.createElement("canvas");
-        const sc = Math.min(1, 720 / Math.max(img.width, img.height));
-        cv.width = img.width * sc; cv.height = img.height * sc;
-        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-        item.photos.push(cv.toDataURL("image/jpeg", 0.65));
-        saveDay(`(${document.getElementById("rDate").value}) ${item.name||"步兵"} 上傳相片`);
-        renderList();
-      };
-      img.src = ev.target.result;
-    };
-    rd.readAsDataURL(file);
+async function submitReport() {
+  const name = document.getElementById('repName').value.trim();
+  if (!name) return alert('請輸入車手姓名');
+  const photo = await readFileAsDataURL(document.getElementById('repPhoto').files[0]);
+  reports.unshift({
+    date: document.getElementById('repDate').value,
+    group: document.getElementById('repGroup').value,
+    name,
+    area: document.getElementById('repArea').value,
+    count: Number(document.getElementById('repCount').value || 0),
+    t3: Number(document.getElementById('repT3').value || 0),
+    note: document.getElementById('repNote').value,
+    photo
   });
+  const ok = await dbSet('daily_reports', reports);
+  document.getElementById('repStatus').textContent = ok ? '已提交並同步！' : '已暫存本機！';
+  document.getElementById('repName').value = '';
+  document.getElementById('repNote').value = '';
+  document.getElementById('repPhoto').value = '';
+  renderReports();
 }
 
-function delWorkerPhoto(id, pIdx){
-  const item = entries.find(x=>x.id===id);
-  if(!item || !Array.isArray(item.photos)) return;
-  item.photos.splice(pIdx, 1);
-  saveDay(`(${document.getElementById("rDate").value}) ${item.name||"步兵"} 刪除相片`);
-  renderList();
+function renderReports() {
+  const tbody = document.getElementById('repTable');
+  tbody.innerHTML = reports.map((r, i) => `
+    <tr>
+      <td>${r.date}</td><td>${r.group}</td><td>${r.name}</td><td>${r.area}</td>
+      <td>${r.count}</td><td>${r.t3}</td>
+      <td>${r.photo ? `<img src="${r.photo}" style="width:48px;height:48px;object-fit:cover;border-radius:4px;">` : '無'}</td>
+      <td>${r.note||''}</td>
+      <td><button class="danger" onclick="delRep(${i})">刪</button></td>
+    </tr>
+  `).join('');
 }
 
-function renderList(){
-  const af = document.getElementById("areaFilter").value;
-  const list = entries.filter(x=>af==="ALL" || x.area===af);
-  let totQty = 0, totPhotos = 0;
-  list.forEach(x=>{
-    totQty += (+x.qty || 0);
-    totPhotos += (Array.isArray(x.photos) ? x.photos.length : 0);
-  });
-  document.getElementById("kCnt").innerText = list.length + " 人";
-  document.getElementById("kQty").innerText = totQty + " 件";
-  document.getElementById("kPhoto").innerText = totPhotos + " 張";
-
-  if(!list.length){
-    document.getElementById("workersListBox").innerHTML = `<div style="padding:20px;text-align:center;color:#94a3b8">暫無步兵報數紀錄，可按「👥 匯入排更步兵」或「+ 加步兵行」</div>`;
-    return;
-  }
-
-  document.getElementById("workersListBox").innerHTML = list.map(x=>{
-    const pArr = Array.isArray(x.photos) ? x.photos : [];
-    return `
-      <div class="w-card">
-        <div class="w-top">
-          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-            <strong style="font-size:15px">${x.name || "未填姓名"}</strong>
-            <span class="tag">${x.area || "PDD-東區"}</span>
-            <span style="font-size:12px;font-weight:800;color:#059669">派件：${+x.qty || 0} 件</span>
-          </div>
-          <button type="button" class="btn btn-red" style="padding:3px 8px;font-size:11px" onclick="delEntry('${x.id}')">刪</button>
-        </div>
-
-        <div class="w-grid">
-          <div class="f"><label>步兵姓名</label><input type="text" value="${x.name||""}" placeholder="姓名" onchange="updEntry('${x.id}','name',this.value)"></div>
-          <div class="f"><label>所屬區域</label><select onchange="updEntry('${x.id}','area',this.value)">${AREAS.map(a=>`<option value="${a}"${x.area===a?" selected":""}>${a}</option>`).join("")}</select></div>
-          <div class="f"><label style="color:#059669">當日派件數量 *</label><input type="number" value="${x.qty||0}" onchange="updEntry('${x.id}','qty',this.value)"></div>
-          <div class="f"><label>備註（T3 / 異常 / 交接）</label><input type="text" value="${x.note||""}" placeholder="選填" onchange="updEntry('${x.id}','note',this.value)"></div>
-        </div>
-
-        <div class="w-photo-area">
-          <label class="btn btn-out" style="cursor:pointer;padding:5px 10px;font-size:11px">
-            📷 上傳此步兵相片 (${pArr.length})
-            <input type="file" accept="image/*" multiple style="display:none" onchange="onWorkerPhoto('${x.id}',this.files)">
-          </label>
-          <div class="thumbs">
-            ${pArr.map((src,pi)=>`
-              <div class="th-wrap">
-                <img src="${src}">
-                <button type="button" class="th-del" onclick="delWorkerPhoto('${x.id}',${pi})">×</button>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-      </div>
-    `;
-  }).join("");
+async function delRep(i) {
+  reports.splice(i, 1);
+  await dbSet('daily_reports', reports);
+  renderReports();
 }
 
-function copyWA(){
-  const dt = document.getElementById("rDate").value;
-  const af = document.getElementById("areaFilter").value;
-  const list = entries.filter(x=>af==="ALL" || x.area===af);
-  let t = `📦【步兵每日派件報數】${dt} (${af})\n`;
-  let sum = 0;
-  list.forEach(x=>{
-    const q = +x.qty || 0; sum += q;
-    const pc = Array.isArray(x.photos) ? x.photos.length : 0;
-    t += `• ${x.name||"未填"} [${x.area}]：${q} 件${pc?` [相片:${pc}張]`:""}${x.note?` (${x.note})`:""}\n`;
-  });
-  t += `合計：${list.length} 人，共 ${sum} 件`;
-  if(navigator.clipboard) navigator.clipboard.writeText(t).then(()=>alert("已複製報數！")); else alert(t);
-}
-
-// 工單及違規（與總控制台、更表、工作進度、結算單共用）
-function populateStaffDatalist(){
-  const names = new Set();
-  entries.forEach(e=>{ if(e && e.name) names.add(e.name); });
-  ["kms_staff_profiles_v1","kms_roster_data_v2","kms_roster_data_v1"].forEach(k=>{
-    try{
-      const raw = JSON.parse(localStorage.getItem(k)||"null");
-      if(!raw) return;
-      const arr = Array.isArray(raw) ? raw : (Array.isArray(raw.active) ? raw.active : []);
-      arr.forEach(p=>{ if(p && p.name) names.add(p.name); });
-    }catch(e){}
-  });
-  document.getElementById("staffDatalist").innerHTML = Array.from(names).map(n=>`<option value="${n}">`).join("");
-}
-
-function loadWorkOrders(){
-  try{
-    const raw = JSON.parse(localStorage.getItem(WO_KEY)||"[]");
-    if(Array.isArray(raw)) workOrders = raw;
-  }catch(e){}
-  updateWoBadge();
-  fetch(FB+"/workOrdersViolations.json").then(r=>r.json()).then(fb=>{
-    if(fb && typeof fb==="object" && !workOrders.length){
-      workOrders = Array.isArray(fb) ? fb : Object.values(fb);
-      updateWoBadge();
-    }
-  }).catch(()=>{});
-}
-
-function saveWorkOrders(){
-  try{ localStorage.setItem(WO_KEY, JSON.stringify(workOrders)); }catch(e){}
-  fetch(FB+"/workOrdersViolations.json",{
-    method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(workOrders)
-  }).catch(()=>{});
-  updateWoBadge();
-}
-
-function updateWoBadge(){ document.getElementById("woBadgeCount").innerText = workOrders.length; }
-
-function openWorkOrderModal(){
-  if(!document.getElementById("woDate").value) document.getElementById("woDate").value = today();
-  populateStaffDatalist();
-  renderWorkOrders();
-  document.getElementById("woModal").style.display = "block";
-}
-
-function closeWorkOrderModal(){ document.getElementById("woModal").style.display = "none"; }
-
-function addWorkOrder(){
-  const orderNo = document.getElementById("woOrderNo").value.trim();
-  const staff = document.getElementById("woStaff").value.trim();
-  if(!orderNo && !staff) return alert("請輸入單號或負責步兵");
-  const amt = parseMoneyInput(document.getElementById("woAmount").value);
-  const fault = document.getElementById("woFault").value;
-  const status = document.getElementById("woStatus").value;
-  workOrders.unshift({
-    id:"WO_"+Date.now(),
-    date:document.getElementById("woDate").value,
-    orderNo, staff, amount:amt, fault, status
-  });
-  document.getElementById("woOrderNo").value="";
-  document.getElementById("woAmount").value="0";
-  saveWorkOrders();
-  renderWorkOrders();
-  fetch(FB+"/auditLogs.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-    ts:Date.now(), timeStr:today()+" "+new Date().toTimeString().slice(0,5),
-    who:user.displayName+" ("+user.username+")", role:user.role, module:"工單及違規",
-    action:`新增 ${orderNo||staff}（${fault} / ${status} / ${fmtHkd(amt)}）`
-  })}).catch(()=>{});
-}
-
-function updateWoStatus(idx, st){
-  workOrders[idx].status = st;
-  saveWorkOrders();
-  renderWorkOrders();
-}
-
-function deleteWo(idx){
-  if(!confirm("確定刪除此工單／違規紀錄？")) return;
-  workOrders.splice(idx, 1);
-  saveWorkOrders();
-  renderWorkOrders();
-}
-
-function renderWorkOrders(){
-  const fs = document.getElementById("woFilterStatus").value;
-  const ff = document.getElementById("woFilterFault").value;
-  const rows = workOrders.map((w,idx)=>({w,idx})).filter(({w})=>{
-    if(fs && w.status!==fs) return false;
-    if(ff && w.fault!==ff) return false;
-    return true;
-  });
-  const tb = document.getElementById("woBody");
-  if(!rows.length){
-    tb.innerHTML = `<tr><td colspan="7" style="color:#64748b;padding:16px">暫無工單／違規紀錄</td></tr>`;
-    return;
-  }
-  tb.innerHTML = rows.map(({w,idx})=>{
-    const cls = w.status==="已處理"?"st-done":(w.status==="處理中"?"st-ing":"st-todo");
-    return `<tr>
-      <td>${w.date||"-"}</td>
-      <td><strong>${w.orderNo||"-"}</strong></td>
-      <td class="left">${w.staff||"-"}</td>
-      <td class="right mono-amt">${fmtHkd(w.amount)}</td>
-      <td>${w.fault}</td>
-      <td>
-        <span class="badge-st ${cls}">${w.status}</span>
-        <select onchange="updateWoStatus(${idx},this.value)" style="width:auto;margin-left:4px;font-size:11px;padding:2px 4px">
-          <option value="未處理"${w.status==="未處理"?" selected":""}>未處理</option>
-          <option value="處理中"${w.status==="處理中"?" selected":""}>處理中</option>
-          <option value="已處理"${w.status==="已處理"?" selected":""}>已處理</option>
-        </select>
-      </td>
-      <td style="white-space:nowrap">
-        <button type="button" class="btn btn-out btn-sm" onclick="deleteWo(${idx})">刪除</button>
-      </td>
-    </tr>`;
-  }).join("");
-}
-
-window.onload = function(){
-  try{ const u=JSON.parse(localStorage.getItem("kms_logged_in_user_v1")||"null"); if(u&&u.displayName) user=u; }catch(e){}
-  document.getElementById("userBadge").innerText = "👤 " + user.displayName;
-  document.getElementById("rDate").value = today();
-  loadDay();
-  loadWorkOrders();
-};
+loadReports();
 </script>
 </body>
 </html>
