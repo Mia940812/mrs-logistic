@@ -3,388 +3,643 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>物流外包合約服務費結算單 — Ming Yeung Logistics</title>
+<title>物流外包合約服務費結算單 v5</title>
 <style>
 *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
-body{margin:0;padding:12px;background:#f1f5f9;color:#0f172a;font-size:13.5px}
-.wrap{max-width:1180px;margin:auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:13px}
+.wrap{max-width:1040px;margin:auto;background:#fff;padding:18px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.nav{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
 .pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
 .pill.cur{background:#1e3a8a;color:#fff}
 .chip{margin-left:auto;font-size:11px;font-weight:800;color:#1e3a8a;background:#eff6ff;padding:4px 8px;border-radius:5px;border:1px solid #bfdbfe}
-.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:2px solid #1e3a8a;padding-bottom:10px;margin-bottom:14px}
-.hd h1{margin:0;font-size:18px;color:#1e3a8a}
-.btn{padding:6px 11px;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;background:#1e3a8a}
+.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1e3a8a;padding-bottom:8px;margin-bottom:12px;flex-wrap:wrap;gap:6px}
+.co{font-size:18px;font-weight:800;color:#1e3a8a}
+.badge{font-size:11px;color:#059669;background:#ecfdf5;padding:4px 8px;border-radius:4px;font-weight:700}
+
+.bar{background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.f{display:flex;flex-direction:column}
+.f label{font-size:11px;font-weight:700;color:#475569;margin-bottom:2px}
+input,select,textarea{padding:6px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff}
+
+.btn{padding:7px 12px;border:none;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;background:#1e3a8a}
 .btn-green{background:#059669}
 .btn-amber{background:#d97706}
-.btn-purple{background:#7c3aed}
+.btn-red{background:#dc2626}
+.btn-slate{background:#475569}
 .btn-out{background:#fff;color:#1e3a8a;border:1px solid #93c5fd}
 .btn-sm{padding:4px 8px;font-size:11px}
-.sec{border:1px solid #cbd5e1;border-radius:8px;padding:12px;margin-bottom:14px;background:#fff}
-.sec-title{font-size:13.5px;font-weight:800;color:#1e3a8a;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px}
-label{display:block;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:3px}
-input,select,textarea{width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;background:#fff;color:#0f172a}
-.mono-amt{font-variant-numeric:tabular-nums;font-weight:700;color:#0f172a;white-space:nowrap}
-table{width:100%;border-collapse:collapse;min-width:780px}
-th,td{padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:center;font-size:12px;vertical-align:middle}
+
+.table-wrap{overflow:auto;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{padding:6px;border:1px solid #cbd5e1;font-size:12px;text-align:center;vertical-align:middle}
 th{background:#eff6ff;color:#1e3a8a;font-weight:800}
 td.left,th.left{text-align:left}
 td.right,th.right{text-align:right}
-.report-box{background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;padding:10px 12px;margin-bottom:14px}
-.report-item{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #bfdbfe;border-radius:6px;padding:8px 10px;margin-top:6px}
-.sum-bar{display:flex;justify-content:flex-end;gap:18px;flex-wrap:wrap;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px;font-size:14px}
-.sum-bar strong{color:#1e3a8a;font-size:16px}
-.sig-pad{width:100%;height:120px;border:1px dashed #94a3b8;border-radius:6px;background:#f8fafc;touch-action:none}
-.badge-warn{background:#fef3c7;color:#92400e;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700}
+.mono-amt{font-variant-numeric:tabular-nums;font-weight:700;color:#0f172a;white-space:nowrap}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.box{border:1px solid #cbd5e1;border-radius:8px;padding:10px;background:#f8fafc}
+.box-t{font-size:13px;font-weight:800;color:#1e3a8a;margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid #e2e8f0}
+.sum-line{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:13px}
+.grand{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:#1e3a8a;color:#fff;border-radius:6px;font-size:16px;font-weight:800;margin-top:6px}
+
+.sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+canvas.sig{width:100%;height:110px;border:1px solid #94a3b8;border-radius:6px;background:#fff;touch-action:none}
+
+.badge-st{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800}
+.st-done{background:#dcfce7;color:#166534}
+.st-ing{background:#fef3c7;color:#92400e}
+.st-todo{background:#fee2e2;color:#991b1b}
+
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.58);z-index:999;padding:16px;overflow:auto}
+.modal-card{max-width:1060px;margin:24px auto;background:#fff;border-radius:10px;padding:18px;box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.wo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.wo-grid label{display:block;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:4px}
+.wo-grid input,.wo-grid select{width:100%}
+.wo-th{background:#fef2f2 !important;color:#991b1b !important}
+
 @media print{
-  .no-print,.nav{display:none!important}
+  .nav,.bar,.no-print,.modal-bg{display:none !important}
   body{background:#fff;padding:0}
-  .wrap{box-shadow:none;padding:0}
+  .wrap{box-shadow:none;padding:6px;max-width:100%}
+}
+@media(max-width:720px){
+  .meta,.grid2,.sig-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="nav no-print">
+  <div class="nav">
     <a class="pill" href="index.html">🏠 總控制台</a>
     <a class="pill" href="roster.html">📅 每日排更</a>
     <a class="pill" href="work-progress.html">🚚 工作進度</a>
     <a class="pill" href="daily-report.html">📦 每日報數</a>
     <a class="pill" href="Claim.html">🧾 Claim 錢</a>
     <a class="pill" href="new-hire.html">🆕 新人資料</a>
-    <a class="pill cur" href="settlement-v5.html">💰 結算單</a>
-    <span class="chip" id="userBadge">👤 Mia 管理員</span>
-  </div>
-
-  <!-- 最頂：每日報數紀錄（全部顯示未填日期嘅） -->
-  <div class="report-box" id="unDatedReportsBox">
-    <div class="sec-title" style="margin-bottom:4px">
-      <span>📦 每日報數紀錄（未填日期・自動帶入 <span id="undatedCount">0</span> 筆）</span>
-      <button type="button" class="btn btn-out btn-sm no-print" onclick="loadUndatedDailyReports(true)">🔄 重新載入報數</button>
-    </div>
-    <div style="font-size:11.5px;color:#334155">只列出未填日期嘅每日報數紀錄；撳「帶入結算單」即可填入步兵、工作區同件數。</div>
-    <div id="undatedReportsList"></div>
+    <a class="pill cur" href="Settlement-v5.html">💰 結算單</a>
+    <button type="button" class="pill" style="border:none;cursor:pointer;background:#fef2f2;color:#991b1b" onclick="openWorkOrderModal()">⚠️ 工單及違規（<span id="woBadgeCount">0</span>）</button>
+    <span class="chip" id="userBadge">👤 操作人員</span>
   </div>
 
   <div class="hd">
     <div>
-      <h1>💰 物流外包合約服務費結算單</h1>
-      <div style="font-size:12px;color:#64748b">Ming Yeung Logistics Company Limited ・ 單價統一以 HKD 0.00 顯示</div>
+      <div class="co">Ming Yeung Logistics — 物流外包合約服務費結算單</div>
+      <div style="font-size:12px;color:#475569">支援日薪／週糧／月薪・PDD/SF 分項・獎金／罰款／借支・電子簽名・雲端存檔</div>
     </div>
-    <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap">
-      <button type="button" class="btn btn-green" onclick="addLine()">＋ 加項目行</button>
-      <button type="button" class="btn btn-amber" onclick="saveSettlement()">💾 儲存結算單</button>
-      <button type="button" class="btn btn-out" onclick="window.print()">🖨️ 列印 / 存 PDF</button>
+    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+      <button type="button" class="btn btn-red btn-sm" onclick="openWorkOrderModal()">⚠️ 工單及違規</button>
+      <span class="badge" id="saveStatus">☁️ 準備就緒</span>
     </div>
   </div>
 
-  <div class="sec">
-    <div class="sec-title">基本資料</div>
-    <div class="grid">
-      <div><label>單號</label><input type="text" id="invNo" value="INV-M007"></div>
-      <div><label>步兵姓名</label><input type="text" id="staffName" list="staffDatalist" placeholder="揀選或輸入步兵" onchange="onStaffSelected()"></div>
-      <div><label>糧期</label><select id="payCycle"><option value="月薪糧">月薪糧</option><option value="星期糧">星期糧</option><option value="日薪">日薪</option></select></div>
-      <div><label>開始日期</label><input type="date" id="dateFrom"></div>
-      <div><label>結束日期</label><input type="date" id="dateTo"></div>
-      <div><label>收款方式</label><select id="payoutMethod"><option value="FPS">FPS</option><option value="銀行轉賬">銀行轉賬</option><option value="現金">現金</option><option value="Alipay">Alipay</option></select></div>
-      <div><label>銀行／FPS 戶口</label><input type="text" id="payoutAcct" placeholder="自動帶入或手填"></div>
-      <div><label>出糧狀態</label><select id="paidStatus"><option value="未出糧">未出糧</option><option value="已出糧">已出糧</option></select></div>
+  <div class="bar no-print">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      <select id="savedList" onchange="loadSavedSettlement(this.value)" style="min-width:220px">
+        <option value="">— 載入已存結算單 —</option>
+      </select>
+      <button type="button" class="btn btn-out btn-sm" onclick="newSettlement()">＋ 新結算單</button>
+      <button type="button" class="btn btn-green btn-sm" onclick="saveSettlement()">💾 儲存結算單</button>
+      <button type="button" class="btn btn-red btn-sm" onclick="deleteCurrentSettlement()">刪除</button>
     </div>
-    <datalist id="staffDatalist"></datalist>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button type="button" class="btn btn-amber btn-sm" onclick="copySummaryWA()">📱 複製結算摘要</button>
+      <button type="button" class="btn btn-slate btn-sm" onclick="window.print()">🖨️ 列印 / PDF</button>
+    </div>
   </div>
 
-  <div class="sec">
-    <div class="sec-title">
-      <span>派件項目明細</span>
-      <span style="font-size:11.5px;color:#64748b">SF 行輸入 8 或 $8，會自動顯示為 HKD 8.00</span>
+  <div class="meta">
+    <div class="f"><label>單號</label><input type="text" id="invNo" value="INV-M001" onchange="calcAll()"></div>
+    <div class="f"><label>步兵 / 外包商姓名</label><input type="text" id="courierName" list="courierDatalist" placeholder="輸入或揀選姓名" onchange="calcAll()"></div>
+    <div class="f"><label>結算週期</label>
+      <select id="payCycle" onchange="calcAll()">
+        <option value="月薪糧">月薪糧</option>
+        <option value="星期糧">星期糧</option>
+        <option value="日薪">日薪</option>
+      </select>
     </div>
-    <div style="overflow:auto">
+    <div class="f"><label>付款狀態</label>
+      <select id="paidStatus" onchange="calcAll()">
+        <option value="未付款">未付款</option>
+        <option value="處理中">處理中</option>
+        <option value="已付款">已付款</option>
+      </select>
+    </div>
+
+    <div class="f"><label>開始日期</label><input type="date" id="startDate" onchange="calcAll()"></div>
+    <div class="f"><label>結束日期</label><input type="date" id="endDate" onchange="calcAll()"></div>
+    <div class="f"><label>付款方式</label>
+      <select id="payMethod" onchange="calcAll()">
+        <option value="銀行轉賬">銀行轉賬</option>
+        <option value="Alipay FPS">Alipay FPS</option>
+        <option value="現金">現金</option>
+      </select>
+    </div>
+    <div class="f"><label>銀行 / 戶口 / 備註</label><input type="text" id="payAccount" placeholder="例如：HSBC / FPS 電話" onchange="calcAll()"></div>
+  </div>
+  <datalist id="courierDatalist"></datalist>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:120px">日期</th>
+          <th style="width:130px">平台 / 分項</th>
+          <th style="width:95px">計費單位</th>
+          <th class="left">屋苑 / 路線說明</th>
+          <th class="right" style="width:85px">數量</th>
+          <th class="right" style="width:90px">單價</th>
+          <th class="right" style="width:105px">小計 (HKD)</th>
+          <th class="no-print" style="width:52px">操作</th>
+        </tr>
+      </thead>
+      <tbody id="itemsBody"></tbody>
+    </table>
+  </div>
+
+  <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+    <button type="button" class="btn btn-out btn-sm" onclick="addItemRow('PDD','派件')">+ PDD 派件</button>
+    <button type="button" class="btn btn-out btn-sm" onclick="addItemRow('SF','派件')">+ SF 派件</button>
+    <button type="button" class="btn btn-out btn-sm" onclick="addItemRow('SF','收件')">+ SF 收件</button>
+    <button type="button" class="btn btn-out btn-sm" onclick="addItemRow('SF','智能櫃')">+ SF 智能櫃</button>
+    <button type="button" class="btn btn-out btn-sm" onclick="addItemRow('SF','簽單發還')">+ SF 簽單發還</button>
+    <button type="button" class="btn btn-out btn-sm" onclick="addItemRow('日薪','出勤')">+ 日薪 / 試工</button>
+  </div>
+
+  <div class="grid2">
+    <div class="box">
+      <div class="box-t">獎金 / 車津 / 補貼</div>
+      <div class="sum-line"><span>車津 / 交通補貼</span><input type="number" id="carAllowance" step="0.01" value="0" style="width:130px;text-align:right" onchange="calcAll()"></div>
+      <div class="sum-line"><span>Bonus / 達標獎金</span><input type="number" id="bonusAmt" step="0.01" value="0" style="width:130px;text-align:right" onchange="calcAll()"></div>
+      <div class="sum-line"><span>其他補貼</span><input type="number" id="otherBonus" step="0.01" value="0" style="width:130px;text-align:right" onchange="calcAll()"></div>
+    </div>
+
+    <div class="box">
+      <div class="box-t">罰款 / 扣款 / 借支</div>
+      <div class="sum-line"><span>罰款 / 違規扣款</span><input type="number" id="fineAmt" step="0.01" value="0" style="width:130px;text-align:right" onchange="calcAll()"></div>
+      <div class="sum-line"><span>罰款原因</span><input type="text" id="fineReason" placeholder="例如：派錯／延誤" style="width:190px" onchange="calcAll()"></div>
+      <div class="sum-line"><span>借支 / 其他扣款</span><input type="number" id="loanDeduction" step="0.01" value="0" style="width:130px;text-align:right" onchange="calcAll()"></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="sum-line"><span>派件／服務費小計</span><strong id="subItems" class="mono-amt">HKD 0.00</strong></div>
+    <div class="sum-line"><span>獎金及補貼合計</span><strong id="subBonus" class="mono-amt" style="color:#059669">HKD 0.00</strong></div>
+    <div class="sum-line"><span>罰款及借支扣款合計</span><strong id="subDeduct" class="mono-amt" style="color:#dc2626">-HKD 0.00</strong></div>
+    <div class="sum-line"><span>未處理工單及違規賠付參考（系統同步）</span><strong id="woRefAmt" class="mono-amt" style="color:#991b1b">HKD 0.00</strong></div>
+    <div class="grand">
+      <span>實付服務費總額</span>
+      <span id="grandTotal">HKD 0.00</span>
+    </div>
+  </div>
+
+  <div class="f" style="margin-bottom:10px">
+    <label>備註 / 休假或交接說明</label>
+    <textarea id="remarks" rows="2" placeholder="例如：休息日、壓車交接、MPF／其他說明" onchange="calcAll()"></textarea>
+  </div>
+
+  <div class="sig-grid">
+    <div class="box">
+      <div class="box-t">公司 / 核數人簽署</div>
+      <canvas id="sigAdmin" class="sig"></canvas>
+      <div class="no-print" style="margin-top:6px;text-align:right">
+        <button type="button" class="btn btn-out btn-sm" onclick="clearSig('sigAdmin')">清除</button>
+      </div>
+    </div>
+    <div class="box">
+      <div class="box-t">步兵 / 外包商簽收</div>
+      <canvas id="sigCourier" class="sig"></canvas>
+      <div class="no-print" style="margin-top:6px;text-align:right">
+        <button type="button" class="btn btn-out btn-sm" onclick="clearSig('sigCourier')">清除</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 工單及違規 Modal -->
+<div class="modal-bg" id="woModal">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #dc2626;padding-bottom:10px;margin-bottom:14px">
+      <h2 style="margin:0;font-size:18px;color:#991b1b">⚠️ 工單及違規紀錄管理</h2>
+      <button type="button" class="btn btn-out btn-sm" onclick="closeWorkOrderModal()">✕ 關閉</button>
+    </div>
+
+    <div class="wo-grid">
+      <div><label>日期</label><input type="date" id="woDate"></div>
+      <div><label>單號</label><input type="text" id="woOrderNo" placeholder="例如：SF1234567890"></div>
+      <div><label>負責步兵</label><input type="text" id="woStaff" list="courierDatalist" placeholder="輸入或揀選步兵"></div>
+      <div><label>賠付金額 (HKD)</label><input type="number" id="woAmount" step="0.01" value="0"></div>
+      <div>
+        <label>判責</label>
+        <select id="woFault">
+          <option value="派錯">派錯</option>
+          <option value="誤會">誤會</option>
+          <option value="被偷貨">被偷貨</option>
+        </select>
+      </div>
+      <div>
+        <label>狀態</label>
+        <select id="woStatus">
+          <option value="未處理">未處理</option>
+          <option value="處理中">處理中</option>
+          <option value="已處理">已處理</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <button type="button" class="btn btn-red" onclick="addWorkOrder()">＋ 新增工單／違規</button>
+      <select id="woFilterStatus" onchange="renderWorkOrders()" style="width:150px">
+        <option value="">全部狀態</option>
+        <option value="未處理">未處理</option>
+        <option value="處理中">處理中</option>
+        <option value="已處理">已處理</option>
+      </select>
+      <select id="woFilterFault" onchange="renderWorkOrders()" style="width:150px">
+        <option value="">全部判責</option>
+        <option value="派錯">派錯</option>
+        <option value="誤會">誤會</option>
+        <option value="被偷貨">被偷貨</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>日期</th>
-            <th>工作區</th>
-            <th class="left">項目描述</th>
-            <th>單位</th>
-            <th>數量</th>
-            <th>單價 (HKD)</th>
-            <th class="right">小計</th>
-            <th class="no-print">操作</th>
+            <th class="wo-th">日期</th>
+            <th class="wo-th">單號</th>
+            <th class="wo-th left">負責步兵</th>
+            <th class="wo-th right">賠付金額</th>
+            <th class="wo-th">判責</th>
+            <th class="wo-th">狀態</th>
+            <th class="wo-th">操作</th>
           </tr>
         </thead>
-        <tbody id="linesBody"></tbody>
+        <tbody id="woBody"></tbody>
       </table>
     </div>
-  </div>
-
-  <div class="sec">
-    <div class="sec-title">津貼／獎金／扣款／借糧</div>
-    <div class="grid">
-      <div><label>車費津貼 (HKD)</label><input type="number" id="carAllow" step="0.01" value="0" oninput="recalc()"></div>
-      <div><label>獎金 Bonus (HKD)</label><input type="number" id="bonus" step="0.01" value="0" oninput="recalc()"></div>
-      <div><label>扣款／罰款 (HKD)</label><input type="number" id="deduct" step="0.01" value="0" oninput="recalc()"></div>
-      <div><label>借糧扣還 (HKD)</label><input type="number" id="loan" step="0.01" value="0" oninput="recalc()"></div>
-    </div>
-  </div>
-
-  <div class="sum-bar">
-    <div>明細小計：<strong id="subTotalText">HKD 0.00</strong></div>
-    <div>應付總額：<strong id="grandTotalText">HKD 0.00</strong></div>
-  </div>
-
-  <div class="sec" style="margin-top:14px">
-    <div class="sec-title">
-      <span>步兵簽收</span>
-      <button type="button" class="btn btn-out btn-sm no-print" onclick="clearSig()">清除簽名</button>
-    </div>
-    <canvas id="sigPad" class="sig-pad"></canvas>
   </div>
 </div>
 
 <script>
 const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
-const STAFF_KEY = "kms_staff_profiles_v1";
-const REPORT_KEYS = ["kms_daily_reports_v1", "kms_daily_report_v1", "kms_order_reports_v1", "kms_reports_v1"];
-
-let lines = [
-  { date: "", area: "PDD", desc: "PDD 派件", unit: "件", qty: 0, rate: 0 },
-  { date: "", area: "SF", desc: "SF 派件（派件/收件/智能櫃/簽單發還）", unit: "件", qty: 0, rate: 8 }
+const SETTLE_KEY = "kms_settlements_v5";
+const WO_KEY = "kms_work_orders_violations_v1";
+let user = { username:"guest", displayName:"操作人員", role:"admin" };
+let settlements = {};
+let currentId = "";
+let items = [
+  { date:"", platform:"PDD", sub:"派件", unit:"件", desc:"", qty:0, rate:0 },
+  { date:"", platform:"SF", sub:"派件", unit:"件", desc:"", qty:0, rate:0 }
 ];
-let undatedReports = [];
-let staffMap = new Map();
+let workOrders = [];
 
-function parseMoneyInput(val){
-  const n = parseFloat(String(val ?? "").replace(/[^0-9.-]/g, ""));
-  return Number.isFinite(n) ? n : 0;
-}
+function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function parseMoneyInput(val){ const n=parseFloat(String(val??"").replace(/[^0-9.-]/g,"")); return Number.isFinite(n)?n:0; }
+function fmtHkd(val){ const n=parseMoneyInput(val); return (n<0?"-":"")+"HKD "+Math.abs(n).toFixed(2); }
 
-function fmtHkd(val){
-  return "HKD " + parseMoneyInput(val).toFixed(2);
-}
-
-function normKey(s){ return String(s || "").trim().replace(/\s+/g, "").toLowerCase(); }
-
-function isMissingDate(r){
-  if(!r || typeof r !== "object") return false;
-  const rawDate = r.date ?? r.reportDate ?? r.workDate ?? r.day ?? r.createdDate ?? "";
-  return String(rawDate).trim() === "";
-}
-
-function extractReportItems(src){
-  if(!src) return [];
-  if(Array.isArray(src)) return src;
-  if(typeof src === "object"){
-    return Object.entries(src).map(([id, v]) => (v && typeof v === "object") ? Object.assign({ id }, v) : null).filter(Boolean);
-  }
-  return [];
-}
-
-function loadStaffOptions(){
-  staffMap.clear();
-  const keys = [STAFF_KEY, "kms_roster_data_v2", "kms_roster_data_v1"];
-  keys.forEach(k => {
-    try{
-      const raw = JSON.parse(localStorage.getItem(k) || "null");
-      const list = raw?.active || raw?.resigned ? [...(raw.active||[]), ...(raw.resigned||[])] : (Array.isArray(raw) ? raw : []);
-      list.forEach(p => {
-        if(p && p.name){
-          const acct = p.acct || p.payoutAcct || p.payoutAccount || "";
-          staffMap.set(normKey(p.name), Object.assign({}, p, { acct }));
-        }
-      });
-    }catch(e){}
-  });
-  const dl = document.getElementById("staffDatalist");
-  dl.innerHTML = Array.from(staffMap.values()).map(p => `<option value="${p.name}">`).join("");
-}
-
-function onStaffSelected(){
-  const name = document.getElementById("staffName").value.trim();
-  const p = staffMap.get(normKey(name));
-  if(!p) return;
-  if(p.cycle) document.getElementById("payCycle").value = p.cycle;
-  if(p.payoutMethod) document.getElementById("payoutMethod").value = p.payoutMethod;
-  if(p.acct) document.getElementById("payoutAcct").value = p.acct;
-}
-
-function loadUndatedDailyReports(showToast){
-  const merged = new Map();
-  const addItems = (arr, prefix) => {
-    extractReportItems(arr).forEach((r, idx) => {
-      if(!isMissingDate(r)) return;
-      const key = String(r.id || `${prefix}_${idx}_${r.name || r.courierName || ""}_${r.qty || r.count || r.parcels || ""}`);
-      if(!merged.has(key)) merged.set(key, r);
-    });
-  };
-
-  REPORT_KEYS.forEach(k => {
-    try{ addItems(JSON.parse(localStorage.getItem(k) || "null"), k); }catch(e){}
-  });
-
-  undatedReports = Array.from(merged.values());
-  renderUndatedReports();
-
-  Promise.all([
-    fetch(FB + "/dailyReports.json").then(r => r.json()).catch(() => null),
-    fetch(FB + "/reports.json").then(r => r.json()).catch(() => null)
-  ]).then(([fbDaily, fbReports]) => {
-    addItems(fbDaily, "fb_daily");
-    addItems(fbReports, "fb_rep");
-    undatedReports = Array.from(merged.values());
-    renderUndatedReports();
-    if(showToast) alert(`已更新：共有 ${undatedReports.length} 筆未填日期嘅每日報數紀錄。`);
-  });
-}
-
-function renderUndatedReports(){
-  document.getElementById("undatedCount").innerText = undatedReports.length;
-  const box = document.getElementById("undatedReportsList");
-  if(!undatedReports.length){
-    box.innerHTML = `<div style="font-size:12px;color:#475569;margin-top:6px">暫無未填日期嘅每日報數紀錄。</div>`;
-    return;
-  }
-  box.innerHTML = undatedReports.map((r, i) => {
-    const name = r.name || r.courierName || r.staffName || r.wName || "未填姓名";
-    const area = r.area || r.workArea || (String(r.type || "").toUpperCase().includes("SF") ? "SF" : "PDD");
-    const qty = parseMoneyInput(r.qty ?? r.count ?? r.parcels ?? r.totalParcels ?? 0);
-    const note = r.remark || r.note || r.desc || "";
-    return `<div class="report-item">
-      <div>
-        <strong>${name}</strong>
-        <span class="badge-warn">未填日期</span>
-        <span style="margin-left:6px;font-size:12px;color:#334155">工作區：<strong>${area}</strong> ・ 數量：<strong>${qty}</strong>${note ? " ・ " + note : ""}</span>
-      </div>
-      <button type="button" class="btn btn-green btn-sm no-print" onclick="applyUndatedReport(${i})">帶入結算單</button>
-    </div>`;
-  }).join("");
-}
-
-function applyUndatedReport(i){
-  const r = undatedReports[i];
-  if(!r) return;
-  const name = r.name || r.courierName || r.staffName || r.wName || "";
-  if(name){
-    document.getElementById("staffName").value = name;
-    onStaffSelected();
-  }
-  const area = r.area || r.workArea || (String(r.type || "").toUpperCase().includes("SF") ? "SF" : "PDD");
-  const qty = parseMoneyInput(r.qty ?? r.count ?? r.parcels ?? r.totalParcels ?? 0);
-  const existingIdx = lines.findIndex(x => x.area === area);
-  if(existingIdx >= 0){
-    lines[existingIdx].qty = qty;
-  } else {
-    lines.push({ date: "", area, desc: `${area} 派件`, unit: "件", qty, rate: area === "SF" ? 8 : 0 });
-  }
-  renderLines();
-}
-
-function addLine(){
-  lines.push({ date: "", area: "PDD", desc: "", unit: "件", qty: 0, rate: 0 });
-  renderLines();
-}
-
-function removeLine(i){
-  lines.splice(i, 1);
-  renderLines();
-}
-
-function renderLines(){
-  const tb = document.getElementById("linesBody");
-  tb.innerHTML = lines.map((l, i) => {
-    const sub = parseMoneyInput(l.qty) * parseMoneyInput(l.rate);
-    const rateDisplay = l.area === "SF" ? fmtHkd(l.rate) : parseMoneyInput(l.rate).toFixed(2);
+function renderItems(){
+  const tb = document.getElementById("itemsBody");
+  tb.innerHTML = items.map((it,i)=>{
+    const subAmt = (parseMoneyInput(it.qty) * parseMoneyInput(it.rate));
     return `<tr>
-      <td><input type="date" value="${l.date || ""}" onchange="lines[${i}].date=this.value"></td>
+      <td><input type="date" value="${it.date||""}" onchange="items[${i}].date=this.value"></td>
       <td>
-        <select onchange="lines[${i}].area=this.value;renderLines()">
-          <option value="PDD"${l.area==="PDD"?" selected":""}>PDD</option>
-          <option value="SF"${l.area==="SF"?" selected":""}>SF</option>
-          <option value="PDD+SF"${l.area==="PDD+SF"?" selected":""}>PDD+SF</option>
+        <select onchange="items[${i}].platform=this.value.split('|')[0];items[${i}].sub=this.value.split('|')[1]">
+          ${[["PDD","派件"],["SF","派件"],["SF","收件"],["SF","智能櫃"],["SF","簽單發還"],["日薪","出勤"]].map(([p,s])=>
+            `<option value="${p}|${s}"${it.platform===p&&it.sub===s?" selected":""}>${p}・${s}</option>`
+          ).join("")}
         </select>
       </td>
-      <td class="left"><input type="text" value="${l.desc || ""}" onchange="lines[${i}].desc=this.value"></td>
       <td>
-        <select onchange="lines[${i}].unit=this.value">
-          <option value="件"${l.unit==="件"?" selected":""}>件</option>
-          <option value="日薪"${l.unit==="日薪"?" selected":""}>日薪</option>
-          <option value="實習"${l.unit==="實習"?" selected":""}>實習</option>
-          <option value="試工"${l.unit==="試工"?" selected":""}>試工</option>
+        <select onchange="items[${i}].unit=this.value">
+          ${["件","日薪","實習","試工"].map(u=>`<option value="${u}"${it.unit===u?" selected":""}>${u}</option>`).join("")}
         </select>
       </td>
-      <td><input type="number" step="1" value="${l.qty}" oninput="lines[${i}].qty=parseMoneyInput(this.value);recalc()"></td>
-      <td>
-        <input type="text" value="${l.area === "SF" ? rateDisplay : l.rate}"
-          onfocus="this.value=lines[${i}].rate"
-          onblur="lines[${i}].rate=parseMoneyInput(this.value);renderLines()"
-          oninput="lines[${i}].rate=parseMoneyInput(this.value);recalc()">
-      </td>
-      <td class="right mono-amt" id="sub_${i}">${fmtHkd(sub)}</td>
-      <td class="no-print"><button type="button" class="btn btn-out btn-sm" onclick="removeLine(${i})">刪除</button></td>
+      <td class="left"><input type="text" value="${it.desc||""}" placeholder="屋苑／路線說明" onchange="items[${i}].desc=this.value"></td>
+      <td class="right"><input type="number" step="0.01" value="${it.qty||0}" style="width:76px;text-align:right" onchange="items[${i}].qty=parseMoneyInput(this.value);renderItems();calcAll()"></td>
+      <td class="right"><input type="number" step="0.01" value="${it.rate||0}" style="width:82px;text-align:right" onchange="items[${i}].rate=parseMoneyInput(this.value);renderItems();calcAll()"></td>
+      <td class="right mono-amt">${subAmt.toFixed(2)}</td>
+      <td class="no-print"><button type="button" class="btn btn-red btn-sm" onclick="removeItem(${i})">刪</button></td>
     </tr>`;
   }).join("");
-  recalc();
 }
 
-function recalc(){
-  let subTotal = 0;
-  lines.forEach((l, i) => {
-    const sub = parseMoneyInput(l.qty) * parseMoneyInput(l.rate);
-    subTotal += sub;
-    const el = document.getElementById("sub_" + i);
-    if(el) el.innerText = fmtHkd(sub);
-  });
-  const car = parseMoneyInput(document.getElementById("carAllow").value);
-  const bonus = parseMoneyInput(document.getElementById("bonus").value);
-  const deduct = parseMoneyInput(document.getElementById("deduct").value);
-  const loan = parseMoneyInput(document.getElementById("loan").value);
-  const grand = subTotal + car + bonus - deduct - loan;
-  document.getElementById("subTotalText").innerText = fmtHkd(subTotal);
-  document.getElementById("grandTotalText").innerText = fmtHkd(grand);
+function addItemRow(platform="PDD", sub="派件"){
+  items.push({ date:document.getElementById("startDate").value||today(), platform, sub, unit:platform==="日薪"?"日薪":"件", desc:"", qty:0, rate:0 });
+  renderItems();
+  calcAll();
+}
+
+function removeItem(i){
+  if(items.length<=1) return alert("至少保留一行項目");
+  items.splice(i,1);
+  renderItems();
+  calcAll();
+}
+
+function calcAll(){
+  const itemSum = items.reduce((a,it)=>a + parseMoneyInput(it.qty)*parseMoneyInput(it.rate), 0);
+  const bonusSum = parseMoneyInput(document.getElementById("carAllowance").value)
+    + parseMoneyInput(document.getElementById("bonusAmt").value)
+    + parseMoneyInput(document.getElementById("otherBonus").value);
+  const deductSum = parseMoneyInput(document.getElementById("fineAmt").value)
+    + parseMoneyInput(document.getElementById("loanDeduction").value);
+  const total = itemSum + bonusSum - deductSum;
+
+  document.getElementById("subItems").innerText = fmtHkd(itemSum);
+  document.getElementById("subBonus").innerText = fmtHkd(bonusSum);
+  document.getElementById("subDeduct").innerText = "-" + fmtHkd(deductSum);
+  document.getElementById("grandTotal").innerText = fmtHkd(total);
+
+  const curStaff = (document.getElementById("courierName").value||"").trim();
+  const refWo = workOrders.filter(w=>w.status!=="已處理" && (!curStaff || (w.staff||"").includes(curStaff)));
+  const refSum = refWo.reduce((a,w)=>a+parseMoneyInput(w.amount), 0);
+  document.getElementById("woRefAmt").innerText = `${fmtHkd(refSum)} (${refWo.length} 單)`;
+}
+
+function newSettlement(){
+  currentId = "SET_" + Date.now();
+  document.getElementById("invNo").value = "INV-" + String(Object.keys(settlements).length+1).padStart(3,"0");
+  document.getElementById("courierName").value = "";
+  document.getElementById("payCycle").value = "月薪糧";
+  document.getElementById("paidStatus").value = "未付款";
+  document.getElementById("startDate").value = today();
+  document.getElementById("endDate").value = today();
+  document.getElementById("payMethod").value = "銀行轉賬";
+  document.getElementById("payAccount").value = "";
+  ["carAllowance","bonusAmt","otherBonus","fineAmt","loanDeduction"].forEach(id=>document.getElementById(id).value="0");
+  document.getElementById("fineReason").value = "";
+  document.getElementById("remarks").value = "";
+  items = [
+    { date:today(), platform:"PDD", sub:"派件", unit:"件", desc:"", qty:0, rate:0 },
+    { date:today(), platform:"SF", sub:"派件", unit:"件", desc:"", qty:0, rate:0 }
+  ];
+  clearSig("sigAdmin"); clearSig("sigCourier");
+  renderItems(); calcAll();
 }
 
 function saveSettlement(){
-  const payload = {
-    invNo: document.getElementById("invNo").value.trim(),
-    staffName: document.getElementById("staffName").value.trim(),
+  const id = currentId || ("SET_" + Date.now());
+  currentId = id;
+  const rec = {
+    id,
+    invNo: document.getElementById("invNo").value.trim() || id,
+    courierName: document.getElementById("courierName").value.trim(),
     payCycle: document.getElementById("payCycle").value,
-    dateFrom: document.getElementById("dateFrom").value,
-    dateTo: document.getElementById("dateTo").value,
-    payoutMethod: document.getElementById("payoutMethod").value,
-    payoutAcct: document.getElementById("payoutAcct").value.trim(),
     paidStatus: document.getElementById("paidStatus").value,
-    lines,
-    updatedAt: new Date().toISOString()
+    startDate: document.getElementById("startDate").value,
+    endDate: document.getElementById("endDate").value,
+    payMethod: document.getElementById("payMethod").value,
+    payAccount: document.getElementById("payAccount").value.trim(),
+    carAllowance: parseMoneyInput(document.getElementById("carAllowance").value),
+    bonusAmt: parseMoneyInput(document.getElementById("bonusAmt").value),
+    otherBonus: parseMoneyInput(document.getElementById("otherBonus").value),
+    fineAmt: parseMoneyInput(document.getElementById("fineAmt").value),
+    fineReason: document.getElementById("fineReason").value.trim(),
+    loanDeduction: parseMoneyInput(document.getElementById("loanDeduction").value),
+    remarks: document.getElementById("remarks").value.trim(),
+    items: JSON.parse(JSON.stringify(items)),
+    sigAdmin: document.getElementById("sigAdmin").toDataURL(),
+    sigCourier: document.getElementById("sigCourier").toDataURL(),
+    updatedAt: Date.now()
   };
-  try{ localStorage.setItem("kms_last_settlement_v5", JSON.stringify(payload)); }catch(e){}
+  settlements[id] = rec;
+  try{ localStorage.setItem(SETTLE_KEY, JSON.stringify(settlements)); }catch(e){}
+  refreshSavedDropdown();
+  document.getElementById("saveStatus").innerText = "☁️ 同步中...";
+  fetch(FB+"/settlements/"+id+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec)})
+    .then(()=>document.getElementById("saveStatus").innerText="☁️ 已同步")
+    .catch(()=>document.getElementById("saveStatus").innerText="⚠️ 本機存檔");
+  fetch(FB+"/auditLogs.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    ts:Date.now(), timeStr:today()+" "+new Date().toTimeString().slice(0,5),
+    who:user.displayName+" ("+user.username+")", role:user.role, module:"結算單",
+    action:`儲存 ${rec.invNo}（${rec.courierName||"未填"} / ${rec.paidStatus}）`
+  })}).catch(()=>{});
   alert("已儲存結算單！");
 }
 
-// 簽名板
-const sigCanvas = document.getElementById("sigPad");
-const sigCtx = sigCanvas.getContext("2d");
-let drawing = false;
-function getPos(e){
-  const rect = sigCanvas.getBoundingClientRect();
-  const pt = e.touches ? e.touches[0] : e;
-  return { x: (pt.clientX - rect.left) * (sigCanvas.width / rect.width), y: (pt.clientY - rect.top) * (sigCanvas.height / rect.height) };
+function loadSavedSettlement(id){
+  if(!id || !settlements[id]) return;
+  const rec = settlements[id];
+  currentId = id;
+  document.getElementById("invNo").value = rec.invNo || id;
+  document.getElementById("courierName").value = rec.courierName || "";
+  document.getElementById("payCycle").value = rec.payCycle || "月薪糧";
+  document.getElementById("paidStatus").value = rec.paidStatus || "未付款";
+  document.getElementById("startDate").value = rec.startDate || "";
+  document.getElementById("endDate").value = rec.endDate || "";
+  document.getElementById("payMethod").value = rec.payMethod || "銀行轉賬";
+  document.getElementById("payAccount").value = rec.payAccount || "";
+  document.getElementById("carAllowance").value = rec.carAllowance || 0;
+  document.getElementById("bonusAmt").value = rec.bonusAmt || 0;
+  document.getElementById("otherBonus").value = rec.otherBonus || 0;
+  document.getElementById("fineAmt").value = rec.fineAmt || 0;
+  document.getElementById("fineReason").value = rec.fineReason || "";
+  document.getElementById("loanDeduction").value = rec.loanDeduction || 0;
+  document.getElementById("remarks").value = rec.remarks || "";
+  items = Array.isArray(rec.items) && rec.items.length ? JSON.parse(JSON.stringify(rec.items)) : [];
+  clearSig("sigAdmin"); clearSig("sigCourier");
+  if(rec.sigAdmin) drawDataUrl("sigAdmin", rec.sigAdmin);
+  if(rec.sigCourier) drawDataUrl("sigCourier", rec.sigCourier);
+  renderItems(); calcAll();
 }
-sigCanvas.addEventListener("pointerdown", e => { drawing = true; const p = getPos(e); sigCtx.beginPath(); sigCtx.moveTo(p.x, p.y); });
-sigCanvas.addEventListener("pointermove", e => { if(!drawing) return; const p = getPos(e); sigCtx.lineWidth = 2.2; sigCtx.lineCap = "round"; sigCtx.strokeStyle = "#0f172a"; sigCtx.lineTo(p.x, p.y); sigCtx.stroke(); });
-window.addEventListener("pointerup", () => { drawing = false; });
-function clearSig(){ sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); }
+
+function deleteCurrentSettlement(){
+  if(!currentId || !settlements[currentId]) return;
+  if(!confirm("確定刪除此結算單？")) return;
+  const delId = currentId;
+  delete settlements[delId];
+  try{ localStorage.setItem(SETTLE_KEY, JSON.stringify(settlements)); }catch(e){}
+  fetch(FB+"/settlements/"+delId+".json",{method:"DELETE"}).catch(()=>{});
+  refreshSavedDropdown();
+  newSettlement();
+}
+
+function refreshSavedDropdown(){
+  const sel = document.getElementById("savedList");
+  const arr = Object.values(settlements).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  sel.innerHTML = `<option value="">— 載入已存結算單 (${arr.length}) —</option>` +
+    arr.map(r=>`<option value="${r.id}"${r.id===currentId?" selected":""}>${r.invNo||r.id} ・ ${r.courierName||"未填"} (${r.paidStatus||"未付款"})</option>`).join("");
+}
+
+function copySummaryWA(){
+  const inv = document.getElementById("invNo").value;
+  const nm = document.getElementById("courierName").value || "未填";
+  const st = document.getElementById("paidStatus").value;
+  const tot = document.getElementById("grandTotal").innerText;
+  const txt = `💰【服務費結算單】${inv}\n步兵：${nm}\n週期：${document.getElementById("startDate").value} 至 ${document.getElementById("endDate").value}\n狀態：${st}\n實付總額：${tot}`;
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>alert("已複製結算摘要！")); else alert(txt);
+}
+
+// 電子簽名
+function initSig(id){
+  const cv = document.getElementById(id);
+  const ctx = cv.getContext("2d");
+  let drawing = false;
+  function pos(e){
+    const r = cv.getBoundingClientRect();
+    const p = e.touches ? e.touches[0] : e;
+    return { x:(p.clientX-r.left)*(cv.width/r.width), y:(p.clientY-r.top)*(cv.height/r.height) };
+  }
+  function down(e){ e.preventDefault(); drawing=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); }
+  function move(e){ if(!drawing) return; e.preventDefault(); const p=pos(e); ctx.lineWidth=2.4; ctx.lineCap="round"; ctx.strokeStyle="#0f172a"; ctx.lineTo(p.x,p.y); ctx.stroke(); }
+  function up(){ drawing=false; }
+  cv.addEventListener("mousedown",down); cv.addEventListener("mousemove",move); window.addEventListener("mouseup",up);
+  cv.addEventListener("touchstart",down,{passive:false}); cv.addEventListener("touchmove",move,{passive:false}); window.addEventListener("touchend",up);
+}
+function clearSig(id){ const cv=document.getElementById(id); cv.getContext("2d").clearRect(0,0,cv.width,cv.height); }
+function drawDataUrl(id, url){ const cv=document.getElementById(id); const img=new Image(); img.onload=()=>cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height); img.src=url; }
+
+// 工單及違規（與各分頁共用）
+function populateCourierDatalist(){
+  const names = new Set();
+  ["kms_staff_profiles_v1","kms_roster_data_v2","kms_roster_data_v1"].forEach(k=>{
+    try{
+      const raw = JSON.parse(localStorage.getItem(k)||"null");
+      if(!raw) return;
+      const arr = Array.isArray(raw) ? raw : (Array.isArray(raw.active) ? raw.active : []);
+      arr.forEach(p=>{ if(p && p.name) names.add(p.name); });
+    }catch(e){}
+  });
+  document.getElementById("courierDatalist").innerHTML = Array.from(names).map(n=>`<option value="${n}">`).join("");
+}
+
+function loadWorkOrders(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(WO_KEY)||"[]");
+    if(Array.isArray(raw)) workOrders = raw;
+  }catch(e){}
+  updateWoBadge();
+  calcAll();
+  fetch(FB+"/workOrdersViolations.json").then(r=>r.json()).then(fb=>{
+    if(fb && typeof fb==="object" && !workOrders.length){
+      workOrders = Array.isArray(fb) ? fb : Object.values(fb);
+      updateWoBadge();
+      calcAll();
+    }
+  }).catch(()=>{});
+}
+
+function saveWorkOrders(){
+  try{ localStorage.setItem(WO_KEY, JSON.stringify(workOrders)); }catch(e){}
+  fetch(FB+"/workOrdersViolations.json",{
+    method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(workOrders)
+  }).catch(()=>{});
+  updateWoBadge();
+  calcAll();
+}
+
+function updateWoBadge(){ document.getElementById("woBadgeCount").innerText = workOrders.length; }
+
+function openWorkOrderModal(){
+  if(!document.getElementById("woDate").value) document.getElementById("woDate").value = today();
+  populateCourierDatalist();
+  renderWorkOrders();
+  document.getElementById("woModal").style.display = "block";
+}
+
+function closeWorkOrderModal(){ document.getElementById("woModal").style.display = "none"; }
+
+function addWorkOrder(){
+  const orderNo = document.getElementById("woOrderNo").value.trim();
+  const staff = document.getElementById("woStaff").value.trim();
+  if(!orderNo && !staff) return alert("請輸入單號或負責步兵");
+  const amt = parseMoneyInput(document.getElementById("woAmount").value);
+  const fault = document.getElementById("woFault").value;
+  const status = document.getElementById("woStatus").value;
+  workOrders.unshift({
+    id:"WO_"+Date.now(),
+    date:document.getElementById("woDate").value,
+    orderNo, staff, amount:amt, fault, status
+  });
+  document.getElementById("woOrderNo").value="";
+  document.getElementById("woAmount").value="0";
+  saveWorkOrders();
+  renderWorkOrders();
+  fetch(FB+"/auditLogs.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+    ts:Date.now(), timeStr:today()+" "+new Date().toTimeString().slice(0,5),
+    who:user.displayName+" ("+user.username+")", role:user.role, module:"工單及違規",
+    action:`新增 ${orderNo||staff}（${fault} / ${status} / ${fmtHkd(amt)}）`
+  })}).catch(()=>{});
+}
+
+function updateWoStatus(idx, st){
+  workOrders[idx].status = st;
+  saveWorkOrders();
+  renderWorkOrders();
+}
+
+function deleteWo(idx){
+  if(!confirm("確定刪除此工單／違規紀錄？")) return;
+  workOrders.splice(idx, 1);
+  saveWorkOrders();
+  renderWorkOrders();
+}
+
+function renderWorkOrders(){
+  const fs = document.getElementById("woFilterStatus").value;
+  const ff = document.getElementById("woFilterFault").value;
+  const rows = workOrders.map((w,idx)=>({w,idx})).filter(({w})=>{
+    if(fs && w.status!==fs) return false;
+    if(ff && w.fault!==ff) return false;
+    return true;
+  });
+  const tb = document.getElementById("woBody");
+  if(!rows.length){
+    tb.innerHTML = `<tr><td colspan="7" style="color:#64748b;padding:16px">暫無工單／違規紀錄</td></tr>`;
+    return;
+  }
+  tb.innerHTML = rows.map(({w,idx})=>{
+    const cls = w.status==="已處理"?"st-done":(w.status==="處理中"?"st-ing":"st-todo");
+    return `<tr>
+      <td>${w.date||"-"}</td>
+      <td><strong>${w.orderNo||"-"}</strong></td>
+      <td class="left">${w.staff||"-"}</td>
+      <td class="right mono-amt">${fmtHkd(w.amount)}</td>
+      <td>${w.fault}</td>
+      <td>
+        <span class="badge-st ${cls}">${w.status}</span>
+        <select onchange="updateWoStatus(${idx},this.value)" style="width:auto;margin-left:4px;font-size:11px;padding:2px 4px">
+          <option value="未處理"${w.status==="未處理"?" selected":""}>未處理</option>
+          <option value="處理中"${w.status==="處理中"?" selected":""}>處理中</option>
+          <option value="已處理"${w.status==="已處理"?" selected":""}>已處理</option>
+        </select>
+      </td>
+      <td style="white-space:nowrap">
+        <button type="button" class="btn btn-out btn-sm" onclick="deleteWo(${idx})">刪除</button>
+      </td>
+    </tr>`;
+  }).join("");
+}
 
 window.onload = function(){
-  try{ const u = JSON.parse(localStorage.getItem("kms_logged_in_user_v1") || "null"); if(u?.displayName) document.getElementById("userBadge").innerText = "👤 " + u.displayName; }catch(e){}
-  loadStaffOptions();
-  renderLines();
-  loadUndatedDailyReports(false);
+  try{ const u=JSON.parse(localStorage.getItem("kms_logged_in_user_v1")||"null"); if(u&&u.displayName) user=u; }catch(e){}
+  try{ const raw=JSON.parse(localStorage.getItem(SETTLE_KEY)||"{}"); if(raw && typeof raw==="object") settlements=raw; }catch(e){}
+  document.getElementById("userBadge").innerText = "👤 " + user.displayName;
+  document.getElementById("startDate").value = today();
+  document.getElementById("endDate").value = today();
+  initSig("sigAdmin");
+  initSig("sigCourier");
+  refreshSavedDropdown();
+  renderItems();
+  loadWorkOrders();
+  populateCourierDatalist();
+  calcAll();
+  fetch(FB+"/settlements.json").then(r=>r.json()).then(d=>{
+    if(d && typeof d==="object"){
+      settlements = Object.assign({}, d, settlements);
+      refreshSavedDropdown();
+    }
+  }).catch(()=>{});
 };
 </script>
 </body>
 </html>'''
 
-with open("settlement-v5.html", "w", encoding="utf-8") as f:
+with open("Settlement-v5.html", "w", encoding="utf-8") as f:
     f.write(settlement_html)
 
-print("Saved settlement-v5.html, bytes:", len(settlement_html.encode("utf-8")))
+print("Saved Settlement-v5.html, bytes:", len(settlement_html.encode("utf-8")))
