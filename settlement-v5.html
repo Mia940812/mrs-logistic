@@ -308,7 +308,7 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
     </div>
 
     <div class="sf-rate-box">
-      <div class="sf-rate-title">SF 服務項目單價設定（輸入後自動套用至所有 SF 項目）：</div>
+      <div class="sf-rate-title">SF 服務項目單價設定（輸入後自動套用至所有 SF 項目及結算單單價欄）：</div>
       <div class="f"><label>派件單價 ($)</label><input type="number" step="0.1" id="sfP_del" value="8" onchange="syncSfRatesToRows()"></div>
       <div class="f"><label>收件單價 ($)</label><input type="number" step="0.1" id="sfP_pic" value="8" onchange="syncSfRatesToRows()"></div>
       <div class="f"><label>智能櫃單價 ($)</label><input type="number" step="0.1" id="sfP_loc" value="1.5" onchange="syncSfRatesToRows()"></div>
@@ -462,9 +462,9 @@ canvas.sig{width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;b
       <table class="doc-tbl">
         <thead>
           <tr>
-            <th style="width:52%">明細</th>
-            <th class="num" style="width:16%">票價／單價</th>
-            <th class="num" style="width:14%">派件／票數</th>
+            <th style="width:46%">明細</th>
+            <th class="num" style="width:24%">票價／單價</th>
+            <th class="num" style="width:12%">派件／票數</th>
             <th class="num" style="width:18%">總工資</th>
           </tr>
         </thead>
@@ -580,6 +580,10 @@ function applySlipPrefixByCycle(forceNew){
 
 function parseDateKey(raw){
   if(!raw) return "";
+  if(typeof raw === "number"){
+    const d = new Date(raw > 1e12 ? raw : raw * 1000);
+    if(!isNaN(d)) return d.toLocaleDateString("en-CA", { timeZone: "Asia/Hong_Kong" });
+  }
   const s = String(raw).trim();
   let m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
   if(m) return `${m[1]}-${String(+m[2]).padStart(2,"0")}-${String(+m[3]).padStart(2,"0")}`;
@@ -590,13 +594,16 @@ function parseDateKey(raw){
     const y = document.getElementById("y1")?.value || String(new Date().getFullYear());
     return `${y}-${String(+m[2]).padStart(2,"0")}-${String(+m[1]).padStart(2,"0")}`;
   }
+  const dt = new Date(s);
+  if(!isNaN(dt)) return dt.toLocaleDateString("en-CA", { timeZone: "Asia/Hong_Kong" });
   return "";
 }
 
 function normalizeReportRecord(item, idx){
   if(!item || typeof item !== "object") return null;
   const worker = String(item.courierName || item.workerName || item.wName || item.wn || item.name || item.staffName || "").trim();
-  const dateStr = parseDateKey(item.date || item.reportDate || item.workDate || item.day || item.dStart || item.createdDate || "");
+  const rawDate = item.date || item.reportDate || item.workDate || item.day || item.dStart || item.createdDate || item.savedAt || item.timestamp || item.createdAt || "";
+  const dateKey = parseDateKey(rawDate);
   const areaRaw = String(item.area || item.workArea || item.wa || item.zone || "").toUpperCase();
   const pddQty = +(item.pddQty ?? item.pddCount ?? item.pdd ?? item.qty ?? 0) || 0;
   const sfDel = +(item.sfDel ?? item.sfDelivery ?? item.delivery ?? item.del ?? 0) || 0;
@@ -605,7 +612,7 @@ function normalizeReportRecord(item, idx){
   const sfPod = +(item.sfPod ?? item.sfReturn ?? item.pod ?? item.returnQty ?? 0) || 0;
   const statusText = String(item.status || item.unit || item.shift || item.type || "");
   const isRest = /休息|off|rest/i.test(statusText) && pddQty === 0 && sfDel === 0 && sfPic === 0 && sfLoc === 0 && sfPod === 0;
-  if(!worker && !dateStr && pddQty === 0 && sfDel === 0 && sfPic === 0 && sfLoc === 0 && sfPod === 0) return null;
+  if(!worker && !dateKey && pddQty === 0 && sfDel === 0 && sfPic === 0 && sfLoc === 0 && sfPod === 0) return null;
 
   let dayArea = "PDD";
   if(areaRaw.includes("SF") && areaRaw.includes("PDD")) dayArea = "PDD+SF";
@@ -619,8 +626,9 @@ function normalizeReportRecord(item, idx){
   else if(/試工/.test(statusText)) unit = "試工";
 
   return {
-    id: String(item.id || `rep_${idx}_${dateStr}_${worker}`),
-    worker, workerKey: normalizeNameKey(worker), dateKey: dateStr,
+    id: String(item.id || `rep_${idx}_${dateKey || "nodate"}_${worker}`),
+    worker, workerKey: normalizeNameKey(worker), dateKey,
+    displayDate: dateKey || (rawDate ? String(rawDate).slice(0, 10) : "未填日期"),
     dayArea, unit, price: +(item.price ?? item.unitPrice ?? item.rate ?? 4) || 4,
     pddQty, sfDel, sfPic, sfLoc, sfPod
   };
@@ -695,7 +703,7 @@ function renderReportPreview(){
     <label class="report-row" style="cursor:pointer">
       <div style="display:flex;align-items:center;gap:6px">
         <input type="checkbox" class="rep-chk" data-rep-id="${r.id}" checked style="width:auto">
-        <strong>${r.dateKey || "無日期"}</strong><span>${r.worker || "未填姓名"}</span>
+        <strong>${r.displayDate || r.dateKey || "未填日期"}</strong><span>${r.worker || "未填姓名"}</span>
         <span class="st-badge st-proc">${r.dayArea}・${r.unit}</span>
       </div>
       <div style="color:#334155">PDD: <strong>${r.pddQty}</strong> ・ SF: 派<strong>${r.sfDel}</strong> / 收<strong>${r.sfPic}</strong> / 櫃<strong>${r.sfLoc}</strong> / 簽<strong>${r.sfPod}</strong></div>
@@ -949,15 +957,34 @@ function refreshDocPreview(){
   let rowsHtml = "";
   if(settleMode==="monthly"){
     const mDel=+document.getElementById("mSfDel").value||0, mPic=+document.getElementById("mSfPic").value||0, mLoc=+document.getElementById("mSfLoc").value||0, mPod=+document.getElementById("mSfPod").value||0;
-    rowsHtml = `<tr><td><div class="doc-item-main">${periodText} SF 計件</div></td><td class="num">按項目單價</td><td class="num">${mDel+mPic+mLoc+mPod}</td><td class="num">${fmtHkd(basicSum)}</td></tr>`;
+    const rateParts = [];
+    if(mDel) rateParts.push(`派$${rDel}`);
+    if(mPic) rateParts.push(`收$${rPic}`);
+    if(mLoc) rateParts.push(`櫃$${rLoc}`);
+    if(mPod) rateParts.push(`簽$${rPod}`);
+    const rateText = rateParts.length ? rateParts.join(" / ") : `派$${rDel} / 收$${rPic} / 櫃$${rLoc} / 簽$${rPod}`;
+    rowsHtml = `<tr><td><div class="doc-item-main">${periodText} SF 計件</div></td><td class="num">${rateText}</td><td class="num">${mDel+mPic+mLoc+mPod}</td><td class="num">${fmtHkd(basicSum)}</td></tr>`;
   } else {
     rowsHtml = dayRows.map(r=>{
       const amt = calcSingleDayAmount(r);
       if(r.unit==="休息") return `<tr><td><div class="doc-item-main">${r.d}/${r.m} ${r.dayArea} 休息</div></td><td class="num">—</td><td class="num">0</td><td class="num">${fmtHkd(0)}</td></tr>`;
       const pddQty=(r.dayArea==="PDD"||r.dayArea==="PDD+SF")?(+r.qty||0):0, pddPrice=+r.price||0;
-      const sfQty=(r.dayArea==="SF"||r.dayArea==="PDD+SF")?((+r.sfDel||0)+(+r.sfPic||0)+(+r.sfLoc||0)+(+r.sfPod||0)):0;
+      const sfDel=+r.sfDel||0, sfPic=+r.sfPic||0, sfLoc=+r.sfLoc||0, sfPod=+r.sfPod||0;
+      const sfQty=(r.dayArea==="SF"||r.dayArea==="PDD+SF")?(sfDel+sfPic+sfLoc+sfPod):0;
       const totalQty=(r.unit==="日薪"||r.unit==="實習"||r.unit==="試工")?(+r.qty||0):(pddQty+sfQty);
-      const unitRateLabel=(r.dayArea==="PDD"||r.unit==="日薪"||r.unit==="實習"||r.unit==="試工")?fmtHkd(pddPrice):"按項目單價";
+
+      let unitRateLabel = "";
+      if(r.dayArea==="PDD" || r.unit==="日薪" || r.unit==="實習" || r.unit==="試工"){
+        unitRateLabel = fmtHkd(pddPrice);
+      } else {
+        const parts = [];
+        if(r.dayArea==="PDD+SF" && pddQty) parts.push(`PDD$${pddPrice}`);
+        if(sfDel) parts.push(`派$${rDel}`);
+        if(sfPic) parts.push(`收$${rPic}`);
+        if(sfLoc) parts.push(`櫃$${rLoc}`);
+        if(sfPod) parts.push(`簽$${rPod}`);
+        unitRateLabel = parts.length ? parts.join(" / ") : `派$${rDel} / 收$${rPic} / 櫃$${rLoc} / 簽$${rPod}`;
+      }
       return `<tr><td><div class="doc-item-main">${r.d}/${r.m} ${r.dayArea} 計件</div></td><td class="num">${unitRateLabel}</td><td class="num">${totalQty}</td><td class="num">${fmtHkd(amt)}</td></tr>`;
     }).join("");
   }
@@ -1222,7 +1249,7 @@ function initSig(id){
   cv.addEventListener("mousemove",e=>{ if(!drawing) return; const p=pos(e); ctx.lineWidth=2; ctx.strokeStyle="#0f172a"; ctx.lineTo(p.x,p.y); ctx.stroke(); refreshDocPreview(); });
   window.addEventListener("mouseup",()=>{ if(drawing){ drawing=false; refreshDocPreview(); } });
   cv.addEventListener("touchstart",e=>{ e.preventDefault(); drawing=true; const p=pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); },{passive:false});
-  cv.addEventListener("touchmove",e=>{ e.preventDefault(); if(!drawing) return; const p=pos(e); ctx.lineWidth=2; ctx.strokeStyle="#0f172a"; ctx.lineTo(p.x,p.y); ctx.stroke(); },{passive:false});
+  cv.addEventListener("touchmove",e=>{ e.preventDefault(); if(!drawing) return; const p=pos(e); ctx.lineWidth=2; ctx.strokeStyle="#0f172a"; ctx.lineTo(p.x,p.y); ctx.stroke(); refreshDocPreview(); },{passive:false});
   cv.addEventListener("touchend",()=>{ if(drawing){ drawing=false; refreshDocPreview(); } });
 }
 function clearSig(id){ document.getElementById(id).getContext("2d").clearRect(0,0,document.getElementById(id).width,document.getElementById(id).height); refreshDocPreview(); }
