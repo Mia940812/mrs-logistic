@@ -6,9 +6,10 @@
 <title>更表系統 | KMS Logistics</title>
 <style>
 .container{max-width:1320px;}
-.seq-select{font-weight:700;color:#1e3a8a;background:#eff6ff;border-color:#93c5fd;min-width:96px;}
+.seq-select{font-weight:800;color:#1e3a8a;background:#eff6ff;border-color:#93c5fd;min-width:96px;}
 .fence-box{display:flex;gap:4px;align-items:center;min-width:220px;}
-.pill-note{font-size:.78rem;color:#475569;background:#f1f5f9;padding:8px 10px;border-radius:6px;}
+.pill-note{font-size:.78rem;color:#475569;background:#f1f5f9;padding:10px 12px;border-radius:8px;border-left:3px solid #3b82f6;}
+.toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
 </style>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -47,16 +48,16 @@
   </div>
 
   <div id="tab-roster" class="card">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+    <div class="toolbar">
       <h2 style="margin:0;border:none;padding:0;">每日更表排班 — 分工 / 圍欄 / 車線</h2>
       <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="warning sm" onclick="sortByOrder()">一鍵按順序／車線整理</button>
-        <button type="button" class="sm" onclick="addCourierRow()">+ 新增車手排更</button>
+        <button type="button" class="sm" onclick="addCourierRow()">+ 新增步兵排更</button>
         <button type="button" class="success sm" onclick="exportRosterImage()">匯出排更表圖片</button>
       </div>
     </div>
 
-    <div class="grid-3 no-print" style="margin-bottom:12px;">
+    <div class="grid-3 no-print" style="margin-bottom:14px;">
       <div>
         <label>篩選組別</label>
         <select id="filterGroup" onchange="renderRoster()">
@@ -100,7 +101,7 @@
   </div>
 
   <div id="tab-staff" class="card hidden">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+    <div class="toolbar">
       <h2 style="margin:0;border:none;padding:0;">人員及出糧資料</h2>
       <button type="button" class="sm" onclick="addStaffRow()">+ 新增人員出糧資料</button>
     </div>
@@ -145,22 +146,37 @@ document.getElementById('rosterDate').value = today;
 
 const TRUCK_OPTIONS = ['第一車','第二車','第三車','第四車','第五車','機動/支援','休假'];
 const GROUP_OPTIONS = ['AA組','BB組','CC組','休假區'];
-const ROLE_OPTIONS = ['主車手','跟車','派件','收件','智能櫃','清尾/支援','帶場/組長','實習/新人','休假'];
+const ROLE_OPTIONS = ['主步兵','跟車','派件','收件','智能櫃','清尾/支援','帶場/組長','實習/新人','休假'];
 const DEFAULT_FENCES = [
-  '東區 - 愛東邨/東旭苑','東區 - 筲箕灣/形薈','東區 - 柴灣/環翠邨',
-  '東區 - 漁灣邨/康翠臺','東區 - 興華二邨/興民邨','東區 - 小西灣工業區',
-  '東區 - 康怡/樂翠臺','觀塘 - 工商區','觀塘 - 麗港城/Koko Hills',
-  '沙田 - 新翠邨','尖沙咀 - 商業區','SF 康怡','SF 柴灣',
-  'PDD+SF 綜合','未分配/待定'
+  'PDD-東區',
+  'SF-柴灣',
+  '03F 東旭苑',
+  '06F 東濤苑',
+  '64F 愛東村',
+  '15F 明華A-E',
+  '16F 明華 1-2',
+  '17F 香島',
+  '75F 阿公岩',
+  '68F 東大街',
+  '69F 峻峰花園',
+  '70F 南安街',
+  '72F 型薈',
+  '46F 康翠台',
+  '73F 樂翠台',
+  '30F 新翠花園',
+  '39F 柴工',
+  '27F 興華2',
+  '29F 山翠苑',
+  '28F 興民邨'
 ];
 const SHIFT_OPTIONS = ['WD','AM','PM','自訂','Off','SL','NL'];
 
 let state = {
   fences: [...DEFAULT_FENCES],
   staff: [
-    { id: 'C001', group: 'AA組', name: '黃景鴻', phone: '', area: '東區 - 筲箕灣/形薈', cycle: '月薪糧', payMethod: '銀行轉帳', bank: '', remark: '組長' },
-    { id: 'C002', group: 'BB組', name: '許俊華', phone: '', area: 'SF 康怡', cycle: '月薪糧', payMethod: '銀行轉帳', bank: '', remark: '組長' },
-    { id: 'C003', group: 'CC組', name: '黃展豪', phone: '', area: '尖沙咀 - 商業區', cycle: '月薪糧', payMethod: '銀行轉帳', bank: '', remark: '組長' }
+    { id: 'w1', group: 'AA組', name: 'Wong King Hung David 黃景鴻(組長AA)', phone: '92066435', area: 'PDD-東區', cycle: '星期糧', payMethod: 'FPS', bank: '', remark: '組長' },
+    { id: 'w2', group: 'BB組', name: 'Hui Chun Wa 許俊華(組長BB)', phone: '', area: 'PDD-東區', cycle: '星期糧', payMethod: 'FPS', bank: '', remark: '組長' },
+    { id: 'w3', group: 'CC組', name: 'Wong Chin Ho 黃展豪(C組長)', phone: '', area: 'SF-柴灣', cycle: '星期糧', payMethod: 'FPS', bank: '', remark: '組長' }
   ],
   roster: {},
   newHires: []
@@ -337,9 +353,9 @@ function delRoster(idx) {
 
 function addStaffRow() {
   state.staff.push({
-    id: 'C' + Date.now().toString().slice(-4), group: 'AA組', name: '', phone: '',
-    area: state.fences[0] || DEFAULT_FENCES[0], cycle: '月薪糧',
-    payMethod: '銀行轉帳', bank: '', remark: ''
+    id: 'w' + Date.now(), group: 'AA組', name: '', phone: '',
+    area: state.fences[0] || DEFAULT_FENCES[0], cycle: '日薪',
+    payMethod: '現金', bank: '', remark: ''
   });
   renderStaff();
 }
@@ -361,7 +377,7 @@ function renderStaff() {
         ${['月薪糧','星期糧','日薪'].map(c => `<option ${(s.cycle===c)?'selected':''}>${c}</option>`).join('')}
       </select></td>
       <td><select ${dis} onchange="state.staff[${i}].payMethod=this.value">
-        ${['Alipay FPS','銀行轉帳','現金'].map(p => `<option ${(s.payMethod===p)?'selected':''}>${p}</option>`).join('')}
+        ${['FPS','Alipay FPS','銀行轉帳','現金'].map(p => `<option ${(s.payMethod===p)?'selected':''}>${p}</option>`).join('')}
       </select></td>
       <td><input ${dis} value="${isAdmin ? (s.bank||'') : '***'}" onchange="state.staff[${i}].bank=this.value"></td>
       <td><input ${dis} value="${s.remark||''}" onchange="state.staff[${i}].remark=this.value"></td>
@@ -379,10 +395,8 @@ function addNewHire() {
     return alert('此新人已存在，唔會重複加入');
   }
   const item = {
-    id: 'NH' + Date.now().toString().slice(-4),
-    group: document.getElementById('nhGroup').value,
-    name, phone,
-    area: state.fences[0] || DEFAULT_FENCES[0],
+    id: 'w' + Date.now(), group: document.getElementById('nhGroup').value,
+    name, phone, area: state.fences[0] || DEFAULT_FENCES[0],
     cycle: document.getElementById('nhCycle').value,
     payMethod: document.getElementById('nhPay').value,
     bank: document.getElementById('nhBank').value,
@@ -408,7 +422,7 @@ async function exportRosterImage() {
   const target = document.getElementById('tab-roster');
   const date = document.getElementById('rosterDate').value || today;
   document.querySelectorAll('.no-print').forEach(el => el.style.visibility = 'hidden');
-  const canvas = await html2canvas(target, { backgroundColor: '#ffffff', scale: 2 });
+  const canvas = await html2canvas(target, { backgroundColor: '#ffffff', scale: 2, useCORS: true, logging: false });
   document.querySelectorAll('.no-print').forEach(el => el.style.visibility = '');
   const link = document.createElement('a');
   link.download = `排更表_${date}.png`;
