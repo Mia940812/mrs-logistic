@@ -24,6 +24,7 @@
     <div style="margin-top:14px;">
       <button class="success" onclick="submitClaim()">提交報銷</button>
     </div>
+    <div class="status-bar" id="clStatus"></div>
   </div>
 
   <div class="card">
@@ -45,7 +46,7 @@ document.getElementById('clDate').value = new Date().toISOString().slice(0,10);
 let claims = [];
 
 async function loadClaims() {
-  const data = await dbGet('claims');
+  const data = await dbGet('claimRecords');
   claims = normList(data);
   renderClaims();
 }
@@ -72,7 +73,8 @@ async function submitClaim() {
     status: '待批核',
     photo
   });
-  await dbSet('claims', claims);
+  const ok = await dbSet('claimRecords', claims);
+  document.getElementById('clStatus').textContent = ok ? '已提交並同步！' : '已暫存本機！';
   document.getElementById('clName').value = '';
   document.getElementById('clNote').value = '';
   document.getElementById('clAmount').value = '0';
@@ -82,7 +84,7 @@ async function submitClaim() {
 
 async function toggleStatus(i) {
   claims[i].status = claims[i].status === '已批核' ? '待批核' : '已批核';
-  await dbSet('claims', claims);
+  await dbSet('claimRecords', claims);
   renderClaims();
 }
 
@@ -104,7 +106,7 @@ function renderClaims() {
 
 async function delClaim(i) {
   claims.splice(i, 1);
-  await dbSet('claims', claims);
+  await dbSet('claimRecords', claims);
   renderClaims();
 }
 
