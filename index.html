@@ -50,6 +50,8 @@
 </div>
 <script>
 document.getElementById('navMount').innerHTML = renderNav('index.html');
+// 主頁一載入試連 Firebase，令 badge 即時顯示 ✅ / ⚠️
+dbGet('staff');
 </script>
 </body>
 </html>
