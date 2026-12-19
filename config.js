@@ -1,4 +1,4 @@
-// config.js — 共用 Firebase 設定、讀寫、導航列、同步狀態、統一靚 CSS
+// config.js — 共用 Firebase、導航、同步狀態、統一靚 CSS
 const FIREBASE_DB_URL = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 
 let FIREBASE_ONLINE = null;
@@ -39,17 +39,46 @@ async function dbSet(path, data) {
   }
 }
 
+async function dbUpdate(path, data) {
+  localStorage.setItem('kms_' + path, JSON.stringify(data));
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    FIREBASE_ONLINE = true;
+    updateSyncBadge();
+    return true;
+  } catch (e) {
+    FIREBASE_ONLINE = false;
+    updateSyncBadge();
+    return false;
+  }
+}
+
+function normList(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw.filter(Boolean);
+  if (typeof raw === 'object') return Object.values(raw).filter(Boolean);
+  return [];
+}
+
+function normObj(raw) {
+  if (!raw || typeof raw !== 'object') return {};
+  return raw;
+}
+
 function updateSyncBadge() {
   const el = document.getElementById('syncBadge');
   if (!el) return;
   if (FIREBASE_ONLINE === true) {
     el.textContent = '✅ 已同步 Firebase';
     el.style.background = 'linear-gradient(135deg,#16a34a,#22c55e)';
-    el.style.color = '#fff';
   } else if (FIREBASE_ONLINE === false) {
     el.textContent = '⚠️ 只存本機，未同步';
     el.style.background = 'linear-gradient(135deg,#dc2626,#ef4444)';
-    el.style.color = '#fff';
   }
 }
 
@@ -138,7 +167,6 @@ button{
   transition:transform .1s,box-shadow .15s;box-shadow:0 2px 8px rgba(37,99,235,.25);
 }
 button:hover{transform:translateY(-1px);}
-button:active{transform:translateY(0);}
 button.secondary{background:#e2e8f0;color:#334155;box-shadow:none;}
 button.success{background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 2px 8px rgba(22,163,74,.25);}
 button.danger{background:linear-gradient(135deg,#dc2626,#ef4444);box-shadow:0 2px 8px rgba(220,38,38,.25);}
