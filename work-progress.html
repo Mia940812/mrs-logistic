@@ -13,8 +13,8 @@
     <h2>新增圍欄 / 區域工作進度</h2>
     <div class="grid-3">
       <div><label>日期</label><input type="date" id="wpDate"></div>
-      <div><label>圍欄 / 屋苑 / 區域</label><input id="wpFence" placeholder="例如：愛東邨 / 麗港城 / 興華二邨"></div>
-      <div><label>負責人</label><input id="wpOwner" placeholder="車手姓名"></div>
+      <div><label>圍欄 / 屋苑 / 區域</label><input id="wpFence" placeholder="例如：03F 東旭苑 / 06F 東濤苑"></div>
+      <div><label>負責人</label><input id="wpOwner" placeholder="步兵姓名"></div>
       <div><label>T3 到貨</label><input type="number" id="wpT3" value="0"></div>
       <div><label>積壓貨物 (Backlog)</label><input type="number" id="wpBacklog" value="0"></div>
       <div><label>已派件數</label><input type="number" id="wpDone" value="0"></div>
@@ -23,7 +23,7 @@
       </div>
       <div style="grid-column: span 2;"><label>備註</label><input id="wpNote" placeholder="補充說明"></div>
     </div>
-    <div style="margin-top:12px;">
+    <div style="margin-top:14px;">
       <button class="success" onclick="addWP()">新增並同步</button>
     </div>
   </div>
@@ -79,7 +79,7 @@ function renderWP() {
       <td>${w.t3}</td><td>${w.backlog}</td><td>${w.done}</td>
       <td><span class="badge ${w.status==='已完成'?'green':w.status==='積壓待清'?'red':'amber'}">${w.status}</span></td>
       <td>${w.note||''}</td>
-      <td><button class="danger" onclick="delWP(${i})">刪</button></td>
+      <td><button class="danger sm" onclick="delWP(${i})">刪</button></td>
     </tr>
   `).join('');
 }
