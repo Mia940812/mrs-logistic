@@ -10,7 +10,7 @@
 .inv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:18px;border-bottom:2px solid #1e3a8a;}
 .inv-company{font-size:1.35rem;font-weight:800;color:#1e3a8a;letter-spacing:.3px;line-height:1.25;}
 .inv-company-sub{font-size:.8rem;color:#64748b;margin-top:4px;line-height:1.6;}
-.inv-logo{max-height:64px;max-width:170px;object-fit:contain;}
+.inv-logo{max-height:64px;max-width:170px;object-fit:contain;border-radius:8px;}
 .inv-doc{text-align:right;white-space:nowrap;}
 .inv-doc .t{font-size:1.6rem;font-weight:800;color:#1e3a8a;letter-spacing:1px;}
 .inv-doc .no{font-size:.85rem;color:#334155;margin-top:6px;}
@@ -25,8 +25,8 @@
 .inv-field{display:flex;flex-direction:column;gap:3px;}
 .inv-field label{font-size:.72rem;font-weight:700;color:#64748b;letter-spacing:.3px;}
 .inv-field input,.inv-field select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:.86rem;background:#fff;}
-.inv-table{:#width:100%;border-coll0apse:collapse;font-size:.86rem;fmargin-top:6px;}
-.inv-table thead th172{abackground:#f1f5f9;;color:#1e3a8a;font-weight:800;border-bottom:2px solid #1e3a8a;padding:10px 8px;text-align:left;white-space:nowrap;}
+.inv-table{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:6px;}
+.inv-table thead th{background:#f1f5f9;color:#1e3a8a;font-weight:800;border-bottom:2px solid #1e3a8a;padding:10px 8px;text-align:left;white-space:nowrap;}
 .inv-table tbody td{border-bottom:1px solid #e2e8f0;padding:10px 8px;vertical-align:middle;}
 .inv-table .num{text-align:right;font-variant-numeric:tabular-nums;}
 .inv-table .sub{font-weight:700;color:#1e3a8a;}
@@ -39,7 +39,7 @@
 .inv-paynote input{width:100%;margin-top:4px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:.85rem;}
 .inv-sign{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px;}
 .inv-sign .sig-col{text-align:center;}
-.inv-sign .sig-title{font-size:.82rem;font-weight:700;colormargin-bottom:6px;}
+.inv-sign .sig-title{font-size:.82rem;font-weight:700;color:#0f172a;margin-bottom:6px;}
 .sig-wrap{position:relative;width:100%;height:110px;border-bottom:1px solid #94a3b8;background:#fff;}
 .sig-wrap img{position:absolute;inset:0;margin:auto;max-height:100%;max-width:100%;object-fit:contain;pointer-events:none;}
 .sig-wrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;}
@@ -89,7 +89,7 @@
         <div class="inv-company-sub">物流外包合約服務費結算單<br>+852 9264 6532 ｜ kmslogistics1226@gmail.com</div>
       </div>
       <div style="display:flex;align-items:center;gap:16px;">
-        <img class="inv-logo" src="logo.png" alt="KMS Logo" onerror="this.style.display='none'">
+        <img class="inv-logo" src="IMG_7052.jpeg" alt="MY Logo" onerror="this.style.display='none'">
         <div class="inv-doc">
           <div class="t">結算單</div>
           <div class="no">單號：<span id="invNoView">KMS-E001V</span></div>
@@ -193,7 +193,7 @@
       <div class="sig-col">
         <div class="sig-title">公司負責人簽署 (Mia)</div>
         <div class="sig-wrap">
-          <img id="miaSignImg" src="mia-sign.png" alt="Mia 簽名" onerror="this.style.display='none'">
+          <img id="miaSignImg" src="D29334C4-0A1E-4F79-AAF2-0E8F1B57B693.jpeg" alt="Mia 簽名" onerror="this.style.display='none'">
           <canvas id="sigAdmin"></canvas>
         </div>
         <button class="secondary no-print" onclick="clearSig('sigAdmin')" style="margin-top:4px;">清除手寫</button>
