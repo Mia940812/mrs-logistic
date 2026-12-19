@@ -16,6 +16,7 @@ body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
 .hd h1{margin:0;font-size:18px;color:#1e3a8a}
 .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;background:#f8fafc;border:1px solid #cbd5e1;padding:10px;border-radius:8px}
 .btn{padding:6px 11px;border:none;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;background:#1e3a8a}
+.btn-purple{background:#7c3aed}
 .btn-green{background:#059669}
 .btn-amber{background:#d97706}
 .btn-red{background:#dc2626}
@@ -26,7 +27,7 @@ input,select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-siz
 .sec-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .sec-hd h2{margin:0;font-size:15px;color:#1e3a8a}
 .tbl-wrap{overflow:auto;border:1px solid #e2e8f0;border-radius:8px}
-table{width:100%;border-collapse:collapse;min-width:1020px}
+table{width:100%;border-collapse:collapse;min-width:1060px}
 th,td{padding:7px 6px;border-bottom:1px solid #e2e8f0;text-align:center;font-size:12px;vertical-align:middle}
 th{background:#eff6ff;color:#1e3a8a;font-weight:800;position:sticky;top:0}
 td.left,th.left{text-align:left}
@@ -42,8 +43,12 @@ td.left,th.left{text-align:left}
 .resigned-card{background:#fff7ed;border-color:#fdba74}
 .badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;background:#e2e8f0;color:#334155}
 .sub-meta{font-size:10.5px;color:#64748b;margin-top:2px}
+.modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:12px}
+.modal-box{background:#fff;width:100%;max-width:740px;max-height:90vh;overflow:auto;border-radius:10px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:8px;margin-bottom:12px}
+.staff-card{border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:8px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 @media print{
-  .no-print,.nav,.bar,.resigned-sec,#activeEditSec{display:none!important}
+  .no-print,.nav,.bar,.resigned-sec,#activeEditSec,.modal-mask{display:none!important}
   body{background:#fff;padding:0}
   .wrap{box-shadow:none;padding:0}
 }
@@ -65,9 +70,10 @@ td.left,th.left{text-align:left}
   <div class="hd">
     <div>
       <h1>📅 每日排更與一星期易睇更表</h1>
-      <div style="font-size:12px;color:#64748b">Ming Yeung Logistics ・ 自動合併舊同事檔案、離職版塊、車線上下移動、一鍵生成更表相片</div>
+      <div style="font-size:12px;color:#64748b">Ming Yeung Logistics ・ 獨立步兵檔案編輯、自動合併舊紀錄、離職版塊、一鍵生成更表相片</div>
     </div>
     <div class="no-print" style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn btn-purple" onclick="openStaffModal()">👥 步兵檔案</button>
       <button class="btn btn-amber" onclick="saveRoster()">💾 儲存更表</button>
       <button class="btn btn-green" onclick="exportWeekImage()">🖼️ 生成更表相片 (PNG)</button>
       <button class="btn btn-out" onclick="exportWeekCsv()">📊 匯出一週 CSV</button>
@@ -80,13 +86,13 @@ td.left,th.left{text-align:left}
     <input type="text" id="newName" placeholder="步兵姓名" style="width:120px">
     <select id="newGroup"><option value="AA組">AA組</option><option value="BB組">BB組</option><option value="CC組">CC組</option></select>
     <select id="newArea"><option value="PDD">PDD</option><option value="SF">SF</option><option value="PDD+SF">PDD+SF</option></select>
-    <input type="text" id="newRoute" placeholder="車線（如 柴灣/興華二邨）" style="width:155px">
+    <input type="text" id="newRoute" placeholder="負責範圍（如 柴灣/興華二邨）" style="width:165px">
     <select id="newCycle"><option value="月薪糧">月薪糧</option><option value="星期糧">星期糧</option><option value="日薪">日薪</option></select>
     <input type="text" id="newAcct" placeholder="銀行/FPS戶口" style="width:130px">
     <button class="btn btn-green" onclick="addStaff()">＋ 新增在職</button>
     <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap">
       <button class="btn btn-out btn-sm" onclick="reloadAllRoster(true)">🔄 同步同事檔案</button>
-      <button class="btn btn-out btn-sm" onclick="autoSort('route')">↕️ 車線自動排序</button>
+      <button class="btn btn-out btn-sm" onclick="autoSort('route')">↕️ 範圍排序</button>
       <button class="btn btn-out btn-sm" onclick="autoSort('area')">↕️ 區域排序</button>
       <button class="btn btn-out btn-sm" onclick="autoSort('group')">↕️ 組別排序</button>
     </span>
@@ -96,7 +102,7 @@ td.left,th.left{text-align:left}
     <div class="sec-hd">
       <h2>🚚 在職排更名單（<span id="activeCount">0</span> 人）</h2>
       <div class="no-print" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-        <input type="text" id="searchInput" placeholder="搜尋姓名／車線／戶口" oninput="renderAll()" style="width:180px">
+        <input type="text" id="searchInput" placeholder="搜尋姓名／範圍／戶口" oninput="renderAll()" style="width:180px">
         <select id="filterGroup" onchange="renderAll()">
           <option value="">全部組別</option>
           <option value="AA組">AA組</option>
@@ -113,7 +119,7 @@ td.left,th.left{text-align:left}
             <th class="left">步兵姓名 / 戶口</th>
             <th>組別</th>
             <th>區域</th>
-            <th class="left">車線</th>
+            <th class="left">負責範圍</th>
             <th>糧期</th>
             <th>一</th><th>二</th><th>三</th><th>四</th><th>五</th><th>六</th><th>日</th>
             <th class="no-print">操作</th>
@@ -136,7 +142,7 @@ td.left,th.left{text-align:left}
       <table>
         <thead>
           <tr>
-            <th class="left">車線 / 步兵</th>
+            <th class="left">步兵 / 區域</th>
             <th>組別</th>
             <th>糧期</th>
             <th id="wh0">一</th><th id="wh1">二</th><th id="wh2">三</th><th id="wh3">四</th><th id="wh4">五</th><th id="wh5">六</th><th id="wh6">日</th>
@@ -164,7 +170,7 @@ td.left,th.left{text-align:left}
             <th class="left">步兵姓名 / 戶口</th>
             <th>組別</th>
             <th>區域</th>
-            <th class="left">最後車線</th>
+            <th class="left">最後範圍</th>
             <th>糧期</th>
             <th>離職日期</th>
             <th class="no-print">操作</th>
@@ -176,13 +182,43 @@ td.left,th.left{text-align:left}
   </div>
 </div>
 
+<div class="modal-mask" id="staffModal" onclick="if(event.target===this)closeStaffModal()">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <strong style="font-size:15px;color:#1e3a8a">👥 步兵檔案管理（獨立編輯・同步排更及結算單）</strong>
+      <button type="button" class="btn btn-out btn-sm" onclick="closeStaffModal()">✕ 關閉</button>
+    </div>
+    <div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px;margin-bottom:12px">
+      <div style="font-size:12px;font-weight:800;color:#1e3a8a;margin-bottom:8px" id="stFormTitle">新增 / 編輯步兵檔案</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px">
+        <div><div class="sub-meta" style="font-weight:700;color:#334155">步兵姓名 *</div><input type="text" id="stName" placeholder="例如：陳大文"></div>
+        <div><div class="sub-meta" style="font-weight:700;color:#334155">身份證號碼</div><input type="text" id="stHkid" placeholder="例如：Z083135(3)"></div>
+        <div><div class="sub-meta" style="font-weight:700;color:#334155">組別</div><select id="stGroup"><option value="AA組">AA組</option><option value="BB組">BB組</option><option value="CC組">CC組</option></select></div>
+        <div><div class="sub-meta" style="font-weight:700;color:#334155">區域</div><select id="stArea"><option value="PDD">PDD</option><option value="SF">SF</option><option value="PDD+SF">PDD+SF</option></select></div>
+        <div><div class="sub-meta" style="font-weight:700;color:#334155">負責範圍</div><input type="text" id="stRoute" placeholder="例如：柴灣/興華二邨"></div>
+        <div><div class="sub-meta" style="font-weight:700;color:#334155">糧期</div><select id="stCycle"><option value="月薪糧">月薪糧</option><option value="星期糧">星期糧</option><option value="日薪">日薪</option></select></div>
+        <div><div class="sub-meta" style="font-weight:700;color:#334155">收款方式</div><select id="stPm"><option value="FPS">FPS</option><option value="銀行轉賬">銀行轉賬</option><option value="現金">現金</option><option value="Alipay">Alipay</option></select></div>
+        <div><div class="sub-meta" style="font-weight:700;color:#334155">銀行／FPS 戶口</div><input type="text" id="stAcct" placeholder="例如：HSBC 123-456789"></div>
+      </div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn btn-green" onclick="saveStaffProfile()">💾 儲存此步兵檔案</button>
+        <button type="button" class="btn btn-out" onclick="clearStaffForm()">清空重填</button>
+      </div>
+    </div>
+    <div style="font-size:12px;font-weight:800;color:#334155;margin-bottom:6px">已儲存步兵名單（<span id="stListCount">0</span> 人）</div>
+    <div id="staffListBox"></div>
+  </div>
+</div>
+
 <script>
 const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 const ROSTER_KEY = "kms_roster_data_v2";
+const STAFF_KEY = "kms_staff_profiles_v1";
 const SHIFTS = ["WD","AM","PM","OFF","SL","NL"];
 const DAYS = ["一","二","三","四","五","六","日"];
 
 let state = { active: [], resigned: [] };
+let editingStaffId = null;
 
 function normKey(s){ return String(s || "").trim().replace(/\s+/g, "").toLowerCase(); }
 
@@ -202,7 +238,7 @@ function normalizeStaffItem(raw, i){
     payoutMethod: String(raw.payoutMethod || raw.pm || "FPS").trim(),
     group: String(raw.group || raw.team || "AA組").trim(),
     area: String(raw.area || raw.workArea || raw.wa || "PDD").trim(),
-    route: String(raw.route || raw.line || raw.district || "未編車線").trim(),
+    route: String(raw.route || raw.line || raw.district || "未編範圍").trim(),
     cycle: String(raw.cycle || raw.payCycle || "月薪糧").trim(),
     remark: String(raw.remark || raw.note || "").trim(),
     resignedDate: raw.resignedDate || "",
@@ -227,7 +263,7 @@ function mergeStaffList(targetArr, incoming){
         payoutMethod: prev.payoutMethod || p.payoutMethod,
         group: (prev.group && prev.group !== "AA組") ? prev.group : p.group,
         area: (prev.area && prev.area !== "PDD") ? prev.area : p.area,
-        route: (prev.route && prev.route !== "未編車線") ? prev.route : p.route,
+        route: (prev.route && prev.route !== "未編範圍") ? prev.route : p.route,
         cycle: prev.cycle || p.cycle,
         remark: prev.remark || p.remark,
         days: prev.days || p.days
@@ -247,6 +283,15 @@ function extractCollection(src){
     return Object.entries(src).map(([k, v]) => (v && typeof v === "object") ? Object.assign({ id: v.id || k }, v) : null).filter(Boolean);
   }
   return [];
+}
+
+function syncProfilesStorage(){
+  const all = [...state.active, ...state.resigned].map(p => ({
+    id: p.id, name: p.name, hkid: p.hkid || "", group: p.group || "AA組",
+    area: p.area || "PDD", route: p.route || "", cycle: p.cycle || "月薪糧",
+    payoutMethod: p.payoutMethod || "FPS", payoutAcct: p.acct || ""
+  }));
+  try{ localStorage.setItem(STAFF_KEY, JSON.stringify(all)); }catch(e){}
 }
 
 function getMondayStr(){
@@ -271,16 +316,17 @@ function getWeekDates(){
 
 function saveRoster(){
   try{ localStorage.setItem(ROSTER_KEY, JSON.stringify(state)); }catch(e){}
+  syncProfilesStorage();
   fetch(FB + "/roster.json", {
     method:"PUT",
     headers:{"Content-Type":"application/json"},
     body:JSON.stringify(Object.assign({}, state, {updatedAt:new Date().toISOString()}))
   }).catch(()=>{});
-  alert("已儲存更表及離職名單！");
+  alert("已儲存更表、步兵檔案及離職名單！");
 }
 
 function loadLocalStaffSources(){
-  const keys = [ROSTER_KEY, "kms_roster_data_v1", "kms_new_hires_v1", "kms_staff_v1", "kms_couriers_v1"];
+  const keys = [ROSTER_KEY, "kms_roster_data_v1", STAFF_KEY, "kms_new_hires_v1", "kms_staff_v1", "kms_couriers_v1"];
   for(let i=0;i<localStorage.length;i++){
     const k = localStorage.key(i) || "";
     if(/roster|hire|staff|courier|worker/i.test(k) && !keys.includes(k)) keys.push(k);
@@ -318,6 +364,7 @@ function reloadAllRoster(showToast){
     const resignedKeys = new Set(state.resigned.map(p => normKey(p.name)));
     state.active = state.active.filter(p => !resignedKeys.has(normKey(p.name)));
     try{ localStorage.setItem(ROSTER_KEY, JSON.stringify(state)); }catch(e){}
+    syncProfilesStorage();
     renderAll();
     if(showToast) alert(`已同步同事檔案：在職 ${state.active.length} 人、離職 ${state.resigned.length} 人。`);
   });
@@ -332,14 +379,87 @@ function addStaff(){
     acct: document.getElementById("newAcct").value.trim(),
     group: document.getElementById("newGroup").value,
     area: document.getElementById("newArea").value,
-    route: document.getElementById("newRoute").value.trim() || "未編車線",
+    route: document.getElementById("newRoute").value.trim() || "未編範圍",
     cycle: document.getElementById("newCycle").value,
     days: ["WD","WD","WD","WD","WD","OFF","OFF"]
   });
   document.getElementById("newName").value = "";
   document.getElementById("newRoute").value = "";
   document.getElementById("newAcct").value = "";
+  syncProfilesStorage();
   renderAll();
+}
+
+function openStaffModal(id){
+  document.getElementById("staffModal").style.display = "flex";
+  if(id) editStaffInModal(id);
+  else clearStaffForm();
+  renderStaffModalList();
+}
+function closeStaffModal(){ document.getElementById("staffModal").style.display = "none"; }
+function clearStaffForm(){
+  editingStaffId = null;
+  ["stName","stHkid","stRoute","stAcct"].forEach(k=>document.getElementById(k).value="");
+  document.getElementById("stGroup").value="AA組";
+  document.getElementById("stArea").value="PDD";
+  document.getElementById("stCycle").value="月薪糧";
+  document.getElementById("stPm").value="FPS";
+  document.getElementById("stFormTitle").innerText="新增步兵檔案";
+}
+function editStaffInModal(id){
+  const p = [...state.active, ...state.resigned].find(x=>x.id===id);
+  if(!p) return;
+  editingStaffId = p.id;
+  document.getElementById("stName").value = p.name || "";
+  document.getElementById("stHkid").value = p.hkid || "";
+  document.getElementById("stGroup").value = p.group || "AA組";
+  document.getElementById("stArea").value = p.area || "PDD";
+  document.getElementById("stRoute").value = p.route || "";
+  document.getElementById("stCycle").value = p.cycle || "月薪糧";
+  document.getElementById("stPm").value = p.payoutMethod || "FPS";
+  document.getElementById("stAcct").value = p.acct || "";
+  document.getElementById("stFormTitle").innerText = "正在編輯：" + p.name;
+}
+function saveStaffProfile(){
+  const name = document.getElementById("stName").value.trim();
+  if(!name) return alert("請輸入步兵姓名");
+  const payload = {
+    name,
+    hkid: document.getElementById("stHkid").value.trim(),
+    group: document.getElementById("stGroup").value,
+    area: document.getElementById("stArea").value,
+    route: document.getElementById("stRoute").value.trim() || "未編範圍",
+    cycle: document.getElementById("stCycle").value,
+    payoutMethod: document.getElementById("stPm").value,
+    acct: document.getElementById("stAcct").value.trim()
+  };
+  let target = state.active.find(x=>x.id===editingStaffId) || state.resigned.find(x=>x.id===editingStaffId);
+  if(target){
+    Object.assign(target, payload);
+  } else {
+    state.active.push(Object.assign({ id: "s_"+Date.now(), days: ["WD","WD","WD","WD","WD","OFF","OFF"] }, payload));
+  }
+  try{ localStorage.setItem(ROSTER_KEY, JSON.stringify(state)); }catch(e){}
+  syncProfilesStorage();
+  fetch(FB + "/staff/" + encodeURIComponent(normKey(name)) + ".json", {
+    method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)
+  }).catch(()=>{});
+  renderAll();
+  renderStaffModalList();
+  alert("已儲存「" + name + "」檔案！");
+}
+function renderStaffModalList(){
+  const all = [...state.active, ...state.resigned];
+  document.getElementById("stListCount").innerText = all.length;
+  document.getElementById("staffListBox").innerHTML = all.map(p=>`
+    <div class="staff-card">
+      <div>
+        <strong>${p.name}</strong> <span class="badge">${p.group}</span> <span class="badge">${p.area}</span>
+        <div class="sub-meta">${p.route||"—"} ・ ${p.cycle} ・ ${p.acct||"未填戶口"}</div>
+      </div>
+      <button class="btn btn-out btn-sm" onclick="editStaffInModal('${p.id}')">編輯</button>
+    </div>
+  `).join("") || `<div class="sub-meta">暫無步兵檔案</div>`;
 }
 
 function moveRow(idx, delta){
@@ -410,7 +530,10 @@ function renderAll(){
       <td class="left"><input type="text" value="${p.route||""}" style="width:145px" onchange="state.active[${idx}].route=this.value;renderWeek()"></td>
       <td>${p.cycle}</td>
       ${dayCells}
-      <td class="no-print"><button class="btn btn-red btn-sm" onclick="moveToResigned('${p.id}')">移入離職</button></td>
+      <td class="no-print" style="white-space:nowrap">
+        <button class="btn btn-purple btn-sm" onclick="openStaffModal('${p.id}')">編輯</button>
+        <button class="btn btn-red btn-sm" onclick="moveToResigned('${p.id}')">移入離職</button>
+      </td>
     </tr>`;
   }).join("") || `<tr><td colspan="14" style="color:#94a3b8;padding:16px">暫無在職步兵（可按上方「同步同事檔案」或新增）</td></tr>`;
 
@@ -439,9 +562,9 @@ function renderWeek(){
     const ds = p.days || ["WD","WD","WD","WD","WD","OFF","OFF"];
     const work = ds.filter(x=>x!=="OFF").length;
     const off = ds.filter(x=>x==="OFF").length;
-    lines.push(`${p.route || "未編車線"}｜${p.name}(${p.group})：${ds.map((s,i)=>`${DAYS[i]}${s}`).join(" ")}`);
+    lines.push(`${p.name}（${p.area||"PDD"}・${p.group}）：${ds.map((s,i)=>`${DAYS[i]}${s}`).join(" ")}`);
     return `<tr>
-      <td class="left"><strong>${p.route||"未編車線"}</strong> ・ ${p.name}</td>
+      <td class="left"><strong>${p.name}</strong> ・ ${p.area||"PDD"}</td>
       <td>${p.group}</td>
       <td>${p.cycle}</td>
       ${ds.map(s=>`<td><span class="badge s-${String(s).toLowerCase()}">${s}</span></td>`).join("")}
@@ -455,7 +578,7 @@ function exportWeekImage(){
   const dates = getWeekDates();
   const rows = state.active || [];
   const rowH = 34, headerH = 76, pad = 20;
-  const colW = [230, 72, 76, 66, 66, 66, 66, 66, 66, 66, 88];
+  const colW = [210, 72, 76, 66, 66, 66, 66, 66, 66, 66, 88];
   const width = colW.reduce((a,b)=>a+b,0) + pad*2;
   const height = headerH + (rows.length + 1) * rowH + pad*2;
 
@@ -470,7 +593,7 @@ function exportWeekImage(){
   ctx.font = "bold 20px sans-serif";
   ctx.fillText(`Ming Yeung Logistics 一星期易睇更表（${dates[0]} - ${dates[6]}）`, pad, pad + 26);
 
-  const headers = ["車線 / 步兵", "組別", "糧期", ...DAYS.map((d,i)=>`${d}(${dates[i]})`), "出勤/休"];
+  const headers = ["步兵 / 區域", "組別", "糧期", ...DAYS.map((d,i)=>`${d}(${dates[i]})`), "出勤/休"];
   let x = pad, y = headerH;
   ctx.fillStyle = "#eff6ff";
   ctx.fillRect(pad, y, width - pad*2, rowH);
@@ -488,7 +611,7 @@ function exportWeekImage(){
     const ds = p.days || ["WD","WD","WD","WD","WD","OFF","OFF"];
     const work = ds.filter(s=>s!=="OFF").length;
     const off = ds.filter(s=>s==="OFF").length;
-    const cells = [`${p.route||"未編車線"}・${p.name}`, p.group||"", p.cycle||"", ...ds, `${work}工/${off}休`];
+    const cells = [`${p.name}・${p.area||"PDD"}`, p.group||"", p.cycle||"", ...ds, `${work}工/${off}休`];
     ctx.fillStyle = "#0f172a";
     ctx.font = "13px sans-serif";
     cells.forEach((val, i)=>{ ctx.fillText(String(val), x + 6, y + 22); x += colW[i]; });
@@ -509,8 +632,8 @@ function copyWeekText(){
 
 function exportWeekCsv(){
   const dates = getWeekDates();
-  const rows = [["車線","步兵姓名","戶口","組別","區域","糧期",...dates.map((d,i)=>`${DAYS[i]}(${d})`)]];
-  state.active.forEach(p=>rows.push([p.route||"",p.name,p.acct||"",p.group,p.area,p.cycle,...(p.days||[])]));
+  const rows = [["步兵姓名","區域","負責範圍","戶口","組別","糧期",...dates.map((d,i)=>`${DAYS[i]}(${d})`)]];
+  state.active.forEach(p=>rows.push([p.name,p.area,p.route||"",p.acct||"",p.group,p.cycle,...(p.days||[])]));
   const csv = "\uFEFF" + rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
   const blob = new Blob([csv],{type:"text/csv;charset=utf-8;"});
   const a = document.createElement("a");
