@@ -43,7 +43,7 @@ let newHires = [];
 
 async function loadNH() {
   const data = await dbGet('new_hires');
-  if (Array.isArray(data)) newHires = data;
+  newHires = normList(data);
   renderNH();
 }
 
@@ -59,18 +59,20 @@ async function saveNewHire() {
     date: today, name, phone,
     group: document.getElementById('nhGroup').value,
     cycle: document.getElementById('nhCycle').value,
+    payCycle: document.getElementById('nhCycle').value,
     payMethod: document.getElementById('nhPay').value,
+    payoutMethod: document.getElementById('nhPay').value,
     bank: document.getElementById('nhBank').value.trim(),
-    area: 'PDD-東區', remark: '新人'
+    otherBank: document.getElementById('nhBank').value.trim(),
+    area: 'PDD-東區', remark: '新人', type: 'FT'
   };
   newHires.unshift(item);
   await dbSet('new_hires', newHires);
 
-  const rosterData = await dbGet('roster_system') || { staff: [], roster: {}, newHires: [] };
-  rosterData.staff = rosterData.staff || [];
-  rosterData.newHires = newHires;
-  if (!rosterData.staff.find(s => s.id === item.id)) rosterData.staff.push(item);
-  await dbSet('roster_system', rosterData);
+  const staffRaw = await dbGet('staff');
+  const staff = normList(staffRaw);
+  if (!staff.find(s => s.id === item.id)) staff.push(item);
+  await dbSet('staff', staff);
 
   document.getElementById('nhName').value = '';
   document.getElementById('nhPhone').value = '';
@@ -83,8 +85,8 @@ function renderNH() {
   const tbody = document.getElementById('nhBody');
   tbody.innerHTML = newHires.map((n, i) => `
     <tr>
-      <td>${n.date||''}</td><td>${n.name}</td><td>${n.phone||''}</td><td>${n.group}</td>
-      <td>${n.cycle}</td><td>${n.payMethod}</td><td>${n.bank||''}</td>
+      <td>${n.date||''}</td><td>${n.name||''}</td><td>${n.phone||''}</td><td>${n.group||''}</td>
+      <td>${n.payCycle||n.cycle||''}</td><td>${n.payoutMethod||n.payMethod||''}</td><td>${n.otherBank||n.bank||''}</td>
       <td><button class="danger sm" onclick="delNH(${i})">刪</button></td>
     </tr>
   `).join('');
