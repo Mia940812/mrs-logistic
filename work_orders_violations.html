@@ -31,6 +31,7 @@
     <div style="margin-top:14px;">
       <button class="warning" onclick="addWV()">儲存紀錄</button>
     </div>
+    <div class="status-bar" id="wvStatusBar"></div>
   </div>
 
   <div class="card">
@@ -50,7 +51,7 @@ document.getElementById('wvDate').value = new Date().toISOString().slice(0,10);
 let list = [];
 
 async function loadWV() {
-  const data = await dbGet('work_orders_violations');
+  const data = await dbGet('workOps');
   list = normList(data);
   renderWV();
 }
@@ -67,7 +68,8 @@ async function addWV() {
     status: document.getElementById('wvStatus').value,
     note: document.getElementById('wvNote').value.trim()
   });
-  await dbSet('work_orders_violations', list);
+  const ok = await dbSet('workOps', list);
+  document.getElementById('wvStatusBar').textContent = ok ? '已同步！' : '已暫存本機！';
   document.getElementById('wvName').value = '';
   document.getElementById('wvNote').value = '';
   renderWV();
@@ -88,7 +90,7 @@ function renderWV() {
 
 async function delWV(i) {
   list.splice(i, 1);
-  await dbSet('work_orders_violations', list);
+  await dbSet('workOps', list);
   renderWV();
 }
 
