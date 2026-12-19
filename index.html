@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>主頁 | KMS Logistics</title>
+<style>
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;}
+.menu-card{
+  display:block;text-decoration:none;color:var(--text);background:#fff;
+  border:1px solid var(--border);border-radius:14px;padding:20px;
+  transition:transform .18s,box-shadow .18s,border-color .18s;position:relative;overflow:hidden;
+}
+.menu-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+  background:linear-gradient(180deg,#1e3a8a,#3b82f6);
+}
+.menu-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(30,58,138,.15);border-color:#93c5fd;}
+.menu-card h3{margin:0 0 6px;color:#1e3a8a;font-size:1.08rem;font-weight:800;padding-left:6px;}
+.menu-card p{margin:0;font-size:.86rem;color:var(--muted);padding-left:6px;}
+.hero{
+  background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 60%,#3b82f6 100%);
+  color:#fff;border-radius:16px;padding:28px 26px;margin-bottom:20px;
+  box-shadow:0 10px 30px rgba(30,58,138,.28);
+}
+.hero h2{margin:0 0 6px;font-size:1.5rem;font-weight:900;letter-spacing:.5px;}
+.hero p{margin:0;font-size:.9rem;opacity:.9;}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div id="navMount"></div>
+<div class="container">
+  <div class="hero">
+    <h2>KMS Logistics 管理系統</h2>
+    <p>Ming Yeung Logistics — 更表、報數、進度、工單、報銷、結算一站式管理</p>
+  </div>
+  <div class="card">
+    <h2>系統導航中心</h2>
+    <div class="menu-grid">
+      <a class="menu-card" href="roster.html"><h3>更表系統</h3><p>每日排班、AA/BB/CC組、休假區及人員出糧資料。</p></a>
+      <a class="menu-card" href="new-hire.html"><h3>新人資料</h3><p>獨立登記新人、糧期、出糧方式及同步至人員名單。</p></a>
+      <a class="menu-card" href="daily-report.html"><h3>每日報數</h3><p>步兵報數、T3 到貨量及證明相片上傳。</p></a>
+      <a class="menu-card" href="work-progress.html"><h3>工作進度表</h3><p>圍欄／屋苑進度、積壓貨物及已派件數。</p></a>
+      <a class="menu-card" href="work_orders_violations.html"><h3>工單及違規紀錄</h3><p>記錄工單扣款、違規事項、罰款金額及跟進狀態。</p></a>
+      <a class="menu-card" href="Claim.html"><h3>開支報銷</h3><p>油費、停車場、隧道費及單據批核。</p></a>
+      <a class="menu-card" href="settlement-v5.html"><h3>結算單</h3><p>Admin 密碼保護、明細計數、Bonus、借糧、簽署及列印。</p></a>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('navMount').innerHTML = renderNav('index.html');
+</script>
+</body>
+</html>
