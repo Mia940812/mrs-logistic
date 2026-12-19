@@ -23,18 +23,17 @@
       <div>
         <label>選擇帳號</label>
         <select id="userRole" onchange="renderAll()">
-          <option value="Mia">Mia (Admin 完全權限)</option>
-          <option value="黃景鴻">黃景鴻 (組長)</option>
-          <option value="許俊華">許俊華 (組長)</option>
-          <option value="黃展豪">黃展豪 (組長)</option>
+          <option value="boss|mia">Mia 專屬管理員 (boss)</option>
+          <option value="leader|AA001">黃景鴻 A組長 (leader)</option>
+          <option value="leader|BB001">許俊華 B組長 (leader)</option>
         </select>
       </div>
       <div>
         <label>日期</label>
-        <input type="date" id="rosterDate" onchange="renderAll()">
+        <input type="date" id="rosterDate" onchange="renderAll()       ">
       </div>
-      <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
-        <button type="button" onclick="saveAll()" class="success">同步至雲端</button>
+      <div style <="buttondisplay:flex;align-items type:flex-end;gap:8px;="flex-wrap:wrap;">
+        <button typebutton="button" onclick="saveAll()" class="success">同步至雲端</button>
         <button type="button" onclick="window.print()" class="secondary">列印</button>
       </div>
     </div>
@@ -52,7 +51,7 @@
       <h2 style="margin:0;border:none;padding:0;">每日更表排班 — 分工 / 圍欄 / 車線</h2>
       <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" class="warning sm" onclick="sortByOrder()">一鍵按順序／車線整理</button>
-        <button type="button" class="sm" onclick="addCourierRow()">+ 新增步兵排更</button>
+" class="sm" onclick="addCourierRow()">+ 新增步兵排更</button>
         <button type="button" class="success sm" onclick="exportRosterImage()">匯出排更表圖片</button>
       </div>
     </div>
@@ -175,17 +174,25 @@ function collectExistingFences() {
   return state.fences;
 }
 
+async function loadAccounts() {
+  const raw = await dbGet('accounts');
+  const list = normList(raw).filter(a => a.username !== 'CC001');
+  const sel = document.getElementById('userRole');
+  if (!sel || !list.length) return;
+  sel.innerHTML = list.map(a =>
+    `<option value="${a.role}|${a.username}">${a.displayName || a.username} (${a.role})</option>`
+  ).join('');
+}
+
 async function loadAll() {
-  const [staffRaw, rosterRaw, nhRaw, rsRaw] = await Promise.all([
-    dbGet('staff'), dbGet('roster'), dbGet('new_hires'), dbGet('roster_system')
+  const [staffRaw, rosterRaw, nhRaw] = await Promise.all([
+    dbGet('staff'), dbGet('roster'), dbGet('new_hires')
   ]);
   state.staff = normList(staffRaw);
-  if (!state.staff.length && rsRaw) state.staff = normList(rsRaw.staff);
   state.roster = normObj(rosterRaw);
-  if (!Object.keys(state.roster).length && rsRaw) state.roster = normObj(rsRaw.roster);
   state.newHires = normList(nhRaw);
-  if (!state.newHires.length && rsRaw) state.newHires = normList(rsRaw.newHires);
   collectExistingFences();
+  await loadAccounts();
   renderAll();
 }
 
@@ -349,7 +356,8 @@ function addStaffRow() {
 }
 
 function renderStaff() {
-  const isAdmin = document.getElementById('userRole').value === 'Mia';
+  const roleVal = document.getElementById('userRole').value || '';
+  const isAdmin = roleVal.startsWith('boss|');
   const tbody = document.getElementById('staffBody');
   tbody.innerHTML = '';
   state.staff.forEach((s, i) => {
