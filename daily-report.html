@@ -14,11 +14,11 @@
     <div class="grid-3">
       <div><label>日期</label><input type="date" id="repDate"></div>
       <div><label>組別</label><select id="repGroup"><option>AA組</option><option>BB組</option><option>CC組</option></select></div>
-      <div><label>車手姓名</label><input id="repName" placeholder="輸入姓名"></div>
+      <div><label>步兵姓名</label><input id="repName" placeholder="輸入姓名"></div>
       <div><label>區域 / 業務</label>
         <select id="repArea">
-          <option>PDD 東區</option><option>PDD 尖沙咀</option>
-          <option>SF 康怡</option><option>SF 柴灣</option>
+          <option>PDD-東區</option>
+          <option>SF-柴灣</option>
         </select>
       </div>
       <div><label>完成件數</label><input type="number" id="repCount" value="0"></div>
@@ -26,7 +26,7 @@
       <div><label>上傳證明相片</label><input type="file" id="repPhoto" accept="image/*"></div>
       <div style="grid-column: span 2;"><label>備註</label><input id="repNote" placeholder="例如：智能櫃爆滿、天氣延誤等"></div>
     </div>
-    <div style="margin-top:12px;">
+    <div style="margin-top:14px;">
       <button class="success" onclick="submitReport()">提交並同步至雲端</button>
     </div>
     <div class="status-bar" id="repStatus"></div>
@@ -65,7 +65,7 @@ function readFileAsDataURL(file) {
 
 async function submitReport() {
   const name = document.getElementById('repName').value.trim();
-  if (!name) return alert('請輸入車手姓名');
+  if (!name) return alert('請輸入步兵姓名');
   const photo = await readFileAsDataURL(document.getElementById('repPhoto').files[0]);
   reports.unshift({
     date: document.getElementById('repDate').value,
@@ -91,9 +91,9 @@ function renderReports() {
     <tr>
       <td>${r.date}</td><td>${r.group}</td><td>${r.name}</td><td>${r.area}</td>
       <td>${r.count}</td><td>${r.t3}</td>
-      <td>${r.photo ? `<img src="${r.photo}" style="width:48px;height:48px;object-fit:cover;border-radius:4px;">` : '無'}</td>
+      <td>${r.photo ? `<img src="${r.photo}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;">` : '無'}</td>
       <td>${r.note||''}</td>
-      <td><button class="danger" onclick="delRep(${i})">刪</button></td>
+      <td><button class="danger sm" onclick="delRep(${i})">刪</button></td>
     </tr>
   `).join('');
 }
