@@ -59,15 +59,8 @@ document.getElementById('navMount').innerHTML = renderNav('work-progress.html');
 document.getElementById('wpDate').value = new Date().toISOString().slice(0,10);
 let wpList = [];
 
-function normList(raw) {
-  if (!raw) return [];
-  if (Array.isArray(raw)) return raw.filter(Boolean);
-  if (typeof raw === 'object') return Object.values(raw).filter(Boolean);
-  return [];
-}
-
 async function loadZones() {
-  const zones = await dbGet('zones') || {};
+  const zones = normObj(await dbGet('zones'));
   const keys = Object.keys(zones);
   const fallback = ['PDD-TST','PDD-東區','SF-康怡','SF-柴灣'];
   const list = keys.length ? keys : fallback;
