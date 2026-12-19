@@ -3,290 +3,96 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>工單及違規紀錄管理系統</title>
-<style>
-*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Microsoft JhengHei",sans-serif}
-body{margin:0;padding:12px;background:#f1f5f9;color:#1e293b;font-size:14px}
-.wrap{max-width:1060px;margin:auto;background:#fff;padding:16px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
-.nav{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
-.pill{text-decoration:none;font-size:12px;font-weight:700;padding:5px 10px;border-radius:5px;background:#e2e8f0;color:#334155}
-.pill.cur{background:#dc2626;color:#fff}
-.chip{margin-left:auto;font-size:11px;font-weight:800;color:#991b1b;background:#fef2f2;padding:4px 8px;border-radius:5px;border:1px solid #fecaca}
-.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #dc2626;padding-bottom:8px;margin-bottom:12px;flex-wrap:wrap;gap:6px}
-.co{font-size:18px;font-weight:800;color:#991b1b}
-.badge{font-size:11px;color:#059669;background:#ecfdf5;padding:4px 8px;border-radius:4px;font-weight:700}
-
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
-.kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;text-align:center;cursor:pointer}
-.kpi-t{font-size:12px;font-weight:800;color:#475569}
-.kpi-n{font-size:19px;font-weight:800;color:#991b1b;margin-top:2px}
-
-.box{border:1px solid #fecaca;border-radius:8px;padding:12px;margin-bottom:14px;background:#fef2f2}
-.wo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px}
-.wo-grid label{display:block;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:4px}
-input,select{width:100%;padding:7px 8px;border:1px solid #cbd5e1;border-radius:5px;font-size:13px;background:#fff}
-
-.bar{background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-.btn{padding:7px 12px;border:none;border-radius:5px;font-size:12px;font-weight:700;cursor:pointer;color:#fff;background:#1e3a8a}
-.btn-red{background:#dc2626}
-.btn-out{background:#fff;color:#991b1b;border:1px solid #fca5a5}
-.btn-sm{padding:4px 8px;font-size:11px}
-
-.table-wrap{overflow:auto}
-table{width:100%;border-collapse:collapse;min-width:780px}
-th,td{padding:8px 6px;border-bottom:1px solid #e2e8f0;text-align:center;font-size:12px;vertical-align:middle}
-th{background:#fef2f2;color:#991b1b;font-weight:800}
-td.left,th.left{text-align:left}
-td.right,th.right{text-align:right}
-.mono-amt{font-variant-numeric:tabular-nums;font-weight:700;color:#0f172a;white-space:nowrap}
-.badge-st{padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800}
-.st-done{background:#dcfce7;color:#166534}
-.st-ing{background:#fef3c7;color:#92400e}
-.st-todo{background:#fee2e2;color:#991b1b}
-
-@media(max-width:680px){.kpis{grid-template-columns:repeat(2,1fr)}}
-</style>
+<title>工單及違規紀錄 | KMS Logistics</title>
+<script src="config.js"></script>
 </head>
 <body>
-<div class="wrap">
-  <div class="nav">
-    <a class="pill" href="index.html">🏠 總控制台</a>
-    <a class="pill" href="roster.html">📅 每日排更</a>
-    <a class="pill" href="work-progress.html">🚚 工作進度</a>
-    <a class="pill" href="daily-report.html">📦 每日報數</a>
-    <a class="pill" href="Claim.html">🧾 Claim 錢</a>
-    <a class="pill" href="new-hire.html">🆕 新人資料</a>
-    <a class="pill" href="Settlement-v5.html">💰 結算單</a>
-    <a class="pill cur" href="work_orders_violations.html">⚠️ 工單及違規</a>
-    <span class="chip" id="userBadge">👤 操作人員</span>
-  </div>
-
-  <div class="hd">
-    <div>
-      <div class="co">Ming Yeung Logistics — 工單及違規紀錄管理</div>
-      <div style="font-size:12px;color:#475569">集中登記及跟進派錯・誤會・被偷貨・賠付金額及處理狀態（與所有分頁雲端同步）</div>
-    </div>
-    <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-      <button type="button" class="btn btn-out btn-sm" onclick="pullCloud()">↻ 刷新雲端</button>
-      <span class="badge" id="saveStatus">☁️ 準備就緒</span>
-    </div>
-  </div>
-
-  <div class="kpis">
-    <div class="kpi" onclick="setStatusFilter('')"><div class="kpi-t">全部紀錄</div><div class="kpi-n" id="kAll">0</div></div>
-    <div class="kpi" onclick="setStatusFilter('未處理')"><div class="kpi-t">未處理</div><div class="kpi-n" id="kTodo" style="color:#dc2626">0</div></div>
-    <div class="kpi" onclick="setStatusFilter('處理中')"><div class="kpi-t">處理中</div><div class="kpi-n" id="kIng" style="color:#d97706">0</div></div>
-    <div class="kpi" onclick="setStatusFilter('')"><div class="kpi-t">未處理賠付總額</div><div class="kpi-n" id="kAmt" style="color:#991b1b;font-size:16px">HKD 0.00</div></div>
-  </div>
-
-  <div class="box">
-    <div style="font-size:13px;font-weight:800;color:#991b1b;margin-bottom:8px">＋ 新增工單／違規紀錄</div>
-    <div class="wo-grid">
-      <div><label>日期</label><input type="date" id="woDate"></div>
-      <div><label>單號</label><input type="text" id="woOrderNo" placeholder="例如：SF1234567890"></div>
-      <div><label>負責步兵</label><input type="text" id="woStaff" list="staffDatalist" placeholder="輸入或揀選步兵"></div>
-      <div><label>賠付金額 (HKD)</label><input type="number" id="woAmount" step="0.01" value="0"></div>
-      <div>
-        <label>判責</label>
-        <select id="woFault">
-          <option value="派錯">派錯</option>
-          <option value="誤會">誤會</option>
-          <option value="被偷貨">被偷貨</option>
+<div id="navMount"></div>
+<div class="container">
+  <div class="card">
+    <h2>新增工單 / 違規扣款紀錄</h2>
+    <div class="grid-3">
+      <div><label>日期</label><input type="date" id="wvDate"></div>
+      <div><label>組別</label><select id="wvGroup"><option>AA組</option><option>BB組</option><option>CC組</option></select></div>
+      <div><label>車手姓名</label><input id="wvName" placeholder="輸入姓名"></div>
+      <div><label>類型</label>
+        <select id="wvType">
+          <option>工單扣款 (F58 / $50)</option>
+          <option>派件延誤</option>
+          <option>簽收異常</option>
+          <option>未按規矩打卡</option>
+          <option>其他違規</option>
         </select>
       </div>
-      <div>
-        <label>狀態</label>
-        <select id="woStatus">
-          <option value="未處理">未處理</option>
-          <option value="處理中">處理中</option>
-          <option value="已處理">已處理</option>
-        </select>
-      </div>
+      <div><label>罰款 / 扣款金額 (HK$)</label><input type="number" step="0.5" id="wvFine" value="50"></div>
+      <div><label>處理狀態</label><select id="wvStatus"><option>待跟進</option><option>已扣款</option><option>已申訴/豁免</option></select></div>
+      <div style="grid-column: span 3;"><label>單號 / 詳情備註</label><input id="wvNote" placeholder="例如：運單號、屋苑或說明"></div>
     </div>
-    <datalist id="staffDatalist"></datalist>
-    <button type="button" class="btn btn-red" style="width:100%;padding:9px;font-size:13px" onclick="addWorkOrder()">＋ 新增工單／違規紀錄</button>
+    <div style="margin-top:12px;">
+      <button class="warning" onclick="addWV()">儲存紀錄</button>
+    </div>
   </div>
 
-  <div class="bar">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <select id="woFilterStatus" onchange="renderWorkOrders()" style="width:140px">
-        <option value="">全部狀態</option>
-        <option value="未處理">未處理</option>
-        <option value="處理中">處理中</option>
-        <option value="已處理">已處理</option>
-      </select>
-      <select id="woFilterFault" onchange="renderWorkOrders()" style="width:140px">
-        <option value="">全部判責</option>
-        <option value="派錯">派錯</option>
-        <option value="誤會">誤會</option>
-        <option value="被偷貨">被偷貨</option>
-      </select>
-      <input type="text" id="woSearch" placeholder="搜尋單號 / 步兵..." oninput="renderWorkOrders()" style="width:180px">
+  <div class="card">
+    <h2>工單及違規列表</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>日期</th><th>組別</th><th>姓名</th><th>類型</th><th>金額(HK$)</th><th>狀態</th><th>備註</th><th>操作</th></tr></thead>
+        <tbody id="wvBody"></tbody>
+      </table>
     </div>
-    <span style="font-size:12px;color:#475569;font-weight:700" id="woCountLabel">顯示 0 筆</span>
-  </div>
-
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>日期</th>
-          <th>單號</th>
-          <th class="left">負責步兵</th>
-          <th class="right">賠付金額</th>
-          <th>判責</th>
-          <th>狀態</th>
-          <th>操作</th>
-        </tr>
-      </thead>
-      <tbody id="woBody"></tbody>
-    </table>
   </div>
 </div>
 
 <script>
-const FB = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
-const WO_KEY = "kms_work_orders_violations_v1";
-let user = { username:"guest", displayName:"操作人員", role:"leader" };
-let workOrders = [];
+document.getElementById('navMount').innerHTML = renderNav('work_orders_violations.html');
+document.getElementById('wvDate').value = new Date().toISOString().slice(0,10);
+let list = [];
 
-function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-function parseMoneyInput(val){ const n=parseFloat(String(val??"").replace(/[^0-9.-]/g,"")); return Number.isFinite(n)?n:0; }
-function fmtHkd(val){ const n=parseMoneyInput(val); return (n<0?"-":"")+"HKD "+Math.abs(n).toFixed(2); }
+async function loadWV() {
+  const data = await dbGet('work_orders_violations');
+  if (Array.isArray(data)) list = data;
+  renderWV();
+}
 
-function populateStaffDatalist(){
-  const names = new Set();
-  ["kms_staff_profiles_v1","kms_roster_data_v2","kms_roster_data_v1","kms_new_hires_v1"].forEach(k=>{
-    try{
-      const raw = JSON.parse(localStorage.getItem(k)||"null");
-      if(!raw) return;
-      const arr = Array.isArray(raw) ? raw : (Array.isArray(raw.active) ? raw.active : []);
-      arr.forEach(p=>{ if(p && p.name) names.add(p.name); });
-    }catch(e){}
+async function addWV() {
+  const name = document.getElementById('wvName').value.trim();
+  if (!name) return alert('請輸入車手姓名');
+  list.unshift({
+    date: document.getElementById('wvDate').value,
+    group: document.getElementById('wvGroup').value,
+    name,
+    type: document.getElementById('wvType').value,
+    fine: Number(document.getElementById('wvFine').value || 0),
+    status: document.getElementById('wvStatus').value,
+    note: document.getElementById('wvNote').value.trim()
   });
-  document.getElementById("staffDatalist").innerHTML = Array.from(names).map(n=>`<option value="${n}">`).join("");
+  await dbSet('work_orders_violations', list);
+  document.getElementById('wvName').value = '';
+  document.getElementById('wvNote').value = '';
+  renderWV();
 }
 
-function setStatusFilter(st){
-  document.getElementById("woFilterStatus").value = st;
-  renderWorkOrders();
+function renderWV() {
+  const tbody = document.getElementById('wvBody');
+  tbody.innerHTML = list.map((w, i) => `
+    <tr>
+      <td>${w.date}</td><td>${w.group}</td><td>${w.name}</td><td>${w.type}</td>
+      <td>$${Number(w.fine||0).toFixed(2)}</td>
+      <td><span class="badge ${w.status==='已扣款'?'green':w.status==='待跟進'?'red':'amber'}">${w.status}</span></td>
+      <td>${w.note||''}</td>
+      <td><button class="danger" onclick="delWV(${i})">刪</button></td>
+    </tr>
+  `).join('');
 }
 
-function saveWorkOrders(){
-  try{ localStorage.setItem(WO_KEY, JSON.stringify(workOrders)); }catch(e){}
-  document.getElementById("saveStatus").innerText = "☁️ 同步中...";
-  fetch(FB+"/workOrdersViolations.json",{
-    method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(workOrders)
-  }).then(()=>document.getElementById("saveStatus").innerText="☁️ 已同步")
-    .catch(()=>document.getElementById("saveStatus").innerText="⚠️ 本機存檔");
+async function delWV(i) {
+  list.splice(i, 1);
+  await dborders_violations', list);
+  renderWV();
 }
 
-function pullCloud(){
-  document.getElementById("saveStatus").innerText = "☁️ 讀取中...";
-  fetch(FB+"/workOrdersViolations.json").then(r=>r.json()).then(fb=>{
-    if(fb && typeof fb==="object"){
-      workOrders = Array.isArray(fb) ? fb : Object.values(fb);
-      try{ localStorage.setItem(WO_KEY, JSON.stringify(workOrders)); }catch(e){}
-      document.getElementById("saveStatus").innerText = "☁️ 雲端最新";
-      renderWorkOrders();
-    }else{
-      document.getElementById("saveStatus").innerText = "☁️ 雲端暫無資料";
-    }
-  }).catch(()=>document.getElementById("saveStatus").innerText="⚠️ 連線失敗");
-}
-
-function addWorkOrder(){
-  const orderNo = document.getElementById("woOrderNo").value.trim();
-  const staff = document.getElementById("woStaff").value.trim();
-  if(!orderNo && !staff) return alert("請輸入單號或負責步兵");
-  const amt = parseMoneyInput(document.getElementById("woAmount").value);
-  const fault = document.getElementById("woFault").value;
-  const status = document.getElementById("woStatus").value;
-  workOrders.unshift({
-    id:"WO_"+Date.now(),
-    date:document.getElementById("woDate").value || today(),
-    orderNo, staff, amount:amt, fault, status
-  });
-  document.getElementById("woOrderNo").value = "";
-  document.getElementById("woAmount").value = "0";
-  saveWorkOrders();
-  renderWorkOrders();
-  fetch(FB+"/auditLogs.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
-    ts:Date.now(), timeStr:today()+" "+new Date().toTimeString().slice(0,5),
-    who:user.displayName+" ("+user.username+")", role:user.role, module:"工單及違規",
-    action:`新增 ${orderNo||staff}（${fault} / ${status} / ${fmtHkd(amt)}）`
-  })}).catch(()=>{});
-}
-
-function updateWoStatus(idx, st){
-  workOrders[idx].status = st;
-  saveWorkOrders();
-  renderWorkOrders();
-}
-
-function deleteWo(idx){
-  if(!confirm("確定刪除此工單／違規紀錄？")) return;
-  workOrders.splice(idx, 1);
-  saveWorkOrders();
-  renderWorkOrders();
-}
-
-function renderWorkOrders(){
-  document.getElementById("kAll").innerText = workOrders.length;
-  document.getElementById("kTodo").innerText = workOrders.filter(w=>w.status==="未處理").length;
-  document.getElementById("kIng").innerText = workOrders.filter(w=>w.status==="處理中").length;
-  const openAmt = workOrders.filter(w=>w.status!=="已處理").reduce((a,w)=>a+parseMoneyInput(w.amount),0);
-  document.getElementById("kAmt").innerText = fmtHkd(openAmt);
-
-  const fs = document.getElementById("woFilterStatus").value;
-  const ff = document.getElementById("woFilterFault").value;
-  const q = (document.getElementById("woSearch").value||"").trim().toLowerCase();
-
-  const rows = workOrders.map((w,idx)=>({w,idx})).filter(({w})=>{
-    if(fs && w.status!==fs) return false;
-    if(ff && w.fault!==ff) return false;
-    if(q && !(`${w.orderNo||""} ${w.staff||""} ${w.date||""}`.toLowerCase().includes(q))) return false;
-    return true;
-  });
-
-  document.getElementById("woCountLabel").innerText = `顯示 ${rows.length} 筆`;
-  const tb = document.getElementById("woBody");
-  if(!rows.length){
-    tb.innerHTML = `<tr><td colspan="7" style="color:#64748b;padding:18px">暫無符合條件的工單／違規紀錄</td></tr>`;
-    return;
-  }
-  tb.innerHTML = rows.map(({w,idx})=>{
-    const cls = w.status==="已處理"?"st-done":(w.status==="處理中"?"st-ing":"st-todo");
-    return `<tr>
-      <td>${w.date||"-"}</td>
-      <td><strong>${w.orderNo||"-"}</strong></td>
-      <td class="left">${w.staff||"-"}</td>
-      <td class="right mono-amt">${fmtHkd(w.amount)}</td>
-      <td>${w.fault}</td>
-      <td>
-        <span class="badge-st ${cls}">${w.status}</span>
-        <select onchange="updateWoStatus(${idx},this.value)" style="width:auto;margin-left:4px;font-size:11px;padding:2px 4px">
-          <option value="未處理"${w.status==="未處理"?" selected":""}>未處理</option>
-          <option value="處理中"${w.status==="處理中"?" selected":""}>處理中</option>
-          <option value="已處理"${w.status==="已處理"?" selected":""}>已處理</option>
-        </select>
-      </td>
-      <td style="white-space:nowrap">
-        <button type="button" class="btn btn-out btn-sm" onclick="deleteWo(${idx})">刪除</button>
-      </td>
-    </tr>`;
-  }).join("");
-}
-
-window.onload = function(){
-  try{ const u=JSON.parse(localStorage.getItem("kms_logged_in_user_v1")||"null"); if(u&&u.displayName) user=u; }catch(e){}
-  try{ const raw=JSON.parse(localStorage.getItem(WO_KEY)||"[]"); if(Array.isArray(raw)) workOrders=raw; }catch(e){}
-  document.getElementById("userBadge").innerText = "👤 " + user.displayName;
-  document.getElementById("woDate").value = today();
-  populateStaffDatalist();
-  renderWorkOrders();
-  pullCloud();
-};
+loadWV();
 </script>
 </body>
 </html>
