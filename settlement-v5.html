@@ -5,24 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>物流外包合約服務費結算單 | KMS Logistics</title>
 <style>
+.container{max-width:1000px;}
 .sig-pad{border:1px dashed #94a3b8;border-radius:6px;width:100%;height:110px;background:#fff;touch-action:none;}
-.invoice-sheet{background:#fff;border:2px solid #1e3a8a;border-radius:12px;padding:28px 32px;font-size:.92rem;}
-.invoice-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px double #1e3a8a;padding-bottom:14px;margin-bottom:18px;}
+.invoice-sheet{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:28px 32px;font-size:.92rem;}
+.invoice-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #1e3a8a;padding-bottom:14px;margin-bottom:18px;gap:16px;}
 .invoice-head .company{font-size:1.25rem;font-weight:800;color:#1e3a8a;letter-spacing:.5px;}
 .invoice-head .sub{font-size:.8rem;color:#64748b;margin-top:2px;}
-.invoice-head .doc-title{text-align:right;}
+.invoice-head .doc-title{text-align:right;white-space:nowrap;}
 .invoice-head .doc-title .t{font-size:1.4rem;font-weight:800;color:#1e3a8a;}
 .invoice-head .doc-title .no{font-size:.85rem;color:#334155;margin-top:4px;}
-.invoice-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin-bottom:18px;}
-.invoice-meta .item{display:flex;justify-content:space-between;border-bottom:1px dotted #cbd5e1;padding:4px 0;font-size:.86rem;}
-.invoice-meta .item .k{color:#64748b;}
-.invoice-meta .item .v{font-weight:600;color:#0f172a;}
+.invoice-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;margin-bottom:18px;}
+.invoice-meta .item{display:flex;justify-content:space-between;border-bottom:1px dotted #cbd5e1;padding:4px 0;font-size:.86rem;gap:8px;}
+.invoice-meta .item .k{color:#64748b;white-space:nowrap;}
+.invoice-meta .item .v{font-weight:600;color:#0f172a;text-align:right;}
 .invoice-table th{background:#1e3a8a;color:#fff;border-color:#1e3a8a;}
 .invoice-table td{border-color:#cbd5e1;}
 .invoice-total{margin-top:16px;display:flex;justify-content:flex-end;}
 .invoice-total .box{background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:#fff;border-radius:10px;padding:14px 22px;font-size:1.2rem;font-weight:800;min-width:240px;text-align:right;box-shadow:0 4px 12px rgba(30,58,138,.25);}
 .invoice-sign{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px;}
 .invoice-sign .sig-block{border-top:1px solid #94a3b8;padding-top:6px;font-size:.8rem;color:#475569;text-align:center;}
+.sig-wrap{position:relative;width:100%;height:110px;border:1px dashed #94a3b8;border-radius:6px;background:#fff;}
+.sig-wrap img{position:absolute;inset:0;margin:auto;max-height:100%;max-width:100%;object-fit:contain;pointer-events:none;}
+.sig-wrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;}
+@media (max-width: 720px){
+  .invoice-sheet{padding:18px 14px;}
+  .invoice-meta{grid-template-columns:1fr;}
+  .invoice-head{flex-direction:column;}
+  .invoice-head .doc-title{text-align:left;}
+  .invoice-sign{grid-template-columns:1fr;}
+}
 @media print{.invoice-sheet{border:1px solid #000;box-shadow:none;}.invoice-total .box{background:#1e3a8a!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}}
 </style>
 <script src="config.js"></script>
@@ -50,23 +61,47 @@
   <div class="invoice-sheet" id="invoiceSheet">
     <div class="invoice-head">
       <div>
-        <div class="company">Ming Yeung Logistics Company Limited</div>
+        <div class="company">Ming Yeung logistics Company Limited</div>
         <div class="sub">物流外包合約服務費結算單</div>
+        <div class="sub">+852 9264 6532 ｜ kmslogistics1226@gmail.com</div>
       </div>
       <div class="doc-title">
         <div class="t">結算單</div>
-        <div class="no">單號：<span id="invNoView">INV-M007</span></div>
+        <div class="no">單號：<span id="invNoView">KMS-E001V</span></div>
       </div>
     </div>
 
     <div class="invoice-meta">
-      <div class="item"><span class="k">單號 (Invoice No.)</span><input id="invNo" value="INV-M007" style="width:auto;flex:1;margin-left:8px;"></div>
-      <div class="item"><span class="k">車手姓名</span><input id="stName" placeholder="輸入姓名" style="width:auto;flex:1;margin-left:8px;"></div>
+      <div class="item"><span class="k">選擇員工</span>
+        <select id="staffPicker" onchange="applyStaff()" style="width:auto;flex:1;margin-left:8px;">
+          <option value="">-- 請選擇 --</option>
+        </select>
+      </div>
+      <div class="item"><span class="k">單號 (Invoice No.)</span><input id="invNo" value="KMS-E001V" style="width:auto;flex:1;margin-left:8px;"></div>
+      <div class="item"><span class="k">員工姓名</span><input id="stName" placeholder="輸入姓名" style="width:auto;flex:1;margin-left:8px;"></div>
+
+      <div class="item" id="rowPhone" style="display:none;">
+        <span class="k">聯絡電話</span><input id="stPhone" placeholder="電話" style="width:auto;flex:1;margin-left:8px;" oninput="toggleRow('stPhone','rowPhone')">
+      </div>
+      <div class="item" id="rowIdNo" style="display:none;">
+        <span class="k">身份證</span><input id="stIdNo" placeholder="身份證號碼" style="width:auto;flex:1;margin-left:8px;" oninput="toggleRow('stIdNo','rowIdNo')">
+      </div>
+      <div class="item" id="rowBank" style="display:none;">
+        <span class="k">出糧戶口</span><input id="stBank" placeholder="銀行 / 戶口" style="width:auto;flex:1;margin-left:8px;" oninput="toggleRow('stBank','rowBank')">
+      </div>
+
+      <div class="item"><span class="k">身份</span>
+        <select id="stRole" style="width:auto;flex:1;margin-left:8px;">
+          <option value="步兵">步兵</option>
+          <option value="車手">車手</option>
+        </select>
+      </div>
       <div class="item"><span class="k">糧期類型</span><select id="stCycle" style="width:auto;flex:1;margin-left:8px;"><option>日薪</option><option>星期糧</option><option>月薪糧</option></select></div>
       <div class="item"><span class="k">開始日期</span><input type="date" id="stStart" style="width:auto;flex:1;margin-left:8px;"></div>
       <div class="item"><span class="k">結束日期</span><input type="date" id="stEnd" style="width:auto;flex:1;margin-left:8px;"></div>
-      <div class="item"><span class="k">出糧方式</span><select id="stPay" style="width:auto;flex:1;margin-left:8px;"><option>Alipay FPS</option><option>銀行轉帳</option><option>現金</option></select></div>
+      <div class="item"><span class="k">出糧方式</span><select id="stPay" style="width:auto;flex:1;margin-left:8px;"><option>FPS</option><option>Alipay FPS</option><option>銀行轉帳</option><option>現金</option><option>FPS + Cash</option></select></div>
       <div class="item"><span class="k">出糧狀態</span><select id="stPaid" style="width:auto;flex:1;margin-left:8px;"><option>未出糧</option><option>已出糧</option></select></div>
+      <div class="item"><span class="k">已開立日期</span><input type="date" id="stIssue" style="width:auto;flex:1;margin-left:8px;"></div>
     </div>
 
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -76,7 +111,7 @@
     <div class="table-wrap">
       <table class="invoice-table">
         <thead>
-          <tr><th>日期</th><th>區域/項目</th><th>單位</th><th>數量</th><th>單價 (HK$)</th><th>小計</th><th class="no-print">刪</th></tr>
+          <tr><th>日期</th><th>區域/項目</th><th>單位</th><th>票價 / 單價 (HK$)</th><th>派貨數量</th><th>總工資</th><th class="no-print">刪</th></tr>
         </thead>
         <tbody id="stBody"></tbody>
       </table>
@@ -95,21 +130,31 @@
     </div>
 
     <div class="invoice-total">
-      <div class="box">應付總額：HK$ <span id="grandTotal">0.00</span></div>
+      <div class="box">應付金額：HK$ <span id="grandTotal">0.00</span></div>
+    </div>
+
+    <div style="margin-top:16px;">
+      <label>付款說明</label>
+      <input id="payNote" value="FPS + Cash 已全付清." placeholder="例如：FPS + Cash 已全付清.">
     </div>
 
     <div class="invoice-sign">
       <div>
         <label>公司負責人簽署 (Mia)</label>
-        <canvas id="sigAdmin" class="sig-pad"></canvas>
-        <button class="secondary no-print" onclick="clearSig('sigAdmin')" style="margin-top:4px;">清除</button>
-        <div class="sig-block">公司負責人簽署</div>
+        <div class="sig-wrap">
+          <img id="miaSignImg" src="mia-sign.png" alt="Mia 簽名">
+          <canvas id="sigAdmin"></canvas>
+        </div>
+        <button class="secondary no-print" onclick="clearSig('sigAdmin')" style="margin-top:4px;">清除手寫</button>
+        <div class="sig-block">Ming Yeung logistics Company Limited</div>
       </div>
       <div>
-        <label>車手收款確認簽署</label>
-        <canvas id="sigDriver" class="sig-pad"></canvas>
+        <label>員工收款確認簽署</label>
+        <div class="sig-wrap">
+          <canvas id="sigDriver"></canvas>
+        </div>
         <button class="secondary no-print" onclick="clearSig('sigDriver')" style="margin-top:4px;">清除</button>
-        <div class="sig-block">車手收款確認簽署</div>
+        <div class="sig-block" id="sigDriverLabel">步兵簽署</div>
       </div>
     </div>
   </div>
@@ -121,6 +166,54 @@ document.getElementById('navMount').innerHTML = renderNav('settlement-v5.html');
 const today = new Date().toISOString().slice(0,10);
 document.getElementById('stStart').value = today;
 document.getElementById('stEnd').value = today;
+document.getElementById('stIssue').value = today;
+
+document.getElementById('stRole').addEventListener('change', () => {
+  const role = document.getElementById('stRole').value;
+  document.getElementById('sigDriverLabel').textContent = role + '簽署';
+});
+
+function toggleRow(inputId, rowId) {
+  const val = (document.getElementById(inputId).value || '').trim();
+  document.getElementById(rowId).style.display = val ? 'flex' : 'none';
+}
+
+let staffList = [];
+
+async function loadStaffPicker() {
+  let data = await dbGet('staff');
+  if (!Array.isArray(data)) {
+    const rs = await dbGet('roster_system');
+    data = (rs && Array.isArray(rs.staff)) ? rs.staff : [];
+  }
+  staffList = data;
+  const picker = document.getElementById('staffPicker');
+  picker.innerHTML = '<option value="">-- 請選擇 --</option>' +
+    staffList.map((s, i) => `<option value="${i}">${s.name||''}${s.area ? ' (' + s.area + ')' : ''}</option>`).join('');
+}
+
+function applyStaff() {
+  const idx = document.getElementById('staffPicker').value;
+  if (idx === '') return;
+  const s = staffList[Number(idx)];
+  if (!s) return;
+
+  document.getElementById('stName').value = s.name || '';
+  document.getElementById('stPhone').value = s.phone || '';
+  document.getElementById('stCycle').value = s.payCycle || '日薪';
+  document.getElementById('stPay').value = s.payoutMethod || 'FPS';
+
+  const idNo = s.idNo || s.hkid || '';
+  const bank = [s.bankName, s.acctNo].filter(Boolean).join(' / ') || s.otherBank || '';
+  document.getElementById('stIdNo').value = idNo;
+  document.getElementById('stBank').value = bank;
+  toggleRow('stPhone', 'rowPhone');
+  toggleRow('stIdNo', 'rowIdNo');
+  toggleRow('stBank', 'rowBank');
+
+  document.getElementById('stRole').value = '步兵';
+  document.getElementById('sigDriverLabel').textContent = '步兵簽署';
+}
 
 function unlock() {
   if (document.getElementById('adminPwd').value === '1234') {
@@ -128,12 +221,13 @@ function unlock() {
     document.getElementById('mainApp').classList.remove('hidden');
     initSig('sigAdmin');
     initSig('sigDriver');
+    loadStaffPicker();
   } else {
     alert('密碼錯誤');
   }
 }
 
-let rows = [{ date: today, item: 'PDD 派件', unit: '件', qty: 0, price: 0 }];
+let rows = [{ date: today, item: '東區 票數', unit: '票', qty: 0, price: 4 }];
 
 function renderRows() {
   const tbody = document.getElementById('stBody');
@@ -141,13 +235,13 @@ function renderRows() {
     <tr>
       <td><input type="date" value="${r.date}" onchange="rows[${i}].date=this.value"></td>
       <td><select onchange="rows[${i}].item=this.value">
-        ${['PDD 派件','SF 派件','SF 收件','SF 智能櫃','SF 簽單發還','實習','試工'].map(x => `<option ${(r.item===x)?'selected':''}>${x}</option>`).join('')}
+        ${['東區 票數','PDD 派件','SF 派件','SF 收件','SF 智能櫃','SF 簽單發還','實習','試工'].map(x => `<option ${(r.item===x)?'selected':''}>${x}</option>`).join('')}
       </select></td>
       <td><select onchange="rows[${i}].unit=this.value">
-        ${['件','日薪','實習','試工'].map(x => `<option ${(r.unit===x)?'selected':''}>${x}</option>`).join('')}
+        ${['票','件','日薪','實習','試工'].map(x => `<option ${(r.unit===x)?'selected':''}>${x}</option>`).join('')}
       </select></td>
-      <td><input type="number" value="${r.qty}" oninput="rows[${i}].qty=Number(this.value||0);calcTotal()"></td>
       <td><input type="number" step="0.1" value="${r.price}" oninput="rows[${i}].price=Number(this.value||0);calcTotal()"></td>
+      <td><input type="number" value="${r.qty}" oninput="rows[${i}].qty=Number(this.value||0);calcTotal()"></td>
       <td>$${(r.qty*r.price).toFixed(2)}</td>
       <td class="no-print"><button class="danger" onclick="rows.splice(${i},1);renderRows();calcTotal();">刪</button></td>
     </tr>
@@ -156,7 +250,7 @@ function renderRows() {
 }
 
 function addRow() {
-  rows.push({ date: today, item: 'PDD 派件', unit: '件', qty: 0, price: 0 });
+  rows.push({ date: today, item: '東區 票數', unit: '票', qty: 0, price: 4 });
   renderRows();
 }
 
@@ -172,11 +266,16 @@ async function saveSettlement() {
   const payload = {
     inv,
     name: document.getElementById('stName').value,
+    phone: document.getElementById('stPhone').value,
+    idNo: document.getElementById('stIdNo').value,
+    bank: document.getElementById('stBank').value,
+    role: document.getElementById('stRole').value,
     cycle: document.getElementById('stCycle').value,
     start: document.getElementById('stStart').value,
     end: document.getElementById('stEnd').value,
     payMethod: document.getElementById('stPay').value,
     paid: document.getElementById('stPaid').value,
+    issueDate: document.getElementById('stIssue').value,
     rows,
     carAllow: Number(document.getElementById('carAllow').value||0),
     bonus: Number(document.getElementById('bonus').value||0),
@@ -184,6 +283,7 @@ async function saveSettlement() {
     fineReason: document.getElementById('fineReason').value,
     loan: Number(document.getElementById('loan').value||0),
     otherDed: Number(document.getElementById('otherDed').value||0),
+    payNote: document.getElementById('payNote').value,
     total: document.getElementById('grandTotal').textContent,
     sigAdmin: document.getElementById('sigAdmin').toDataURL('image/png'),
     sigDriver: document.getElementById('sigDriver').toDataURL('image/png')
@@ -195,12 +295,13 @@ async function saveSettlement() {
 function initSig(id) {
   const c = document.getElementById(id);
   const ctx = c.getContext('2d');
-  c.width = c.offsetWidth; c.height = c.offsetHeight;
+  const rect = c.getBoundingClientRect();
+  c.width = rect.width; c.height = rect.height;
   let drawing = false;
   const pos = e => {
-    const rect = c.getBoundingClientRect();
+    const r = c.getBoundingClientRect();
     const t = e.touches ? e.touches[0] : e;
-    return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+    return { x: t.clientX - r.left, y: t.clientY - r.top };
   };
   const start = e => { drawing = true; ctx.beginPath(); const p = pos(e); ctx.moveTo(p.x, p.y); };
   const move = e => { if (!drawing) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); };
@@ -217,13 +318,28 @@ function clearSig(id) {
 async function exportInvoiceImage() {
   const target = document.getElementById('invoiceSheet');
   const inv = document.getElementById('invNo').value || 'INV';
-  document.querySelectorAll('.no-print').forEach(el => el.style.visibility = 'hidden');
-  const canvas = await html2canvas(target, { backgroundColor: '#ffffff', scale: 2 });
-  document.querySelectorAll('.no-print').forEach(el => el.style.visibility = '');
-  const link = document.createElement('a');
-  link.download = `結算單_${inv}.png`;
-  link.href = canvas.toDataURL('image/png');
-  link.click();
+  const badge = document.getElementById('syncBadge');
+  const hidden = [];
+  document.querySelectorAll('.no-print').forEach(el => { el.style.visibility = 'hidden'; hidden.push(el); });
+  if (badge) badge.style.display = 'none';
+  try {
+    await new Promise(r => setTimeout(r, 150));
+    const canvas = await html2canvas(target, {
+      backgroundColor: '#ffffff',
+      scale: 2,
+      useCORS: true,
+      logging: false
+    });
+    const link = document.createElement('a');
+    link.download = `結算單_${inv}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch (e) {
+    alert('匯出圖片失敗：' + e.message);
+  } finally {
+    hidden.forEach(el => { el.style.visibility = ''; });
+    if (badge) badge.style.display = '';
+  }
 }
 
 renderRows();
