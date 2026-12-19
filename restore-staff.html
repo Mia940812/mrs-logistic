@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>資料恢復及備份 | KMS Logistics</title>
+<script src="config.js"></script>
+</head>
+<body>
+<div id="navMount"></div>
+<div class="container">
+  <div class="card">
+    <h2>員工名單安全恢復</h2>
+    <p style="font-size:.86rem;color:#64748b;">根據你原有 Firebase 匯出及審計紀錄重建。只會「合併」入現有 staff，不會刪除現有員工（包括黃展豪）。未知電話／身份證留空，可在更表頁補填。</p>
+    <div class="grid-3" style="margin:14px 0;">
+      <div><label>原有記錄數</label><input id="rsTotal" readonly></div>
+      <div><label>目前 Firebase 人數</label><input id="rsCurrent" readonly></div>
+      <div><label>目前同步狀態</label><input id="rsSync" readonly></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="success" onclick="doRestoreStaff()">一鍵合併恢復原有員工名單</button>
+      <button class="secondary" onclick="refreshRestore()">重新檢查</button>
+      <button class="warning" onclick="downloadFullBackup()">下載完整 Firebase 備份 JSON</button>
+    </div>
+    <div class="status-bar" id="rsMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>原有員工名單預覽（共 <span id="rsCount">0</span> 人）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>姓名</th><th>組別</th><th>地區</th><th>糧期</th><th>出糧方式</th><th>類型</th><th>身份證</th><th>電話</th></tr></thead>
+        <tbody id="rsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('navMount').innerHTML = renderNav('restore-staff.html');
+
+async function refreshRestore() {
+  document.getElementById('rsTotal').value = RECOVERY_STAFF.length;
+  document.getElementById('rsSync').value = FIREBASE_ONLINE === null ? '檢查中…' : (FIREBASE_ONLINE ? '✅ 已連線' : '⚠️ 未連線');
+  const raw = await dbGet('staff');
+  const list = normList(raw);
+  document.getElementById('rsCurrent').value = list.length;
+  document.getElementById('rsSync').value = FIREBASE_ONLINE ? '✅ 已連線' : '⚠️ 未連線';
+  document.getElementById('rsCount').textContent = RECOVERY_STAFF.length;
+  document.getElementById('rsBody').innerHTML = RECOVERY_STAFF.map(s => `
+    <tr>
+      <td>${s.id}</td><td>${s.name}</td><td>${s.group}</td><td>${s.area}</td>
+      <td>${s.payCycle}</td><td>${s.payoutMethod}</td><td>${s.type}</td>
+      <td>${s.idNo||''}</td><td>${s.phone||''}</td>
+    </tr>
+  `).join('');
+}
+
+async function doRestoreStaff() {
+  if (!confirm('確定合併恢復 ' + RECOVERY_STAFF.length + ' 位原有員工到 Firebase？\n只會新增／補回資料，不會刪除現有員工。')) return;
+  const raw = await dbGet('staff');
+  const merged = staffToMap(raw);
+  let added = 0, updated = 0;
+
+  RECOVERY_STAFF.forEach(item => {
+    const id = item.id;
+    if (!merged[id]) {
+      merged[id] = { ...item };
+      added++;
+    } else {
+      const old = merged[id];
+      Object.keys(item).forEach(k => {
+        if ((old[k] === undefined || old[k] === '') && item[k] !== '') {
+          old[k] = item[k];
+        }
+      });
+      merged[id] = old;
+      updated++;
+    }
+  });
+
+  const ok = await dbSet('staff', merged);
+  await auditLog('員工資料', `合併恢復員工名單：新增 ${added} 人，補全 ${updated} 人`);
+  document.getElementById('rsMsg').textContent = ok
+    ? `✅ 已恢復！新增 ${added} 人，補全 ${updated} 人。總共 ${Object.keys(merged).length} 人。`
+    : '⚠️ 寫入失敗，請檢查 Firebase 連線';
+  refreshRestore();
+}
+
+refreshRestore();
+</script>
+</body>
+</html>
