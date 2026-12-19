@@ -16,10 +16,10 @@
       <div><label>聯絡電話</label><input id="nhPhone" placeholder="電話號碼"></div>
       <div><label>分配組別</label><select id="nhGroup"><option>AA組</option><option>BB組</option><option>CC組</option></select></div>
       <div><label>糧期</label><select id="nhCycle"><option>日薪</option><option>星期糧</option><option>月薪糧</option></select></div>
-      <div><label>出糧方式</label><select id="nhPay"><option>Alipay FPS</option><option>銀行轉帳</option><option>現金</option></select></div>
+      <div><label>出糧方式</label><select id="nhPay"><option>FPS</option><option>Alipay FPS</option><option>銀行轉帳</option><option>現金</option></select></div>
       <div><label>銀行及戶口 / 備註</label><input id="nhBank" placeholder="例如：HSBC / 備註"></div>
     </div>
-    <div style="margin-top:12px;display:flex;gap:8px;">
+    <div style="margin-top:14px;display:flex;gap:8px;">
       <button class="success" onclick="saveNewHire()">儲存並同步至更表人員名單</button>
     </div>
     <div class="status-bar" id="nhStatus"></div>
@@ -55,13 +55,13 @@ async function saveNewHire() {
     return alert('此新人已登記，唔會重複加入');
   }
   const item = {
-    id: 'NH' + Date.now().toString().slice(-4),
+    id: 'w' + Date.now(),
     date: today, name, phone,
     group: document.getElementById('nhGroup').value,
     cycle: document.getElementById('nhCycle').value,
     payMethod: document.getElementById('nhPay').value,
     bank: document.getElementById('nhBank').value.trim(),
-    area: 'PDD 東區', remark: '新人'
+    area: 'PDD-東區', remark: '新人'
   };
   newHires.unshift(item);
   await dbSet('new_hires', newHires);
@@ -85,7 +85,7 @@ function renderNH() {
     <tr>
       <td>${n.date||''}</td><td>${n.name}</td><td>${n.phone||''}</td><td>${n.group}</td>
       <td>${n.cycle}</td><td>${n.payMethod}</td><td>${n.bank||''}</td>
-      <td><button class="danger" onclick="delNH(${i})">刪</button></td>
+      <td><button class="danger sm" onclick="delNH(${i})">刪</button></td>
     </tr>
   `).join('');
 }
