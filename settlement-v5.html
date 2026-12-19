@@ -6,12 +6,7 @@
 <title>結算單 | KMS Logistics</title>
 <style>
 .container{max-width:1000px;}
-.invoice-sheet{
-  background:#fff;border:1px solid #e2e8f0;border-radius:14px;
-  padding:32px 36px;font-size:.92rem;color:#0f172a;
-  box-shadow:0 6px 24px rgba(15,23,42,.06);
-}
-/* Header */
+.invoice-sheet{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:32px 36px;font-size:.92rem;color:#0f172a;box-shadow:0 6px 24px rgba(15,23,42,.06);}
 .inv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:18px;border-bottom:2px solid #1e3a8a;}
 .inv-company{font-size:1.35rem;font-weight:800;color:#1e3a8a;letter-spacing:.3px;line-height:1.25;}
 .inv-company-sub{font-size:.8rem;color:#64748b;margin-top:4px;line-height:1.6;}
@@ -19,12 +14,7 @@
 .inv-doc{text-align:right;white-space:nowrap;}
 .inv-doc .t{font-size:1.6rem;font-weight:800;color:#1e3a8a;letter-spacing:1px;}
 .inv-doc .no{font-size:.85rem;color:#334155;margin-top:6px;}
-/* 員工資料卡 */
-.inv-emp-card{
-  display:grid;grid-template-columns:1.2fr 1fr;gap:18px 28px;
-  background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;
-  padding:16px 20px;margin:18px 0;
-}
+.inv-emp-card{display:grid;grid-template-columns:1.2fr 1fr;gap:18px 28px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:16px 20px;margin:18px 0;}
 .inv-emp-main .label{font-size:.72rem;color:#64748b;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
 .inv-emp-main .name{font-size:1.15rem;font-weight:800;color:#0f172a;margin-top:4px;}
 .inv-emp-main .phone{font-size:.86rem;color:#475569;margin-top:4px;}
@@ -32,27 +22,21 @@
 .inv-emp-rows .row{display:flex;justify-content:space-between;gap:12px;font-size:.84rem;border-bottom:1px dotted #cbd5e1;padding-bottom:4px;}
 .inv-emp-rows .row .k{color:#64748b;}
 .inv-emp-rows .row .v{font-weight:600;color:#0f172a;text-align:right;}
-/* 可編輯欄位 */
 .inv-field{display:flex;flex-direction:column;gap:3px;}
 .inv-field label{font-size:.72rem;font-weight:700;color:#64748b;letter-spacing:.3px;}
 .inv-field input,.inv-field select{padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:.86rem;background:#fff;}
-/* 明細表 */
 .inv-table{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:6px;}
 .inv-table thead th{background:#f1f5f9;color:#1e3a8a;font-weight:800;border-bottom:2px solid #1e3a8a;padding:10px 8px;text-align:left;white-space:nowrap;}
 .inv-table tbody td{border-bottom:1px solid #e2e8f0;padding:10px 8px;vertical-align:middle;}
-.inv-table tbody tr:hover{background:#f8fafc;}
 .inv-table .num{text-align:right;font-variant-numeric:tabular-nums;}
 .inv-table .sub{font-weight:700;color:#1e3a8a;}
 .inv-table input,.inv-table select{width:100%;padding:6px 7px;border:1px solid #cbd5e1;border-radius:6px;font-size:.84rem;background:#fff;}
-/* 合計區 */
 .inv-summary{display:flex;justify-content:flex-end;margin-top:18px;}
 .inv-summary-box{width:320px;max-width:100%;font-size:.88rem;}
 .inv-summary-box .line{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dotted #cbd5e1;}
 .inv-summary-box .line.total{border-bottom:none;border-top:2px solid #1e3a8a;margin-top:6px;padding-top:12px;font-size:1.15rem;font-weight:800;color:#1e3a8a;}
-/* 付款說明 */
 .inv-paynote{margin-top:18px;font-size:.85rem;color:#334155;}
 .inv-paynote input{width:100%;margin-top:4px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:6px;font-size:.85rem;}
-/* 簽署 */
 .inv-sign{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px;}
 .inv-sign .sig-col{text-align:center;}
 .inv-sign .sig-title{font-size:.82rem;font-weight:700;color:#0f172a;margin-bottom:6px;}
@@ -61,7 +45,6 @@
 .sig-wrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;}
 .inv-sign .sig-name{font-size:.82rem;font-weight:700;color:#1e3a8a;margin-top:6px;}
 .inv-sign .sig-date{font-size:.78rem;color:#64748b;margin-top:2px;}
-/* 響應式 */
 @media (max-width:720px){
   .invoice-sheet{padding:18px 14px;}
   .inv-head{flex-direction:column;}
@@ -100,7 +83,6 @@
   </div>
 
   <div class="invoice-sheet" id="invoiceSheet">
-    <!-- Header -->
     <div class="inv-head">
       <div>
         <div class="inv-company">Ming Yeung logistics Company Limited</div>
@@ -116,7 +98,6 @@
       </div>
     </div>
 
-    <!-- 員工資料卡 -->
     <div class="inv-emp-card">
       <div class="inv-emp-main">
         <div class="label">員工姓名 Employee</div>
@@ -167,7 +148,6 @@
       </div>
     </div>
 
-    <!-- 明細表 -->
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
       <h2 style="margin:0;font-size:1rem;color:#1e3a8a;">工作明細</h2>
       <button class="no-print sm" onclick="addRow()">+ 新增明細行</button>
@@ -183,7 +163,6 @@
       </table>
     </div>
 
-    <!-- 津貼扣款 -->
     <div style="margin-top:18px;">
       <h2 style="margin:0 0 8px;font-size:1rem;color:#1e3a8a;">津貼、獎金及扣款</h2>
       <div class="grid-3">
@@ -196,7 +175,6 @@
       </div>
     </div>
 
-    <!-- 合計 -->
     <div class="inv-summary">
       <div class="inv-summary-box">
         <div class="line"><span>小計</span><span id="subTotal">HK$0.00</span></div>
@@ -206,13 +184,11 @@
       </div>
     </div>
 
-    <!-- 付款說明 -->
     <div class="inv-paynote">
       <label style="font-weight:700;color:#1e3a8a;">付款說明</label>
       <input id="payNote" value="FPS + Cash 已全付清.">
     </div>
 
-    <!-- 簽署 -->
     <div class="inv-sign">
       <div class="sig-col">
         <div class="sig-title">公司負責人簽署 (Mia)</div>
@@ -258,13 +234,20 @@ function toggleRow(inputId, rowId) {
 
 let staffList = [];
 
+function normStaff(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw.filter(Boolean);
+  if (typeof raw === 'object') return Object.values(raw).filter(Boolean);
+  return [];
+}
+
 async function loadStaffPicker() {
   let data = await dbGet('staff');
-  if (!Array.isArray(data)) {
+  staffList = normStaff(data);
+  if (!staffList.length) {
     const rs = await dbGet('roster_system');
-    data = (rs && Array.isArray(rs.staff)) ? rs.staff : [];
+    staffList = normStaff(rs && rs.staff);
   }
-  staffList = data;
   const picker = document.getElementById('staffPicker');
   picker.innerHTML = '<option value="">-- 請選擇 --</option>' +
     staffList.map((s, i) => `<option value="${i}">${s.name||''}${s.area ? ' (' + s.area + ')' : ''}</option>`).join('');
@@ -392,6 +375,18 @@ function clearSig(id) {
   c.getContext('2d').clearRect(0, 0, c.width, c.height);
 }
 
+async function waitImages(root) {
+  const imgs = Array.from(root.querySelectorAll('img'));
+  await Promise.all(imgs.map(img => {
+    if (img.complete) return Promise.resolve();
+    return new Promise(res => {
+      img.onload = res;
+      img.onerror = res;
+      setTimeout(res, 1500);
+    });
+  }));
+}
+
 async function exportInvoiceImage() {
   const target = document.getElementById('invoiceSheet');
   const inv = document.getElementById('invNo').value || 'INV';
@@ -400,13 +395,12 @@ async function exportInvoiceImage() {
   document.querySelectorAll('.no-print').forEach(el => { el.style.visibility = 'hidden'; hidden.push(el); });
   if (badge) badge.style.display = 'none';
   try {
+    await waitImages(target);
     await new Promise(r => setTimeout(r, 150));
-    const canvas = await html2canvas(target, {
-      backgroundColor: '#ffffff',
-      scale: 2,
-      useCORS: true,
-      logging: false
-    });
+    const canvas = await Promise.race([
+      html2canvas(target, { backgroundColor: '#ffffff', scale: 2, useCORS: true, logging: false }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('截圖逾時，請再試')), 12000))
+    ]);
     const link = document.createElement('a');
     link.download = `結算單_${inv}.png`;
     link.href = canvas.toDataURL('image/png');
