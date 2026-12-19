@@ -13,15 +13,28 @@
     <h2>新增圍欄 / 區域工作進度</h2>
     <div class="grid-3">
       <div><label>日期</label><input type="date" id="wpDate"></div>
-      <div><label>圍欄 / 屋苑 / 區域</label><input id="wpFence" placeholder="例如：03F 東旭苑 / 06F 東濤苑"></div>
-      <div><label>負責人</label><input id="wpOwner" placeholder="步兵姓名"></div>
-      <div><label>T3 到貨</label><input type="number" id="wpT3" value="0"></div>
-      <div><label>積壓貨物 (Backlog)</label><input type="number" id="wpBacklog" value="0"></div>
-      <div><label>已派件數</label><input type="number" id="wpDone" value="0"></div>
-      <div><label>狀態</label>
-        <select id="wpStatus"><option>進行中</option><option>已完成</option><option>積壓待清</option></select>
+      <div><label>區域 (zones)</label><select id="wpZone" onchange="onZoneChange()"></select></div>
+      <div id="wpSfWrap" style="display:none;">
+        <label>SF 業務類型</label>
+        <select id="wpSfType">
+          <option value="派件">派件</option>
+          <option value="收件">收件</option>
+          <option value="智能櫃">智能櫃</option>
+          <option value="簽單回收">簽單回收</option>
+        </select>
       </div>
-      <div style="grid-column: span 2;"><label>備註</label><input id="wpNote" placeholder="補充說明"></div>
+      <div><label>圍欄名稱 (fenceName)</label><input id="wpFenceName" placeholder="例如：03F"></div>
+      <div><label>屋苑/位置 (estateLoc)</label><input id="wpEstate" placeholder="例如：東旭苑"></div>
+      <div><label>車線 (route)</label><input id="wpRoute" placeholder="例如：第1車— 强"></div>
+      <div><label>負責步兵 (assign)</label><input id="wpAssign" placeholder="步兵姓名"></div>
+      <div><label>最終數量 (finalQty)</label><input type="number" id="wpFinalQty" value="0"></div>
+      <div><label>積壓數量 (backlogQty)</label><input type="number" id="wpBacklogQty" value="0"></div>
+      <div><label>狀態</label>
+        <select id="wpStatus">
+          <option>未到貨</option><option>進行中</option><option>已完成</option><option>積壓待清</option><option>當天沒有貨</option>
+        </select>
+      </div>
+      <div style="grid-column: span 3;"><label>備註</label><input id="wpNote" placeholder="補充說明"></div>
     </div>
     <div style="margin-top:14px;">
       <button class="success" onclick="addWP()">新增並同步</button>
@@ -33,7 +46,7 @@
     <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>日期</th><th>圍欄/區域</th><th>負責人</th><th>T3到貨</th><th>積壓</th><th>已派</th><th>狀態</th><th>備註</th><th>操作</th></tr>
+          <tr><th>日期</th><th>區域</th><th>SF類型</th><th>圍欄名稱</th><th>屋苑/位置</th><th>車線</th><th>負責步兵</th><th>最終數量</th><th>積壓數量</th><th>狀態</th><th>備註</th><th>操作</th></tr>
         </thead>
         <tbody id="wpBody"></tbody>
       </table>
@@ -46,27 +59,53 @@ document.getElementById('navMount').innerHTML = renderNav('work-progress.html');
 document.getElementById('wpDate').value = new Date().toISOString().slice(0,10);
 let wpList = [];
 
+function normList(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw.filter(Boolean);
+  if (typeof raw === 'object') return Object.values(raw).filter(Boolean);
+  return [];
+}
+
+async function loadZones() {
+  const zones = await dbGet('zones') || {};
+  const keys = Object.keys(zones);
+  const fallback = ['PDD-TST','PDD-東區','SF-康怡','SF-柴灣'];
+  const list = keys.length ? keys : fallback;
+  const sel = document.getElementById('wpZone');
+  sel.innerHTML = list.map(z => `<option value="${z}">${z}</option>`).join('');
+  onZoneChange();
+}
+
+function onZoneChange() {
+  const z = document.getElementById('wpZone').value || '';
+  document.getElementById('wpSfWrap').style.display = z.startsWith('SF') ? 'block' : 'none';
+}
+
 async function loadWP() {
   const data = await dbGet('work_progress');
-  if (Array.isArray(data)) wpList = data;
+  wpList = normList(data);
   renderWP();
 }
 
 async function addWP() {
-  const fence = document.getElementById('wpFence').value.trim();
-  if (!fence) return alert('請輸入圍欄 / 區域');
+  const fenceName = document.getElementById('wpFenceName').value.trim();
+  if (!fenceName) return alert('請輸入圍欄名稱');
+  const zone = document.getElementById('wpZone').value;
+  const sfType = zone.startsWith('SF') ? document.getElementById('wpSfType').value : '';
   wpList.unshift({
     date: document.getElementById('wpDate').value,
-    fence,
-    owner: document.getElementById('wpOwner').value,
-    t3: Number(document.getElementById('wpT3').value || 0),
-    backlog: Number(document.getElementById('wpBacklog').value || 0),
-    done: Number(document.getElementById('wpDone').value || 0),
+    zone, sfType, fenceName,
+    estateLoc: document.getElementById('wpEstate').value.trim(),
+    route: document.getElementById('wpRoute').value.trim(),
+    assign: document.getElementById('wpAssign').value.trim(),
+    finalQty: Number(document.getElementById('wpFinalQty').value || 0),
+    backlogQty: Number(document.getElementById('wpBacklogQty').value || 0),
     status: document.getElementById('wpStatus').value,
-    note: document.getElementById('wpNote').value
+    note: document.getElementById('wpNote').value.trim()
   });
   await dbSet('work_progress', wpList);
-  document.getElementById('wpFence').value = '';
+  document.getElementById('wpFenceName').value = '';
+  document.getElementById('wpEstate').value = '';
   document.getElementById('wpNote').value = '';
   renderWP();
 }
@@ -75,9 +114,16 @@ function renderWP() {
   const tbody = document.getElementById('wpBody');
   tbody.innerHTML = wpList.map((w, i) => `
     <tr>
-      <td>${w.date}</td><td>${w.fence}</td><td>${w.owner}</td>
-      <td>${w.t3}</td><td>${w.backlog}</td><td>${w.done}</td>
-      <td><span class="badge ${w.status==='已完成'?'green':w.status==='積壓待清'?'red':'amber'}">${w.status}</span></td>
+      <td>${w.date||''}</td>
+      <td>${w.zone||w.area||''}</td>
+      <td>${w.sfType||''}</td>
+      <td>${w.fenceName||w.fence||''}</td>
+      <td>${w.estateLoc||''}</td>
+      <td>${w.route||''}</td>
+      <td>${w.assign||w.owner||''}</td>
+      <td>${w.finalQty ?? w.done ?? 0}</td>
+      <td>${w.backlogQty ?? w.backlog ?? 0}</td>
+      <td><span class="badge ${w.status==='已完成'?'green':(w.status==='積壓待清'||w.status==='未到貨')?'red':'amber'}">${w.status||''}</span></td>
       <td>${w.note||''}</td>
       <td><button class="danger sm" onclick="delWP(${i})">刪</button></td>
     </tr>
@@ -90,6 +136,7 @@ async function delWP(i) {
   renderWP();
 }
 
+loadZones();
 loadWP();
 </script>
 </body>
