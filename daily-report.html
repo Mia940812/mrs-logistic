@@ -15,14 +15,25 @@
       <div><label>日期</label><input type="date" id="repDate"></div>
       <div><label>組別</label><select id="repGroup"><option>AA組</option><option>BB組</option><option>CC組</option></select></div>
       <div><label>步兵姓名</label><input id="repName" placeholder="輸入姓名"></div>
-      <div><label>區域 / 業務</label>
-        <select id="repArea">
-          <option>PDD-東區</option>
-          <option>SF-柴灣</option>
+
+      <div><label>區域 (zones)</label>
+        <select id="repZone" onchange="onZoneChange()"></select>
+      </div>
+
+      <div id="sfTypeWrap" style="display:none;">
+        <label>SF 業務類型</label>
+        <select id="repSfType">
+          <option value="派件">派件</option>
+          <option value="收件">收件</option>
+          <option value="智能櫃">智能櫃</option>
+          <option value="簽單回收">簽單回收</option>
         </select>
       </div>
-      <div><label>完成件數</label><input type="number" id="repCount" value="0"></div>
-      <div><label>T3 到貨量</label><input type="number" id="repT3" value="0"></div>
+
+      <div><label>完成件數 (delivered)</label><input type="number" id="repCount" value="0"></div>
+      <div><label>T3 到貨 (t3)</label><input type="number" id="repT3" value="0"></div>
+      <div><label>到貨 (arrival)</label><input type="number" id="repArrival" value="0"></div>
+      <div><label>異常 (abnormal)</label><input type="number" id="repAbnormal" value="0"></div>
       <div><label>上傳證明相片</label><input type="file" id="repPhoto" accept="image/*"></div>
       <div style="grid-column: span 2;"><label>備註</label><input id="repNote" placeholder="例如：智能櫃爆滿、天氣延誤等"></div>
     </div>
@@ -36,7 +47,7 @@
     <h2>已提交報數紀錄</h2>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>日期</th><th>組別</th><th>姓名</th><th>區域</th><th>件數</th><th>T3到貨</th><th>相片</th><th>備註</th><th>操作</th></tr></thead>
+        <thead><tr><th>日期</th><th>組別</th><th>姓名</th><th>區域</th><th>SF類型</th><th>完成件數</th><th>T3</th><th>到貨</th><th>異常</th><th>相片</th><th>備註</th><th>操作</th></tr></thead>
         <tbody id="repTable"></tbody>
       </table>
     </div>
@@ -48,13 +59,37 @@ document.getElementById('navMount').innerHTML = renderNav('daily-report.html');
 document.getElementById('repDate').value = new Date().toISOString().slice(0,10);
 let reports = [];
 
+function normObj(raw) {
+  if (!raw) return {};
+  if (typeof raw === 'object') return raw;
+  return {};
+}
+
+async function loadZones() {
+  const zones = normObj(await dbGet('zones'));
+  const keys = Object.keys(zones);
+  const fallback = ['PDD-TST','PDD-東區','SF-康怡','SF-柴灣'];
+  const list = keys.length ? keys : fallback;
+  const sel = document.getElementById('repZone');
+  sel.innerHTML = list.map(z => `<option value="${z}">${z}</option>`).join('');
+  onZoneChange();
+}
+
+function onZoneChange() {
+  const z = document.getElementById('repZone').value || '';
+  const wrap = document.getElementById('sfTypeWrap');
+  wrap.style.display = z.startsWith('SF') ? 'block' : 'none';
+}
+
 async function loadReports() {
   const data = await dbGet('daily_reports');
   if (Array.isArray(data)) reports = data;
-  renderReports();
+  else if (data && typeof datatd === 'object') reports = Object.values(data);
+>
+  renderReports     ();
 }
 
-function readFileAsDataURL(file) {
+function readFile <AsDataURL(file) {
   return new Promise(resolve => {
     if (!file) return resolve('');
     const r = new FileReader();
@@ -66,14 +101,19 @@ function readFileAsDataURL(file) {
 async function submitReport() {
   const name = document.getElementById('repName').value.trim();
   if (!name) return alert('請輸入步兵姓名');
+  const zone = document.getElementById('repZone').value;
+  const sfType = zone.startsWith('SF') ? document.getElementById('repSfType').value : '';
   const photo = await readFileAsDataURL(document.getElementById('repPhoto').files[0]);
   reports.unshift({
     date: document.getElementById('repDate').value,
     group: document.getElementById('repGroup').value,
     name,
-    area: document.getElementById('repArea').value,
-    count: Number(document.getElementById('repCount').value || 0),
+    zone,
+    sfType,
+    delivered: Number(document.getElementById('repCount').value || 0),
     t3: Number(document.getElementById('repT3').value || 0),
+    arrival: Number(document.getElementById('repArrival').value || 0),
+    abnormal: Number(document.getElementById('repAbnormal').value || 0),
     note: document.getElementById('repNote').value,
     photo
   });
@@ -89,10 +129,11 @@ function renderReports() {
   const tbody = document.getElementById('repTable');
   tbody.innerHTML = reports.map((r, i) => `
     <tr>
-      <td>${r.date}</td><td>${r.group}</td><td>${r.name}</td><td>${r.area}</td>
-      <td>${r.count}</td><td>${r.t3}</td>
-      <td>${r.photo ? `<img src="${r.photo}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;">` : '無'}</td>
-      <td>${r.note||''}</td>
+      <td>${r.date||''}</td><td>${r.group||''}</td><td>${r.name||''}</td>
+      <td>${r.zone||r.area||''}</td><td>${r.sfType||''}</td>
+      <td>${r.delivered ?? r.count ?? 0}</td><td>${r.t3 ?? 0}</td>
+      <td>${r.arrival ?? 0}</td><td>${r.abnormal ?? 0}</td>
+      <td>${r.photo ? `<img src="${r.photo}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;">` : '無'}</td>${r.note||''}</td>
       <td><button class="danger sm" onclick="delRep(${i})">刪</button></td>
     </tr>
   `).join('');
@@ -104,6 +145,7 @@ async function delRep(i) {
   renderReports();
 }
 
+loadZones();
 loadReports();
 </script>
 </body>
