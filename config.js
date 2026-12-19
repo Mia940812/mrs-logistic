@@ -1,4 +1,4 @@
-// config.js — 共用 Firebase、導航、同步狀態、統一靚 CSS
+// config.js — 共用 Firebase、導航、登入、同步狀態、統一靚 CSS
 const FIREBASE_DB_URL = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 
 let FIREBASE_ONLINE = null;
@@ -11,7 +11,6 @@ async function dbGet(path) {
     updateSyncBadge();
     return await res.json();
   } catch (e) {
-    console.warn('Firebase 讀取失敗，改用本機緩存:', e);
     FIREBASE_ONLINE = false;
     updateSyncBadge();
     const local = localStorage.getItem('kms_' + path);
@@ -32,7 +31,6 @@ async function dbSet(path, data) {
     updateSyncBadge();
     return true;
   } catch (e) {
-    console.warn('Firebase 寫入失敗，已暫存本機:', e);
     FIREBASE_ONLINE = false;
     updateSyncBadge();
     return false;
@@ -82,6 +80,68 @@ function updateSyncBadge() {
   }
 }
 
+// ===== 登入 =====
+function currentUser() {
+  const raw = localStorage.getItem('kms_login');
+  return raw ? JSON.parse(raw) : null;
+}
+
+async function loginCheck(username, password) {
+  const raw = await dbGet('accounts');
+  const list = normList(raw);
+  const acc = list.find(a =>
+    String(a.username || '').toLowerCase() === String(username || '').toLowerCase() &&
+    String(a.password || '') === String(password || '')
+  );
+  if (!acc) return null;
+  localStorage.setItem('kms_login', JSON.stringify(acc));
+  return acc;
+}
+
+function logout() {
+  localStorage.removeItem('kms_login');
+  location.reload();
+}
+
+function renderLoginScreen() {
+  const wrap = document.createElement('div');
+  wrap.id = 'loginScreen';
+  wrap.innerHTML = `
+    <div class="card" style="max-width:400px;margin:80px auto;text-align:center;">
+      <h2>KMS Logistics 登入</h2>
+      <p style="font-size:.85rem;color:#64748b;margin-bottom:14px;">請輸入帳號及密碼</p>
+      <input id="loginUser" placeholder="帳號（例如 mia / AA001）" style="margin-bottom:10px;">
+      <input id="loginPwd" type="password" placeholder="密碼" style="margin-bottom:14px;">
+      <button onclick="doLogin()" class="success" style="width:100%;">登入</button>
+      <div class="status-bar" id="loginMsg" style="color:#dc2626;"></div>
+    </div>
+  `;
+  document.body.innerHTML = '';
+  document.body.appendChild(wrap);
+}
+
+async function doLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPwd').value;
+  const msg = document.getElementById('loginMsg');
+  msg.textContent = '登入中…';
+  const acc = await loginCheck(u, p);
+  if (!acc) {
+    msg.textContent = '帳號或密碼錯誤';
+    return;
+  }
+  location.reload();
+}
+
+function requireLogin() {
+  const u = currentUser();
+  if (!u) {
+    renderLoginScreen();
+    return false;
+  }
+  return true;
+}
+
 function renderNav(active) {
   const links = [
     ['index.html', '主頁'],
@@ -93,6 +153,10 @@ function renderNav(active) {
     ['Claim.html', '開支報銷'],
     ['settlement-v5.html', '結算單']
   ];
+  const u = currentUser();
+  const userHtml = u
+    ? `<div class="user-chip">👤 ${u.displayName || u.username} <button class="secondary sm" onclick="logout()">登出</button></div>`
+    : '';
   return `<div class="topbar">
     <div class="brand">
       <div class="brand-logo">KMS</div>
@@ -104,7 +168,7 @@ function renderNav(active) {
     <div class="nav-links">` +
     links.map(([href, label]) =>
       `<a href="${href}" class="${href === active ? 'active' : ''}">${label}</a>`
-    ).join('') + `</div></div>`;
+    ).join('') + `</div>${userHtml}</div>`;
 }
 
 const COMMON_CSS = `
@@ -142,6 +206,7 @@ body{
 }
 .nav-links a:hover{background:rgba(255,255,255,.25);}
 .nav-links a.active{background:#fff;color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.12);}
+.user-chip{display:flex;align-items:center;gap:8px;font-size:.8rem;background:rgba(255,255,255,.15);padding:6px 10px;border-radius:999px;}
 .container{max-width:1240px;margin:20px auto;padding:0 14px 50px;}
 .card{
   background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
