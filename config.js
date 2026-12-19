@@ -1,4 +1,4 @@
-// config.js — 共用 Firebase、導航、登入、同步狀態、統一靚 CSS
+// config.js — 共用 Firebase、導航、自動登入、同步狀態、統一靚 CSS
 const FIREBASE_DB_URL = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 
 let FIREBASE_ONLINE = null;
@@ -80,7 +80,6 @@ function updateSyncBadge() {
   }
 }
 
-// ===== 登入 =====
 function currentUser() {
   const raw = localStorage.getItem('kms_login');
   return raw ? JSON.parse(raw) : null;
@@ -131,15 +130,6 @@ async function doLogin() {
     return;
   }
   location.reload();
-}
-
-function requireLogin() {
-  const u = currentUser();
-  if (!u) {
-    renderLoginScreen();
-    return false;
-  }
-  return true;
 }
 
 function renderNav(active) {
