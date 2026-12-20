@@ -1,7 +1,6 @@
-// config.js — KMS Logistics 升級核心：安全合併儲存、備份、審計、導航
+// config.js — KMS Logistics 全站核心（Firebase、安全儲存、導航、審計、備份、員工恢復）
 const FIREBASE_DB_URL = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 let FIREBASE_ONLINE = null;
-let LAST_BACKUP_KEY = 'kms_last_backup';
 
 async function dbGet(path) {
   try {
@@ -50,6 +49,18 @@ async function dbUpdate(path, data) {
   }
 }
 
+async function dbDelete(path) {
+  try {
+    const res = await fetch(`${FIREBASE_DB_URL}/${path}.json`, { method: 'DELETE' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    FIREBASE_ONLINE = true; updateSyncBadge();
+    return true;
+  } catch (e) {
+    FIREBASE_ONLINE = false; updateSyncBadge();
+    return false;
+  }
+}
+
 function normList(raw) {
   if (!raw) return [];
   if (Array.isArray(raw)) return raw.filter(Boolean);
@@ -60,11 +71,6 @@ function normList(raw) {
 function normObj(raw) {
   if (!raw || typeof raw !== 'object') return {};
   return raw;
-}
-
-function safeParse(raw) {
-  try { return typeof raw === 'string' ? JSON.parse(raw) : raw; }
-  catch { return null; }
 }
 
 function updateSyncBadge() {
@@ -92,7 +98,6 @@ function toast(msg, ok = true) {
   t._timer = setTimeout(() => t.className = '', 2600);
 }
 
-// ===== 安全員工儲存：合併，不覆蓋現有 =====
 function staffToMap(raw) {
   const map = {};
   normList(raw).forEach((s, idx) => {
@@ -103,53 +108,6 @@ function staffToMap(raw) {
   return map;
 }
 
-async function safeSaveStaff(localList) {
-  const remoteRaw = await dbGet('staff');
-  const remoteMap = staffToMap(remoteRaw);
-  const localMap = staffToMap(localList);
-
-  // 如果遠端有資料、本地異常少，阻止覆蓋
-  const remoteCount = Object.keys(remoteMap).length;
-  const localCount = Object.keys(localMap).length;
-  if (remoteCount > 3 && localCount === 0) {
-    toast('⚠️ 已阻止覆蓋：本地名單為空，遠端仍有 ' + remoteCount + ' 人', false);
-    return false;
-  }
-
-  const merged = { ...remoteMap };
-  Object.keys(localMap).forEach(id => {
-    const old = merged[id] || {};
-    const cur = localMap[id];
-    const clean = {};
-    Object.keys(cur).forEach(k => {
-      if (cur[k] !== undefined && cur[k] !== null) clean[k] = cur[k];
-    });
-    merged[id] = { ...old, ...clean, id };
-  });
-
-  const ok = await dbSet('staff', merged);
-  if (ok) {
-    localStorage.setItem('kms_staff', JSON.stringify(merged));
-    auditLog('每日排更', '安全儲存員工名單（共 ' + Object.keys(merged).length + ' 人）');
-  }
-  return ok;
-}
-
-function mergeStaffPreserve(remoteRaw, localList) {
-  const merged = staffToMap(remoteRaw);
-  normList(localList).forEach((s, idx) => {
-    const id = s.id || ('staff_' + idx);
-    const old = merged[id] || {};
-    const filled = { ...s };
-    Object.keys(filled).forEach(k => {
-      if (filled[k] === '' || filled[k] === undefined) delete filled[k];
-    });
-    merged[id] = { ...old, ...filled, id };
-  });
-  return Object.values(merged);
-}
-
-// ===== 審計日誌 =====
 async function auditLog(module, action) {
   try {
     const u = JSON.parse(localStorage.getItem('kms_login') || '{}');
@@ -168,20 +126,16 @@ async function auditLog(module, action) {
   } catch (e) {}
 }
 
-// ===== 備份 =====
 async function downloadFullBackup() {
-  toast('正在整理備份…');
-  const paths = ['accounts','staff','roster','report','progress','dailyReports','courierReports','claimRecords','workOps','settlementSlips','auditLogs'];
+  toast('正在整理完整備份…');
+  const paths = ['accounts','staff','roster','report','progress','dailyReports','courierReports','claimRecords','workOps','settlementSlips','payrollRecords','new_hires','auditLogs'];
   const backup = { exportedAt: new Date().toISOString(), db: FIREBASE_DB_URL, data: {} };
-  for (const p of paths) {
-    backup.data[p] = await dbGet(p);
-  }
+  for (const p of paths) backup.data[p] = await dbGet(p);
   const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob);
   link.download = `KMS_Backup_${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.json`;
   link.click();
-  localStorage.setItem(LAST_BACKUP_KEY, new Date().toISOString());
   toast('✅ 已下載完整備份 JSON');
 }
 
@@ -210,7 +164,7 @@ function renderNav(active) {
     ).join('') + `</div></div>`;
 }
 
-// ===== 原有員工恢復資料（參考你 Firebase 匯出及 auditLogs 重建） =====
+// 原有員工恢復資料（參考你 Firebase 匯出及 auditLogs 重建）
 const RECOVERY_STAFF = [
   { id:'w1', name:'Wong King Hung David 黃景鴻(組長A)', ename:'Wong King Hung David', cname:'黃景鴻(組長A)', group:'AA組', area:'PDD-東區', phone:'92066435', acctNo:'92066435', hkid:'Y144615(9)', idNo:'Y144615(9)', payCycle:'星期糧', payoutMethod:'FPS', type:'FT', roleType:'步兵', remark:'FPS:92066435 開荒牛牛.', note:'開荒牛牛' },
   { id:'w2', name:'Hui Chun Wa 許俊華(組長B)', ename:'Hui Chun Wa', cname:'許俊華(組長B)', group:'BB組', area:'PDD-東區', phone:'54270091', acctNo:'54270091', hkid:'Y261735(6)', idNo:'Y261735(6)', payCycle:'星期糧', payoutMethod:'FPS', type:'FT', roleType:'步兵', remark:'FPS:54270091', note:'大隻oppa' },
@@ -252,7 +206,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Micr
 .nav-links a{color:#e0e7ff;text-decoration:none;font-size:.82rem;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.12);transition:all .15s;font-weight:600;}
 .nav-links a:hover{background:rgba(255,255,255,.25);}
 .nav-links a.active{background:#fff;color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.12);}
-.container{max-width:1240px;margin:20px auto;padding:0 14px 50px;}
+.container{max-width:1240px;margin:20px auto;padding:0 14px 60px;}
 .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:18px;box-shadow:var(--shadow);}
 .card h2{margin:0 0 14px;font-size:1.05rem;color:var(--primary);font-weight:800;border-bottom:2px solid var(--primary-soft);padding-bottom:10px;}
 .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;}
