@@ -3,24 +3,63 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>10日更表及出糧紀錄 | KMS Logistics</title>
+<title>10日更表矩陣 | KMS Logistics</title>
 <style>
-.container{max-width:1400px;}
+.container{max-width:1420px;}
 .toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
-.day-card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:14px;box-shadow:0 2px 10px rgba(15,23,42,.04);}
-.day-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:8px;margin-bottom:8px;border-bottom:2px solid #eff6ff;}
-.day-title{font-weight:900;color:#1e3a8a;font-size:.96rem;}
-.day-title .wd{font-size:.76rem;color:#64748b;font-weight:700;margin-left:6px;}
-.day-actions{display:flex;gap:6px;flex-wrap:wrap;}
-.day-table{width:100%;border-collapse:collapse;font-size:.82rem;}
-.day-table th{background:#f1f5f9;color:#1e3a8a;font-weight:800;padding:6px 5px;border-bottom:2px solid #cbd5e1;white-space:nowrap;text-align:left;}
-.day-table td{border-bottom:1px solid #e2e8f0;padding:5px 4px;vertical-align:middle;}
-.day-table input,.day-table select{padding:5px 6px;font-size:.8rem;border-radius:6px;}
-.seq-select{font-weight:800;color:#1e3a8a;background:#eff6ff;border-color:#93c5fd;min-width:76px;}
-.print-title{display:none;padding:8px 4px 14px;border-bottom:2px solid #1e3a8a;margin-bottom:12px;}
-.print-title h2{margin:0;color:#1e3a8a;font-size:1.2rem;border:none;padding:0;}
-.print-title .sub{font-size:.82rem;color:#64748b;margin-top:4px;}
 .warn-box{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:.84rem;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+
+/* ===== 矩陣更表 (InShift 風格) ===== */
+.matrix-sheet{background:#fff;padding:18px 18px 22px;border:1px solid #cbd5e1;border-radius:10px;overflow-x:auto;}
+.matrix-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:12px;flex-wrap:wrap;}
+.matrix-title{text-align:center;flex:1;}
+.matrix-title h2{margin:0;font-size:1.15rem;color:#0f172a;border:none;padding:0;font-weight:900;}
+.matrix-title .range{font-size:.95rem;font-weight:800;color:#0f172a;margin-top:2px;}
+.matrix-printed{font-size:.72rem;color:#475569;white-space:nowrap;text-align:right;}
+.matrix-table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:700px;}
+.matrix-table th,.matrix-table td{border:1px solid #334155;text-align:center;padding:4px 2px;vertical-align:middle;}
+.matrix-table th{background:#fff;color:#0f172a;font-weight:800;font-size:.78rem;}
+.matrix-table th.col-emp{width:120px;}
+.matrix-table th.col-pos{width:64px;}
+.matrix-table th.col-day{width:54px;padding:2px 1px;}
+.matrix-table td.emp-cell{font-weight:800;font-size:.82rem;text-align:left;padding-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.matrix-table td.pos-cell{font-size:.76rem;color:#334155;font-weight:700;}
+.matrix-table td.day-cell{cursor:pointer;height:30px;padding:1px;transition:outline .1s;}
+.matrix-table td.day-cell:hover{outline:2px solid #2563eb;outline-offset:-2px;}
+.day-head-wd{font-size:.68rem;color:#334155;line-height:1.1;}
+.day-head-num{font-size:.8rem;font-weight:800;line-height:1.1;}
+.sun-sat .day-head-wd,.sun-sat .day-head-num{color:#dc2626;}
+.cell-chip{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:3px;padding:2px 1px;font-size:.7rem;font-weight:800;line-height:1.15;min-height:26px;color:#fff;}
+.cell-chip + .cell-chip{margin-top:2px;}
+.cell-WD{background:#3b82f6;}
+.cell-AM{background:#06b6d4;}
+.cell-PM{background:#22c55e;}
+.cell-OFF{background:#7c6ee6;}
+.cell-SF{background:#f97316;}
+.cell-SL{background:#ef4444;}
+.cell-CUSTOM{background:#64748b;}
+.chip-sub{font-size:.6rem;font-weight:700;opacity:.95;}
+
+/* 匯出圖片模式 */
+.export-mode .matrix-sheet{overflow:visible!important;border:none;padding:10px 12px;box-shadow:none;}
+.export-mode .no-print{display:none!important;}
+.export-mode .matrix-table{min-width:0;width:100%;}
+.export-mode .matrix-table td.day-cell:hover{outline:none;}
+
+/* ===== 彈出編輯格仔 ===== */
+.modal-backdrop{position:fixed;inset:0;z-index:2100;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:14px;}
+.modal-card{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:90vh;overflow-y:auto;padding:18px 18px 16px;box-shadow:0 20px 50px rgba(0,0,0,.35);}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;}
+.modal-title{font-size:1.05rem;font-weight:900;color:#1e3a8a;}
+.modal-sub{font-size:.8rem;color:#64748b;margin-top:2px;}
+.modal-entry{border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#f8fafc;}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;}
+.modal-grid .full{grid-column:1/-1;}
+.modal-grid label{font-size:.72rem;font-weight:700;color:#64748b;margin-bottom:3px;}
+.modal-grid select,.modal-grid input{padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:.82rem;background:#fff;width:100%;}
+.modal-entry-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:.78rem;font-weight:800;color:#1e3a8a;}
+
+/* 出糧卡片 / 新人 */
 .pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:16px;}
 .pay-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px;}
 .pay-card .name{font-weight:900;color:#1e3a8a;font-size:.96rem;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;}
@@ -29,17 +68,25 @@
 .pay-card select,.pay-card input{padding:5px 7px;font-size:.8rem;border:1px solid #cbd5e1;border-radius:6px;width:auto;max-width:150px;}
 .quick-pay-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px;margin-bottom:16px;}
 .quick-pay-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;}
-.export-mode select,.export-mode input{border:none!important;background:transparent!important;appearance:none;-webkit-appearance:none;box-shadow:none!important;padding:2px 3px!important;font-weight:700;color:#0f172a;}
-.export-mode .table-wrap{overflow:visible!important;border:none!important;}
-.export-mode .day-actions,.export-mode .no-print{display:none!important;}
-.export-mode .day-card{break-inside:avoid;box-shadow:none;border:1px solid #cbd5e1;}
+
+@media (max-width:600px){
+  .matrix-sheet{padding:10px 6px;}
+  .matrix-table{min-width:620px;}
+  .matrix-table th.col-emp{width:96px;}
+  .matrix-table th.col-pos{width:48px;}
+  .matrix-table th.col-day{width:46px;}
+  .matrix-table td.emp-cell{font-size:.74rem;padding-left:4px;}
+  .matrix-table td.pos-cell{font-size:.68rem;}
+  .cell-chip{font-size:.64rem;min-height:24px;}
+  .modal-grid{grid-template-columns:1fr;}
+}
 @media print{
-  .topbar,.no-print,#syncBadge,#kmsToast{display:none!important;}
+  .topbar,.no-print,#syncBadge,#kmsToast,#loginOverlay,.modal-backdrop{display:none!important;}
   .container{max-width:none;padding:0;margin:0;}
   .card{box-shadow:none;border:none;padding:0;}
-  .day-card{break-inside:avoid;page-break-inside:avoid;box-shadow:none;border:1px solid #94a3b8;}
-  .day-table input,.day-table select{border:none!important;appearance:none;background:transparent!important;}
-  .print-title{display:block;}
+  .matrix-sheet{border:none;overflow:visible;padding:0;}
+  .matrix-table{min-width:0;}
+  .matrix-table th,.matrix-table td{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 }
 </style>
 <script src="config.js"></script>
@@ -49,27 +96,23 @@
 <div id="navMount"></div>
 <div class="container">
   <div class="card no-print">
-    <h2>角色 / 10日更表日期範圍 / 同步</h2>
+    <h2>10日更表設定 / 同步</h2>
     <div class="grid-3">
       <div>
-        <label>選擇帳號</label>
-        <select id="userRole" onchange="renderAll()">
-          <option value="boss|mia">Mia 專屬管理員 (boss)</option>
-          <option value="leader|AA001">黃景鴻 A組長 (leader)</option>
-          <option value="leader|BB001">許俊華 B組長 (leader)</option>
-        </select>
-      </div>
-      <div>
         <label>10日更表開始日期（自動出連續10日）</label>
-        <input type="date" id="rosterStartDate" onchange="renderAll()">
+        <input type="date" id="rosterStartDate" onchange="renderMatrix()">
       </div>
       <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
-        <button type="button" onclick="saveAll()" class="success">同步至雲端</button>
-        <button type="button" onclick="exportTenDayImage()" class="success">匯出10日更表圖片</button>
+        <button type="button" onclick="saveAll()" class="success">同步至 Firebase</button>
+        <button type="button" onclick="exportMatrixImage()" class="success">匯出10日更表圖片</button>
         <button type="button" onclick="window.print()" class="secondary">列印</button>
       </div>
+      <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="warning sm" onclick="copyFirstDayToRest()">第1日複製到餘下9日</button>
+        <button type="button" class="sm" onclick="addTempStaff()">+ 新增臨時步兵</button>
+      </div>
     </div>
-    <div class="status-bar" id="syncStatus">就緒 — 改完自動安全儲存（只更新改過嘅日期，唔會覆蓋其他資料）。</div>
+    <div class="status-bar" id="syncStatus">就緒 — 撳格仔即可編輯；改完會自動安全儲存（只更新該日期，唔會覆蓋 staff）。</div>
   </div>
 
   <div id="staffWarn" class="warn-box hidden no-print">
@@ -78,63 +121,29 @@
   </div>
 
   <div class="tabs no-print">
-    <button type="button" id="btn-roster" class="tab-btn active" onclick="switchTab('tab-roster', this)">10日排更</button>
+    <button type="button" id="btn-roster" class="tab-btn active" onclick="switchTab('tab-roster', this)">10日更表（矩陣）</button>
     <button type="button" id="btn-staff" class="tab-btn" onclick="switchTab('tab-staff', this)">人員及出糧紀錄</button>
     <button type="button" id="btn-newhire" class="tab-btn" onclick="switchTab('tab-newhire', this)">新人資料模組</button>
   </div>
 
+  <!-- 10日矩陣更表 -->
   <div id="tab-roster" class="card">
-    <div class="toolbar no-print">
-      <h2 style="margin:0;border:none;padding:0;">10日更表排班（步兵下拉選擇）</h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="warning sm" onclick="sortAllDays()">一鍵整理10日順序</button>
-        <button type="button" class="sm" onclick="copyFirstDayToRest()">第1日複製到餘下9日</button>
-        <button type="button" class="sm" onclick="fillEmptyDaysFromStaff()">空更表帶入員工名單</button>
-        <button type="button" class="sm" onclick="addDayRow(0)">+ 第1日新增步兵</button>
-      </div>
-    </div>
-
-    <div class="grid-3 no-print" style="margin-bottom:12px;">
-      <div>
-        <label>篩選組別</label>
-        <select id="filterGroup" onchange="renderTenDays()">
-          <option value="ALL">全部組別</option>
-          <option value="AA組">AA組</option>
-          <option value="BB組">BB組</option>
-          <option value="CC組">CC組</option>
-          <option value="休假區">休假區</option>
-        </select>
-      </div>
-      <div>
-        <label>篩選車線</label>
-        <select id="filterTruck" onchange="renderTenDays()">
-          <option value="ALL">全部車線</option>
-          <option value="第一車">第一車</option>
-          <option value="第二車">第二車</option>
-          <option value="第三車">第三車</option>
-          <option value="第四車">第四車</option>
-          <option value="第五車">第五車</option>
-          <option value="機動/支援">機動/支援</option>
-          <option value="休假">休假</option>
-        </select>
-      </div>
-      <div>
-        <label>圍欄管理</label>
-        <div style="font-size:.78rem;color:#475569;background:#f1f5f9;padding:8px 10px;border-radius:8px;border-left:3px solid #3b82f6;">
-          圍欄會合併你本身 Firebase / 本機舊圍欄；揀「自訂圍欄」可輸入新圍欄。
+    <div id="rosterMatrixSheet">
+      <div class="matrix-head">
+        <div style="min-width:40px;"></div>
+        <div class="matrix-title">
+          <h2>更表：KMS Team</h2>
+          <div class="range" id="matrixDateRange"></div>
         </div>
+        <div class="matrix-printed" id="matrixPrintedAt"></div>
       </div>
-    </div>
-
-    <div id="tenDaySheet">
-      <div class="print-title">
-        <h2>Ming Yeung Logistics Company Limited — 10日更表</h2>
-        <div class="sub" id="printDateRange"></div>
+      <div class="matrix-sheet">
+        <table class="matrix-table" id="matrixTable"></table>
       </div>
-      <div id="tenDaysWrap"></div>
     </div>
   </div>
 
+  <!-- 人員及出糧紀錄 -->
   <div id="tab-staff" class="card hidden">
     <div class="toolbar">
       <h2 style="margin:0;border:none;padding:0;">人員及出糧紀錄</h2>
@@ -160,14 +169,13 @@
     <h2 style="margin-top:18px;">最近已出糧紀錄</h2>
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr><th>日期</th><th>員工</th><th>金額(HK$)</th><th>方式</th><th>備註</th><th class="no-print">操作</th></tr>
-        </thead>
+        <thead><tr><th>日期</th><th>員工</th><th>金額(HK$)</th><th>方式</th><th>備註</th><th class="no-print">操作</th></tr></thead>
         <tbody id="payHistoryBody"></tbody>
       </table>
     </div>
   </div>
 
+  <!-- 新人快速登記 -->
   <div id="tab-newhire" class="card hidden">
     <h2>新人快速登記</h2>
     <p style="font-size:.82rem;color:#64748b;margin-bottom:10px;">詳細入職資料（年齡、住邊、經驗、可到職日期）請去 <a href="new-hire.html" style="color:#1e3a8a;font-weight:700;">新人資料專頁</a> 填寫。這裡可快速加入。</p>
@@ -189,8 +197,30 @@
   </div>
 </div>
 
+<!-- 編輯格仔彈窗 -->
+<div id="cellModal" class="modal-backdrop hidden no-print">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div>
+        <div class="modal-title" id="modalTitle">編輯更表</div>
+        <div class="modal-sub" id="modalSub"></div>
+      </div>
+      <button class="secondary sm" onclick="closeCellModal()">✕</button>
+    </div>
+    <div id="modalEntriesWrap"></div>
+    <div style="display:flex;gap:8px;justify-content:space-between;margin-top:10px;flex-wrap:wrap;">
+      <button class="secondary sm" onclick="addModalEntry()">+ 同日新增第二個區域</button>
+      <div style="display:flex;gap:8px;">
+        <button class="secondary sm" onclick="closeCellModal()">取消</button>
+        <button class="success sm" onclick="saveModalEntries()">儲存此格</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 document.getElementById('navMount').innerHTML = renderNav('roster.html');
+
 const today = new Date().toISOString().slice(0,10);
 document.getElementById('rosterStartDate').value = today;
 document.getElementById('qpDate').value = today;
@@ -199,35 +229,59 @@ const TRUCK_OPTIONS = ['第一車','第二車','第三車','第四車','第五�
 const GROUP_OPTIONS = ['AA組','BB組','CC組','休假區'];
 const ROLE_OPTIONS = ['主步兵','跟車','派件','收件','智能櫃','清尾/支援','帶場/組長','實習/新人','休假'];
 const DEFAULT_FENCES = [
-  'PDD-東區','SF-柴灣','03F 東旭苑','06F 東濤苑','64F 愛東村',
+  'PDD-東區','PDD-TST','SF-康怡','SF-柴灣','03F 東旭苑','06F 東濤苑','64F 愛東村',
   '15F 明華A-E','16F 明華 1-2','17F 香島','75F 阿公岩','68F 東大街',
   '69F 峻峰花園','70F 南安街','72F 型薈','46F 康翠台','73F 樂翠台',
   '30F 新翠花園','39F 柴工','27F 興華2','29F 山翠苑','28F 興民邨'
 ];
-const SHIFT_OPTIONS = ['WD','AM','PM','自訂','Off','SL','NL'];
+
+const SHIFT_EDIT_OPTIONS = [
+  {v:'', label:'空白（未排）'},
+  {v:'WD', label:'全日 WD'},
+  {v:'AM', label:'上午 AM'},
+  {v:'PM', label:'下午 PM'},
+  {v:'OFF', label:'OFF'},
+  {v:'SF', label:'SF'},
+  {v:'SL', label:'SL（病假）'},
+  {v:'NL', label:'NL（無薪假）'},
+  {v:'自訂', label:'自訂時間'}
+];
+
+const SHIFT_LABELS = {
+  'WD':'全日WD','AM':'上午AM','PM':'下午PM','OFF':'OFF','Off':'OFF',
+  'SF':'SF','SL':'SL','NL':'NL','自訂':'自訂'
+};
+
+const WEEK_ZH = ['日','一','二','三','四','五','六'];
 
 let state = { fences: [...DEFAULT_FENCES], staff: [], roster: {}, newHires: [] };
-let currentDates = [];
 let payRecords = [];
+let currentDates = [];
+let modalEmp = '', modalDate = '', modalEntries = [];
 let saveTimer = null;
 
-function addDays(dateStr, n) {
-  const d = new Date(dateStr + 'T00:00:00');
+function escAttr(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function deepClone(o){ return JSON.parse(JSON.stringify(o)); }
+
+function addDays(ds, n) {
+  const d = new Date(ds + 'T00:00:00');
   d.setDate(d.getDate() + n);
   return d.toISOString().slice(0,10);
 }
-function weekdayZh(dateStr) {
-  const d = new Date(dateStr + 'T00:00:00');
-  return '星期' + ['日','一','二','三','四','五','六'][d.getDay()];
+function dateObj(ds){ return new Date(ds + 'T00:00:00'); }
+function fmtDateZh(ds) {
+  const d = dateObj(ds);
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`;
+}
+function fmtDateZhWd(ds) {
+  const d = dateObj(ds);
+  return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（星期${WEEK_ZH[d.getDay()]}）`;
 }
 function getTenDates() {
   const start = document.getElementById('rosterStartDate').value || today;
   return Array.from({ length: 10 }, (_, i) => addDays(start, i));
 }
-function scheduleSave() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => saveAll(true), 600);
-}
+
 function collectExistingFences() {
   const set = new Set(DEFAULT_FENCES);
   (state.staff || []).forEach(s => { if (s && s.area) set.add(s.area); });
@@ -237,17 +291,12 @@ function collectExistingFences() {
   state.fences = Array.from(set);
   return state.fences;
 }
-async function loadAccounts() {
-  const raw = await dbGet('accounts');
-  const list = normList(raw).filter(a => a && a.username !== 'CC001');
-  const sel = document.getElementById('userRole');
-  if (!sel || !list.length) return;
-  const cur = sel.value;
-  sel.innerHTML = list.map(a =>
-    `<option value="${a.role}|${a.username}">${a.displayName || a.username} (${a.role})</option>`
-  ).join('');
-  if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => saveAll(true), 700);
 }
+
 async function loadAll() {
   const [staffRaw, rosterRaw, nhRaw, payRaw] = await Promise.all([
     dbGet('staff'), dbGet('roster'), dbGet('new_hires'), dbGet('payrollRecords')
@@ -257,10 +306,10 @@ async function loadAll() {
   state.newHires = normList(nhRaw);
   payRecords = normList(payRaw);
   collectExistingFences();
-  await loadAccounts();
   checkStaffWarning();
   renderAll();
 }
+
 function checkStaffWarning() {
   const box = document.getElementById('staffWarn');
   const txt = document.getElementById('staffWarnText');
@@ -269,46 +318,348 @@ function checkStaffWarning() {
     txt.textContent = `⚠️ 偵測到 staff 只有 ${state.staff.length} 人，可能之前被覆蓋。請先恢復原有員工名單。`;
   } else box.classList.add('hidden');
 }
+
 async function saveAll(silent) {
-  collectExistingFences();
+  // 只安全 PATCH 有更表內容嘅日期，唔會覆蓋 staff
   const payload = {};
-  currentDates.forEach(d => { if (Array.isArray(state.roster[d])) payload[d] = state.roster[d]; });
+  currentDates.forEach(d => {
+    if (Array.isArray(state.roster[d])) payload[d] = state.roster[d];
+  });
+  if (!Object.keys(payload).length) return;
   const ok = await dbUpdate('roster', payload);
-  if (!silent) auditLog('每日排更', `同步10日更表 (${currentDates[0]} 至 ${currentDates[9]})`);
+  if (!silent && typeof auditLog === 'function') {
+    auditLog('每日排更', `同步10日更表 ${currentDates[0]} 至 ${currentDates[9]}`);
+  }
   document.getElementById('syncStatus').textContent = ok
     ? (silent ? '已自動同步 (' : '已同步至 Firebase (') + new Date().toLocaleTimeString() + ')'
     : '已暫存本機（Firebase 未連線）';
 }
+
 function switchTab(id, btn) {
   document.querySelectorAll('#tab-roster, #tab-staff, #tab-newhire').forEach(el => el.classList.add('hidden'));
-  const target = document.getElementById(id);
-  if (target) target.classList.remove('hidden');
+  const t = document.getElementById(id);
+  if (t) t.classList.remove('hidden');
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
   renderAll();
 }
+
 function renderAll() {
   collectExistingFences();
   currentDates = getTenDates();
-  document.getElementById('printDateRange').textContent = `日期範圍：${currentDates[0]} 至 ${currentDates[9]}（共10日）`;
-  renderTenDays();
+  renderMatrix();
   renderStaffCards();
   renderQuickPayStaffSelect();
   renderPayHistory();
   renderNewHires();
 }
-function initDayIfMissing(date) {
-  if (!Array.isArray(state.roster[date])) state.roster[date] = [];
-  return state.roster[date];
+
+// ===== 矩陣員工清單 =====
+function getMatrixEmployees() {
+  const map = new Map();
+  state.staff.forEach(s => {
+    const n = (s.name || s.cname || '').trim();
+    if (!n) return;
+    map.set(n, {
+      name: n,
+      group: s.group || 'AA組',
+      roleType: s.roleType || '步兵',
+      remark: s.remark || '',
+      cname: s.cname || ''
+    });
+  });
+  currentDates.forEach(d => {
+    (state.roster[d] || []).forEach(r => {
+      const n = (r.name || '').trim();
+      if (!n) return;
+      if (!map.has(n)) map.set(n, { name: n, group: r.group || 'AA組', roleType: '步兵', remark: '', cname: '' });
+    });
+  });
+  return Array.from(map.values());
 }
-function defaultRowFromStaff(s, idx) {
-  return {
-    order: idx + 1, truck: '第一車', group: s.group || 'AA組',
-    name: s.name || s.cname || '', role: '派件',
-    area: s.area || state.fences[0] || DEFAULT_FENCES[0],
+
+function empPosition(emp) {
+  const nm = (emp.name || '') + ' ' + (emp.cname || '');
+  if (nm.includes('組長')) return '組長';
+  if ((emp.remark || '').includes('新人')) return '新人步兵';
+  if (emp.roleType === '車手') return '車手';
+  if (emp.roleType === '替更') return '替更';
+  return '步兵';
+}
+
+function shiftClass(shift) {
+  const s = String(shift || '').toUpperCase();
+  if (s === 'WD') return 'WD';
+  if (s === 'AM') return 'AM';
+  if (s === 'PM') return 'PM';
+  if (s === 'OFF') return 'OFF';
+  if (s === 'SF') return 'SF';
+  if (s === 'SL' || s === 'NL') return 'SL';
+  return 'CUSTOM';
+}
+function shiftLabel(shift) {
+  return SHIFT_LABELS[shift] || (shift ? String(shift).toUpperCase() : '');
+}
+
+function renderCellHtml(empName, date) {
+  const list = (state.roster[date] || []).filter(r => (r.name || '').trim() === empName);
+  if (!list.length) return '';
+  return list.map(r => {
+    let sh = (r.shift === undefined || r.shift === null) ? '' : String(r.shift);
+    if (sh === 'Off') sh = 'OFF';
+    if (!sh) {
+      if (r.role || r.area) {
+        return `<div class="cell-chip cell-CUSTOM"><div class="chip-main">${escAttr((r.area||r.role||'').slice(0,5))}</div></div>`;
+      }
+      return '';
+    }
+    const cls = shiftClass(sh);
+    const label = shiftLabel(sh);
+    const multi = list.length > 1;
+    let sub = '';
+    if (multi && r.area) {
+      sub = `<div class="chip-sub">${escAttr(r.area.replace('PDD-','').replace('SF-','SF ').slice(0,6))}</div>`;
+    }
+    return `<div class="cell-chip cell-${cls}"><div class="chip-main">${escAttr(label)}</div>${sub}</div>`;
+  }).join('');
+}
+
+function renderMatrix() {
+  currentDates = getTenDates();
+  const rangeEl = document.getElementById('matrixDateRange');
+  rangeEl.textContent = `${fmtDateZhWd(currentDates[0])} - ${fmtDateZhWd(currentDates[9])}`;
+  const now = new Date();
+  const pad = n => String(n).padStart(2,'0');
+  document.getElementById('matrixPrintedAt').innerHTML =
+    `列印日期：${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+
+  const emps = getMatrixEmployees();
+  let html = `<thead><tr>
+    <th class="col-emp">員工</th>
+    <th class="col-pos">職位</th>`;
+  currentDates.forEach(ds => {
+    const d = dateObj(ds);
+    const wd = WEEK_ZH[d.getDay()];
+    const isSunSat = d.getDay() === 0 || d.getDay() === 6;
+    html += `<th class="col-day ${isSunSat ? 'sun-sat' : ''}">
+      <div class="day-head-wd">${wd}</div>
+      <div class="day-head-num">${d.getDate()}</div>
+    </th>`;
+  });
+  html += `</tr></thead><tbody>`;
+
+  emps.forEach(emp => {
+    html += `<tr>
+      <td class="emp-cell" title="${escAttr(emp.name)}">${escAttr(emp.name)}</td>
+      <td class="pos-cell">${escAttr(empPosition(emp))}</td>`;
+    currentDates.forEach(ds => {
+      const cellHtml = renderCellHtml(emp.name, ds);
+      html += `<td class="day-cell" onclick="openCell(this)" data-date="${ds}" data-name="${escAttr(emp.name)}">${cellHtml}</td>`;
+    });
+    html += `</tr>`;
+  });
+
+  if (!emps.length) {
+    html += `<tr><td colspan="12" style="padding:16px;color:#64748b;">未有員工資料，請先恢復員工名單或新增員工。</td></tr>`;
+  }
+  html += `</tbody>`;
+  document.getElementById('matrixTable').innerHTML = html;
+}
+
+// ===== 彈窗編輯格仔 =====
+function openCell(td) {
+  const date = td.dataset.date;
+  const empName = td.dataset.name;
+  modalEmp = empName;
+  modalDate = date;
+  const list = Array.isArray(state.roster[date]) ? state.roster[date] : [];
+  const existing = list.filter(r => (r.name || '').trim() === empName);
+  modalEntries = existing.length ? deepClone(existing) : [{
+    order: 1, truck: '第一車', group: 'AA組', name: empName,
+    role: '派件', area: state.fences[0] || 'PDD-東區',
     shift: 'WD', customTime: '', remark: ''
-  };
+  }];
+
+  document.getElementById('modalTitle').textContent = `編輯：${empName}`;
+  document.getElementById('modalSub').textContent = `${fmtDateZhWd(date)}`;
+  renderModalEntries();
+  document.getElementById('cellModal').classList.remove('hidden');
 }
+
+function closeCellModal() {
+  document.getElementById('cellModal').classList.add('hidden');
+}
+
+function renderModalEntries() {
+  const wrap = document.getElementById('modalEntriesWrap');
+  const fences = collectExistingFences();
+  wrap.innerHTML = modalEntries.map((e, idx) => {
+    const shiftVal = (e.shift === 'Off') ? 'OFF' : (e.shift ?? 'WD');
+    const shiftOpts = SHIFT_EDIT_OPTIONS.map(o => `<option value="${o.v}" ${String(shiftVal)===o.v?'selected':''}>${o.label}</option>`).join('');
+    const truckOpts = TRUCK_OPTIONS.map(x => `<option ${e.truck===x?'selected':''}>${x}</option>`).join('');
+    const groupOpts = GROUP_OPTIONS.map(x => `<option ${e.group===x?'selected':''}>${x}</option>`).join('');
+    const roleOpts = ROLE_OPTIONS.map(x => `<option ${e.role===x?'selected':''}>${x}</option>`).join('');
+    const fenceOpts = fences.map(f => `<option ${e.area===f?'selected':''}>${f}</option>`).join('') +
+      `<option value="__CUSTOM__">+ 自訂圍欄...</option>`;
+
+    return `<div class="modal-entry">
+      <div class="modal-entry-head">
+        <span>項目 ${idx+1}${modalEntries.length>1 ? '（同日多區域）' : ''}</span>
+        ${modalEntries.length>1 ? `<button type="button" class="danger sm" onclick="removeModalEntry(${idx})">刪除此項目</button>` : ''}
+      </div>
+      <div class="modal-grid">
+        <div><label>狀態 / 班次</label>
+          <select onchange="modalEntries[${idx}].shift=this.value">${shiftOpts}</select>
+        </div>
+        <div><label>車線</label>
+          <select onchange="modalEntries[${idx}].truck=this.value">${truckOpts}</select>
+        </div>
+        <div><label>組別</label>
+          <select onchange="modalEntries[${idx}].group=this.value">${groupOpts}</select>
+        </div>
+        <div><label>分工</label>
+          <select onchange="modalEntries[${idx}].role=this.value">${roleOpts}</select>
+        </div>
+        <div class="full"><label>圍欄 / 區域</label>
+          <select onchange="onModalFenceChange(${idx}, this.value)">${fenceOpts}</select>
+        </div>
+        <div><label>自訂時間（自訂班次用）</label>
+          <input value="${escAttr(e.customTime||'')}" onchange="modalEntries[${idx}].customTime=this.value" placeholder="例如 09:00-18:00">
+        </div>
+        <div><label>備註</label>
+          <input value="${escAttr(e.remark||'')}" onchange="modalEntries[${idx}].remark=this.value" placeholder="備註">
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function onModalFenceChange(idx, val) {
+  if (val === '__CUSTOM__') {
+    const custom = prompt('輸入新圍欄／區域名稱：');
+    if (custom && custom.trim()) {
+      const name = custom.trim();
+      if (!state.fences.includes(name)) state.fences.push(name);
+      modalEntries[idx].area = name;
+    }
+    renderModalEntries();
+    return;
+  }
+  modalEntries[idx].area = val;
+}
+
+function addModalEntry() {
+  const base = modalEntries[0] || {};
+  modalEntries.push({
+    order: modalEntries.length + 1,
+    truck: base.truck || '第一車',
+    group: base.group || 'AA組',
+    name: modalEmp,
+    role: base.role || '派件',
+    area: 'PDD-東區',
+    shift: 'WD',
+    customTime: '',
+    remark: ''
+  });
+  renderModalEntries();
+}
+
+function removeModalEntry(idx) {
+  modalEntries.splice(idx, 1);
+  renderModalEntries();
+}
+
+async function saveModalEntries() {
+  const date = modalDate, empName = modalEmp;
+  const list = Array.isArray(state.roster[date]) ? state.roster[date] : [];
+  const others = list.filter(r => (r.name || '').trim() !== empName);
+  const cleaned = modalEntries.map((e, idx) => ({
+    order: idx + 1,
+    truck: e.truck || '第一車',
+    group: e.group || 'AA組',
+    name: empName,
+    role: e.role || '派件',
+    area: e.area || '',
+    shift: e.shift === undefined ? 'WD' : e.shift,
+    customTime: e.customTime || '',
+    remark: e.remark || ''
+  }));
+  state.roster[date] = others.concat(cleaned);
+  const ok = await dbUpdate('roster', { [date]: state.roster[date] });
+  if (typeof auditLog === 'function') auditLog('每日排更', `更新 ${date} ${empName} 更表`);
+  closeCellModal();
+  renderMatrix();
+  toast(ok ? '已儲存更表' : '已暫存本機');
+}
+
+// ===== 批次操作 =====
+async function copyFirstDayToRest() {
+  const srcDate = currentDates[0];
+  const srcList = Array.isArray(state.roster[srcDate]) ? state.roster[srcDate] : [];
+  if (!srcList.length) return alert('第1日未有排更，無法複製');
+  if (!confirm(`確定將 ${srcDate} 的更表複製到其餘 9 日？（會覆蓋其餘 9 日現有排更）`)) return;
+  const payload = {};
+  for (let i = 1; i < currentDates.length; i++) {
+    const d = currentDates[i];
+    state.roster[d] = deepClone(srcList);
+    payload[d] = state.roster[d];
+  }
+  const ok = await dbUpdate('roster', payload);
+  renderMatrix();
+  toast(ok ? '已複製到餘下9日' : '已暫存本機');
+}
+
+async function addTempStaff() {
+  const name = prompt('輸入臨時／新步兵姓名（會加入 staff 名單）：');
+  if (!name || !name.trim()) return;
+  const n = name.trim();
+  if (state.staff.find(s => (s.name||'').trim() === n)) return toast('員工已存在', false);
+  const id = 'w' + Date.now();
+  const item = {
+    id, name: n, group:'AA組', area:'PDD-東區', phone:'',
+    payCycle:'日薪', payoutMethod:'現金', roleType:'步兵', type:'FT', remark:'', note:''
+  };
+  state.staff.push(item);
+  await dbUpdate('staff/' + id, item);
+  checkStaffWarning();
+  renderAll();
+  toast('已新增步兵名單');
+}
+
+// ===== 匯出10日更表長圖 =====
+async function exportMatrixImage() {
+  const sheet = document.getElementById('rosterMatrixSheet');
+  const badge = document.getElementById('syncBadge');
+  sheet.classList.add('export-mode');
+  if (badge) badge.style.display = 'none';
+  try {
+    toast('正在生成10日更表圖片…');
+    await new Promise(r => setTimeout(r, 200));
+    const width = Math.max(sheet.scrollWidth, 900);
+    const canvas = await Promise.race([
+      html2canvas(sheet, {
+        backgroundColor: '#ffffff',
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        windowWidth: width,
+        width: sheet.scrollWidth
+      }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('截圖逾時，請再試')), 20000))
+    ]);
+    const link = document.createElement('a');
+    link.download = `更表_KMS_Team_${currentDates[0]}_至_${currentDates[9]}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch(e) {
+    alert('匯出圖片失敗：' + e.message);
+  } finally {
+    sheet.classList.remove('export-mode');
+    if (badge) badge.style.display = '';
+  }
+}
+
+// ===== 人員及出糧紀錄 =====
 function getStaffNames() {
   const names = [], seen = new Set();
   state.staff.forEach(s => {
@@ -317,193 +668,15 @@ function getStaffNames() {
   });
   return names;
 }
-function findStaffByName(name) {
-  const n = (name || '').trim();
-  return state.staff.find(s => (s.name || '').trim() === n || (s.cname || '').trim() === n);
-}
-function buildSelect(options, current, onchangeExpr, extraClass='') {
-  const opts = options.includes(current) ? options : [current, ...options].filter(Boolean);
-  return `<select class="${extraClass}" onchange="${onchangeExpr}">` +
-    opts.map(o => `<option value="${o}" ${o===current?'selected':''}>${o}</option>`).join('') + `</select>`;
-}
-function buildStaffSelect(current, onchangeExpr) {
-  const names = getStaffNames();
-  const cur = (current || '').trim();
-  if (cur && !names.includes(cur)) names.unshift(cur);
-  return `<select onchange="${onchangeExpr}"><option value="">-- 選擇步兵 --</option>${names.map(n => `<option value="${n}" ${n===cur?'selected':''}>${n}</option>`).join('')}</select>`;
-}
-function renderTenDays() {
-  currentDates = getTenDates();
-  const wrap = document.getElementById('tenDaysWrap');
-  const fg = document.getElementById('filterGroup').value;
-  const ft = document.getElementById('filterTruck').value;
-  const fences = collectExistingFences();
 
-  wrap.innerHTML = currentDates.map((date, di) => {
-    const list = initDayIfMissing(date);
-    const total = list.length;
-    const rowsHtml = list.map((row, ri) => {
-      if (fg !== 'ALL' && row.group !== fg) return '';
-      if (ft !== 'ALL' && row.truck !== ft) return '';
-      const seqOpts = Array.from({ length: total }, (_, k) =>
-        `<option value="${k+1}" ${ri===k?'selected':''}>第 ${k+1} 位</option>`
-      ).join('');
-      const fenceOpts = fences.map(f => `<option value="${f}" ${f===row.area?'selected':''}>${f}</option>`).join('') +
-        `<option value="__CUSTOM__">+ 自訂圍欄...</option>`;
-      return `<tr>
-        <td><select class="seq-select" onchange="moveRow('${date}', ${ri}, this.value)">${seqOpts}</select></td>
-        <td>${buildSelect(TRUCK_OPTIONS, row.truck||'第一車', `updateRow('${date}', ${ri}, 'truck', this.value)`)}</td>
-        <td>${buildSelect(GROUP_OPTIONS, row.group||'AA組', `updateRow('${date}', ${ri}, 'group', this.value)`)}</td>
-        <td>${buildStaffSelect(row.name||'', `updateRow('${date}', ${ri}, 'name', this.value)`)}</td>
-        <td>${buildSelect(ROLE_OPTIONS, row.role||'派件', `updateRow('${date}', ${ri}, 'role', this.value)`)}</td>
-        <td><select onchange="changeFence('${date}', ${ri}, this.value)">${fenceOpts}</select></td>
-        <td>${buildSelect(SHIFT_OPTIONS, row.shift||'WD', `updateRow('${date}', ${ri}, 'shift', this.value)`)}</td>
-        <td><input value="${row.customTime||''}" placeholder="09:00-18:00" onchange="updateRow('${date}', ${ri}, 'customTime', this.value)" style="min-width:86px;"></td>
-        <td><input value="${row.remark||''}" onchange="updateRow('${date}', ${ri}, 'remark', this.value)" style="min-width:80px;"></td>
-        <td class="no-print"><button type="button" class="danger sm" onclick="delRow('${date}', ${ri})">刪</button></td>
-      </tr>`;
-    }).join('');
-
-    return `<div class="day-card" data-date="${date}">
-      <div class="day-head">
-        <div class="day-title">Day ${di+1}｜${date} <span class="wd">${weekdayZh(date)}</span> <span style="font-weight:600;color:#64748b;font-size:.78rem;">（共 ${total} 人）</span></div>
-        <div class="day-actions no-print">
-          <button type="button" class="sm" onclick="addDayRow(${di})">+ 新增步兵</button>
-          <button type="button" class="secondary sm" onclick="copyOneDayToRest('${date}')">複製此日到其餘</button>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table class="day-table">
-          <thead><tr><th>順序</th><th>車線</th><th>組別</th><th>步兵姓名（下拉）</th><th>分工</th><th>圍欄 / 區域</th><th>更別</th><th>自訂時間</th><th>備註</th><th class="no-print">操作</th></tr></thead>
-          <tbody>${rowsHtml || `<tr><td colspan="10" style="text-align:center;color:#94a3b8;padding:10px;">未有排更（撳「+ 新增步兵」或「空更表帶入員工名單」）</td></tr>`}</tbody>
-        </table>
-      </div>
-    </div>`;
-  }).join('');
-}
-function updateRow(date, ri, field, val) {
-  const list = initDayIfMissing(date);
-  if (!list[ri]) return;
-  list[ri][field] = val;
-  if (field === 'name') {
-    const s = findStaffByName(val);
-    if (s) {
-      if (s.group) list[ri].group = s.group;
-      if (s.area) list[ri].area = s.area;
-    }
-  }
-  scheduleSave();
-  if (['name','group','truck','shift'].includes(field)) setTimeout(() => renderTenDays(), 50);
-}
-function changeFence(date, ri, val) {
-  const list = initDayIfMissing(date);
-  if (val === '__CUSTOM__') {
-    const custom = prompt('輸入新圍欄名稱：');
-    if (custom && custom.trim()) {
-      const name = custom.trim();
-      if (!state.fences.includes(name)) state.fences.push(name);
-      list[ri].area = name;
-    }
-  } else list[ri].area = val;
-  renderTenDays(); scheduleSave();
-}
-function moveRow(date, oldIdx, newPos) {
-  const list = initDayIfMissing(date);
-  const targetIdx = Math.max(0, Math.min(list.length - 1, Number(newPos) - 1));
-  if (oldIdx === targetIdx) return;
-  const [item] = list.splice(oldIdx, 1);
-  list.splice(targetIdx, 0, item);
-  list.forEach((r, i) => { r.order = i + 1; });
-  renderTenDays(); scheduleSave();
-}
-function addDayRow(dayIndex) {
-  const date = currentDates[dayIndex] || currentDates[0];
-  const list = initDayIfMissing(date);
-  list.push({ order: list.length + 1, truck: '第一車', group: 'AA組', name: '', role: '派件', area: state.fences[0] || DEFAULT_FENCES[0], shift: 'WD', customTime: '', remark: '' });
-  renderTenDays(); scheduleSave();
-}
-function delRow(date, ri) {
-  const list = initDayIfMissing(date);
-  list.splice(ri, 1);
-  list.forEach((r, i) => { r.order = i + 1; });
-  renderTenDays(); scheduleSave();
-}
-function sortAllDays() {
-  currentDates.forEach(date => {
-    const list = initDayIfMissing(date);
-    const truckRank = t => { const idx = TRUCK_OPTIONS.indexOf(t); return idx === -1 ? 99 : idx; };
-    list.sort((a, b) => {
-      const td = truckRank(a.truck) - truckRank(b.truck);
-      if (td !== 0) return td;
-      return (Number(a.order) || 999) - (Number(b.order) || 999);
-    });
-    list.forEach((r, i) => { r.order = i + 1; });
-  });
-  renderTenDays(); scheduleSave();
-  document.getElementById('syncStatus').textContent = '已整理10日更表順序！';
-}
-function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
-function copyFirstDayToRest() {
-  const srcDate = currentDates[0];
-  const srcList = initDayIfMissing(srcDate);
-  if (!srcList.length) return alert('第1日未有排更，無法複製');
-  if (!confirm('確定將 ' + srcDate + ' 的更表複製到其餘 9 日？')) return;
-  for (let i = 1; i < currentDates.length; i++) {
-    state.roster[currentDates[i]] = deepClone(srcList).map((r, idx) => ({ ...r, order: idx + 1 }));
-  }
-  renderTenDays(); saveAll(true);
-}
-function copyOneDayToRest(srcDate) {
-  const srcList = initDayIfMissing(srcDate);
-  if (!srcList.length) return alert('此日未有排更');
-  if (!confirm('確定將 ' + srcDate + ' 的更表複製到其餘 9 日？')) return;
-  currentDates.forEach(d => {
-    if (d !== srcDate) state.roster[d] = deepClone(srcList).map((r, idx) => ({ ...r, order: idx + 1 }));
-  });
-  renderTenDays(); saveAll(true);
-}
-function fillEmptyDaysFromStaff() {
-  if (!state.staff.length) return alert('staff 名單為空，請先到 restore-staff.html 恢復員工');
-  let count = 0;
-  currentDates.forEach(date => {
-    const list = initDayIfMissing(date);
-    if (!list.length) {
-      state.roster[date] = state.staff.map((s, idx) => defaultRowFromStaff(s, idx));
-      count++;
-    }
-  });
-  renderTenDays(); saveAll(true);
-  alert(`已為 ${count} 個空日期帶入員工基本名單`);
-}
-async function exportTenDayImage() {
-  const target = document.getElementById('tenDaySheet');
-  const badge = document.getElementById('syncBadge');
-  target.classList.add('export-mode');
-  if (badge) badge.style.display = 'none';
-  try {
-    toast('正在生成10日更表圖片…');
-    await new Promise(r => setTimeout(r, 200));
-    const canvas = await Promise.race([
-      html2canvas(target, { backgroundColor: '#ffffff', scale: 1.8, useCORS: true, logging: false, windowWidth: target.scrollWidth }),
-      new Promise((_, rej) => setTimeout(() => rej(new Error('截圖逾時')), 20000))
-    ]);
-    const link = document.createElement('a');
-    link.download = `10日更表_${currentDates[0]}_至_${currentDates[9]}.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-  } catch (e) { alert('匯出圖片失敗：' + e.message); }
-  finally {
-    target.classList.remove('export-mode');
-    if (badge) badge.style.display = '';
-  }
-}
 function addStaffRow() {
   const id = 'w' + Date.now();
   const item = { id, group:'AA組', name:'', phone:'', area:'PDD-東區', payCycle:'日薪', payoutMethod:'現金', roleType:'步兵', type:'FT', note:'' };
   state.staff.push(item);
   dbUpdate('staff/' + id, item);
-  renderStaffCards(); renderQuickPayStaffSelect(); checkStaffWarning();
+  renderAll();
 }
+
 function saveStaffField(idx, key, val) {
   const s = state.staff[idx];
   if (!s) return;
@@ -511,8 +684,12 @@ function saveStaffField(idx, key, val) {
   const id = s.id || ('staff_' + idx);
   s.id = id;
   dbUpdate('staff/' + id, { [key]: val });
-  if (key === 'name') { renderQuickPayStaffSelect(); renderTenDays(); }
+  if (key === 'name') {
+    renderMatrix();
+    renderQuickPayStaffSelect();
+  }
 }
+
 async function deleteStaff(idx) {
   const s = state.staff[idx];
   if (!s) return;
@@ -520,11 +697,12 @@ async function deleteStaff(idx) {
   const id = s.id || ('staff_' + idx);
   await dbDelete('staff/' + encodeURIComponent(id));
   state.staff.splice(idx, 1);
-  renderStaffCards(); renderQuickPayStaffSelect(); checkStaffWarning();
+  renderAll();
 }
+
 function renderStaffCards() {
-  const roleVal = document.getElementById('userRole').value || '';
-  const isAdmin = roleVal.startsWith('boss|');
+  const u = getCurrentUser ? getCurrentUser() : null;
+  const isAdmin = isBossUser ? isBossUser(u) : true;
   const wrap = document.getElementById('staffCards');
   if (!state.staff.length) {
     wrap.innerHTML = '<div style="color:#64748b;font-size:.85rem;">未有員工資料，請先恢復員工名單或新增。</div>';
@@ -534,16 +712,16 @@ function renderStaffCards() {
     const dis = isAdmin ? '' : 'disabled';
     return `<div class="pay-card">
       <div class="name">
-        <span>${s.name || s.cname || '未命名員工'}</span>
+        <span>${escAttr(s.name || s.cname || '未命名員工')}</span>
         ${isAdmin ? `<button class="danger sm" onclick="deleteStaff(${i})">刪</button>` : ''}
       </div>
-      <div class="row"><label>姓名</label><input ${dis} value="${s.name||''}" onchange="saveStaffField(${i}, 'name', this.value)" style="min-width:120px;"></div>
+      <div class="row"><label>姓名</label><input ${dis} value="${escAttr(s.name||'')}" onchange="saveStaffField(${i}, 'name', this.value)" style="min-width:120px;"></div>
       <div class="row"><label>組別</label>
         <select ${dis} onchange="saveStaffField(${i}, 'group', this.value)">
           ${['AA組','BB組','CC組'].map(g => `<option ${(s.group===g)?'selected':''}>${g}</option>`).join('')}
         </select>
       </div>
-      <div class="row"><label>電話</label><input ${dis} value="${s.phone||''}" onchange="saveStaffField(${i}, 'phone', this.value)"></div>
+      <div class="row"><label>電話</label><input ${dis} value="${escAttr(s.phone||'')}" onchange="saveStaffField(${i}, 'phone', this.value)"></div>
       <div class="row"><label>身份</label>
         <select ${dis} onchange="saveStaffField(${i}, 'roleType', this.value)">
           ${['步兵','車手','替更'].map(r => `<option ${((s.roleType||'步兵')===r)?'selected':''}>${r}</option>`).join('')}
@@ -559,16 +737,18 @@ function renderStaffCards() {
           ${['FPS','現金','銀行轉帳','Alipay FPS'].map(p => `<option ${(s.payoutMethod===p)?'selected':''}>${p}</option>`).join('')}
         </select>
       </div>
-      <div class="row"><label>備註</label><input ${dis} value="${s.note||''}" onchange="saveStaffField(${i}, 'note', this.value)"></div>
+      <div class="row"><label>備註</label><input ${dis} value="${escAttr(s.note||'')}" onchange="saveStaffField(${i}, 'note', this.value)"></div>
     </div>`;
   }).join('');
 }
+
 function renderQuickPayStaffSelect() {
   const sel = document.getElementById('qpStaff');
   if (!sel) return;
   sel.innerHTML = '<option value="">-- 選擇員工 --</option>' +
-    getStaffNames().map(n => `<option value="${n}">${n}</option>`).join('');
+    getStaffNames().map(n => `<option value="${escAttr(n)}">${escAttr(n)}</option>`).join('');
 }
+
 async function saveQuickPay() {
   const date = document.getElementById('qpDate').value || today;
   const staffName = document.getElementById('qpStaff').value;
@@ -579,12 +759,13 @@ async function saveQuickPay() {
   if (amount <= 0) return alert('請輸入出糧金額');
   payRecords.unshift({ id: 'pay_' + Date.now(), date, name: staffName, amount, method, note });
   await dbSet('payrollRecords', payRecords);
-  auditLog('出糧紀錄', `記錄出糧：${staffName} HK$${amount} (${method})`);
+  if (typeof auditLog === 'function') auditLog('出糧紀錄', `記錄出糧：${staffName} HK$${amount}`);
   document.getElementById('qpAmount').value = '0';
   document.getElementById('qpNote').value = '';
   renderPayHistory();
   toast('✅ 已記錄出糧');
 }
+
 function renderPayHistory() {
   const tbody = document.getElementById('payHistoryBody');
   if (!tbody) return;
@@ -594,19 +775,22 @@ function renderPayHistory() {
   }
   tbody.innerHTML = payRecords.slice(0, 30).map((p, i) => `
     <tr>
-      <td>${p.date||''}</td><td><strong>${p.name||''}</strong></td>
-      <td>HK$ ${Number(p.amount||0).toFixed(2)}</td><td>${p.method||''}</td>
-      <td>${p.note||''}</td>
+      <td>${escAttr(p.date||'')}</td><td><strong>${escAttr(p.name||'')}</strong></td>
+      <td>HK$ ${Number(p.amount||0).toFixed(2)}</td><td>${escAttr(p.method||'')}</td>
+      <td>${escAttr(p.note||'')}</td>
       <td class="no-print"><button class="danger sm" onclick="delPayRecord(${i})">刪</button></td>
     </tr>`).join('');
 }
+
 async function delPayRecord(i) {
   if (!confirm('確定刪除此出糧紀錄？')) return;
   payRecords.splice(i, 1);
   await dbSet('payrollRecords', payRecords);
   renderPayHistory();
 }
-function addNewHire() {
+
+// ===== 新人快速登記 =====
+async function addNewHire() {
   const name = document.getElementById('nhName').value.trim();
   if (!name) return alert('請輸入新人姓名');
   const id = 'w' + Date.now();
@@ -620,19 +804,22 @@ function addNewHire() {
   };
   state.newHires.unshift(item);
   state.staff.push(item);
-  dbUpdate('staff/' + id, item);
-  dbSet('new_hires', state.newHires);
+  await dbUpdate('staff/' + id, item);
+  await dbSet('new_hires', state.newHires);
   document.getElementById('nhName').value = '';
   document.getElementById('nhPhone').value = '';
   document.getElementById('nhNote').value = '';
   renderAll();
 }
+
 function renderNewHires() {
   const tbody = document.getElementById('newHireBody');
+  if (!tbody) return;
   tbody.innerHTML = (state.newHires || []).map(n => `
-    <tr><td>${n.name||''}</td><td>${n.phone||''}</td><td>${n.group||''}</td><td>${n.payCycle||n.cycle||''}</td><td>${n.payoutMethod||n.payMethod||''}</td><td>${n.note||n.otherBank||''}</td><td>${n.date||''}</td></tr>
+    <tr><td>${escAttr(n.name||'')}</td><td>${escAttr(n.phone||'')}</td><td>${escAttr(n.group||'')}</td><td>${escAttr(n.payCycle||n.cycle||'')}</td><td>${escAttr(n.payoutMethod||n.payMethod||'')}</td><td>${escAttr(n.note||n.otherBank||'')}</td><td>${escAttr(n.date||'')}</td></tr>
   `).join('');
 }
+
 loadAll();
 </script>
 </body>
