@@ -21,9 +21,7 @@
       <div><label>上傳單據相片</label><input type="file" id="clPhoto" accept="image/*"></div>
       <div><label>說明 / 備註</label><input id="clNote" placeholder="例如：柴灣停車場"></div>
     </div>
-    <div style="margin-top:14px;">
-      <button class="success" onclick="submitClaim()">提交報銷</button>
-    </div>
+    <div style="margin-top:14px;"><button class="success" onclick="submitClaim()">提交報銷</button></div>
     <div class="status-bar" id="clStatus"></div>
   </div>
 
@@ -31,26 +29,21 @@
     <h2>報銷紀錄</h2>
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr><th>日期</th><th>申請人</th><th>類別</th><th>金額(HK$)</th><th>單據</th><th>狀態</th><th>備註</th><th>操作</th></tr>
-        </thead>
+        <thead><tr><th>日期</th><th>申請人</th><th>類別</th><th>金額(HK$)</th><th>單據</th><th>狀態</th><th>備註</th><th>操作</th></tr></thead>
         <tbody id="clBody"></tbody>
       </table>
     </div>
   </div>
 </div>
-
 <script>
 document.getElementById('navMount').innerHTML = renderNav('Claim.html');
 document.getElementById('clDate').value = new Date().toISOString().slice(0,10);
 let claims = [];
 
 async function loadClaims() {
-  const data = await dbGet('claimRecords');
-  claims = normList(data);
+  claims = normList(await dbGet('claimRecords'));
   renderClaims();
 }
-
 function readPhoto(file) {
   return new Promise(res => {
     if (!file) return res('');
@@ -59,19 +52,16 @@ function readPhoto(file) {
     r.readAsDataURL(file);
   });
 }
-
 async function submitClaim() {
   const name = document.getElementById('clName').value.trim();
   if (!name) return alert('請輸入申請人姓名');
   const photo = await readPhoto(document.getElementById('clPhoto').files[0]);
   claims.unshift({
     date: document.getElementById('clDate').value,
-    name,
-    cat: document.getElementById('clCat').value,
+    name, cat: document.getElementById('clCat').value,
     amount: Number(document.getElementById('clAmount').value || 0),
     note: document.getElementById('clNote').value,
-    status: '待批核',
-    photo
+    status: '待批核', photo
   });
   const ok = await dbSet('claimRecords', claims);
   document.getElementById('clStatus').textContent = ok ? '已提交並同步！' : '已暫存本機！';
@@ -81,18 +71,16 @@ async function submitClaim() {
   document.getElementById('clPhoto').value = '';
   renderClaims();
 }
-
 async function toggleStatus(i) {
   claims[i].status = claims[i].status === '已批核' ? '待批核' : '已批核';
   await dbSet('claimRecords', claims);
   renderClaims();
 }
-
 function renderClaims() {
-  const tbody = document.getElementById('clBody');
-  tbody.innerHTML = claims.map((c, i) => `
+  document.getElementById('clBody').innerHTML = claims.map((c, i) => `
     <tr>
-      <td>${c.date||''}</td><td>${c.name||''}</td><td>${c.cat||''}</td><td>$${Number(c.amount||0).toFixed(2)}</td>
+      <td>${c.date||''}</td><td>${c.name||''}</td><td>${c.cat||''}</td>
+      <td>$${Number(c.amount||0).toFixed(2)}</td>
       <td>${c.photo ? `<img src="${c.photo}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;">` : '無'}</td>
       <td><span class="badge ${c.status==='已批核'?'green':'amber'}">${c.status||''}</span></td>
       <td>${c.note||''}</td>
@@ -100,16 +88,14 @@ function renderClaims() {
         <button class="secondary sm" onclick="toggleStatus(${i})">轉狀態</button>
         <button class="danger sm" onclick="delClaim(${i})">刪</button>
       </td>
-    </tr>
-  `).join('');
+    </tr>`).join('');
 }
-
 async function delClaim(i) {
+  if (!confirm('確定刪除此報銷？')) return;
   claims.splice(i, 1);
   await dbSet('claimRecords', claims);
   renderClaims();
 }
-
 loadClaims();
 </script>
 </body>
