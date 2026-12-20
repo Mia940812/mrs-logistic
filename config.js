@@ -1,6 +1,62 @@
-// config.js — KMS Logistics 全站核心（Firebase、安全儲存、導航、審計、備份、員工恢復）
+// config.js — KMS Logistics 全站核心（4帳號登入一次記住、Firebase、安全儲存、導航、備份）
 const FIREBASE_DB_URL = "https://kms-logistics-default-rtdb.asia-southeast1.firebasedatabase.app";
 let FIREBASE_ONLINE = null;
+
+// 4 個帳號（CC001 已剔除）
+const FALLBACK_ACCOUNTS = [
+  { username: 'mia',   password: '88880', role: 'boss',   displayName: 'Mia 專屬管理員' },
+  { username: 'SY001', password: '88880', role: 'boss',   displayName: 'Sam 專屬管理員' },
+  { username: 'AA001', password: '888',   role: 'leader', displayName: '黃景鴻 A組長' },
+  { username: 'BB001', password: '888',   role: 'leader', displayName: '許俊華 B組長' }
+];
+
+function saveLoginSession(u) {
+  const s = JSON.stringify(u);
+  try { localStorage.setItem('kms_login', s); } catch(e){}
+  try { sessionStorage.setItem('kms_login', s); } catch(e){}
+  document.cookie = 'kms_login=' + encodeURIComponent(s) + '; path=/; max-age=2592000; SameSite=Lax';
+}
+
+function getCurrentUser() {
+  try {
+    let raw = localStorage.getItem('kms_login') || sessionStorage.getItem('kms_login');
+    if (!raw) {
+      const m = document.cookie.match(/(?:^|; )kms_login=([^;]*)/);
+      if (m) raw = decodeURIComponent(m[1]);
+    }
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+function logoutAndSwitch() {
+  try { localStorage.removeItem('kms_login'); } catch(e){}
+  try { sessionStorage.removeItem('kms_login'); } catch(e){}
+  document.cookie = 'kms_login=; path=/; max-age=0';
+  location.reload();
+}
+
+function isBossUser(u) {
+  if (!u) return false;
+  const un = String(u.username || '').toLowerCase();
+  return un === 'mia' || un === 'sy001' || u.role === 'boss';
+}
+
+function isSettlementAdmin(u) {
+  if (!u) return false;
+  const un = String(u.username || '').toLowerCase();
+  return un === 'mia' || un === 'sy001';
+}
+
+function normList(raw) {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw.filter(Boolean);
+  if (typeof raw === 'object') return Object.values(raw).filter(Boolean);
+  return [];
+}
+function normObj(raw) {
+  if (!raw || typeof raw !== 'object') return {};
+  return raw;
+}
 
 async function dbGet(path) {
   try {
@@ -61,18 +117,6 @@ async function dbDelete(path) {
   }
 }
 
-function normList(raw) {
-  if (!raw) return [];
-  if (Array.isArray(raw)) return raw.filter(Boolean);
-  if (typeof raw === 'object') return Object.values(raw).filter(Boolean);
-  return [];
-}
-
-function normObj(raw) {
-  if (!raw || typeof raw !== 'object') return {};
-  return raw;
-}
-
 function updateSyncBadge() {
   const el = document.getElementById('syncBadge');
   if (!el) return;
@@ -87,11 +131,7 @@ function updateSyncBadge() {
 
 function toast(msg, ok = true) {
   let t = document.getElementById('kmsToast');
-  if (!t) {
-    t = document.createElement('div');
-    t.id = 'kmsToast';
-    document.body.appendChild(t);
-  }
+  if (!t) { t = document.createElement('div'); t.id = 'kmsToast'; document.body.appendChild(t); }
   t.textContent = msg;
   t.className = ok ? 'show ok' : 'show err';
   clearTimeout(t._timer);
@@ -110,7 +150,7 @@ function staffToMap(raw) {
 
 async function auditLog(module, action) {
   try {
-    const u = JSON.parse(localStorage.getItem('kms_login') || '{}');
+    const u = getCurrentUser() || {};
     const now = new Date();
     const pad = n => String(n).padStart(2, '0');
     const timeStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
@@ -119,7 +159,7 @@ async function auditLog(module, action) {
       module: module || '系統',
       action,
       role: u.role || 'guest',
-      who: u.displayName || u.username || '操作人員',
+      who: (u.displayName || u.username || '操作人員') + (u.username ? ` (${u.username})` : ''),
       ts: Date.now(),
       timeStr
     });
@@ -139,6 +179,62 @@ async function downloadFullBackup() {
   toast('✅ 已下載完整備份 JSON');
 }
 
+// ===== 登入彈窗（唔顯示任何密碼提示） =====
+function showLoginOverlay(msg = '') {
+  const old = document.getElementById('loginOverlay');
+  if (old) old.remove();
+  const ov = document.createElement('div');
+  ov.id = 'loginOverlay';
+  ov.innerHTML = `
+    <div class="login-box">
+      <div class="login-brand">KMS LOGISTICS</div>
+      <h3>請先登入</h3>
+      <p class="login-sub">${msg || '選擇帳號並輸入密碼'}</p>
+      <div class="login-cards">
+        ${FALLBACK_ACCOUNTS.map(a => `
+          <button type="button" class="login-card" onclick="pickAccount('${a.username}')">
+            <span class="lc-name">${a.displayName}</span>
+            <span class="lc-role">${a.username} · ${a.role === 'boss' ? '管理員' : '組長'}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="login-form">
+        <label>帳號</label>
+        <input id="loginUser" placeholder="輸入帳號" autocomplete="username">
+        <label style="margin-top:8px;">密碼</label>
+        <input id="loginPwd" type="password" placeholder="輸入密碼" autocomplete="current-password">
+        <button class="success" style="width:100%;margin-top:12px;" onclick="submitLogin()">登入</button>
+      </div>
+      <div id="loginErr" style="color:#dc2626;font-size:.8rem;margin-top:8px;text-align:center;"></div>
+    </div>
+  `;
+  document.body.appendChild(ov);
+}
+
+function pickAccount(username) {
+  document.getElementById('loginUser').value = username;
+  document.getElementById('loginPwd').value = '';
+  document.getElementById('loginPwd').focus();
+}
+
+async function submitLogin() {
+  const u = document.getElementById('loginUser').value.trim();
+  const p = document.getElementById('loginPwd').value;
+  const err = document.getElementById('loginErr');
+  if (!u || !p) { err.textContent = '請輸入帳號及密碼'; return; }
+  err.textContent = '驗證中…';
+  const accounts = FALLBACK_ACCOUNTS;
+  const acc = accounts.find(a =>
+    String(a.username || '').toLowerCase() === u.toLowerCase() &&
+    String(a.password || '') === p
+  );
+  if (!acc) { err.textContent = '帳號或密碼錯誤'; return; }
+  saveLoginSession(acc);
+  const ov = document.getElementById('loginOverlay');
+  if (ov) ov.remove();
+  location.reload();
+}
+
 function renderNav(active) {
   const links = [
     ['index.html', '主頁'],
@@ -150,6 +246,10 @@ function renderNav(active) {
     ['Claim.html', '開支報銷'],
     ['settlement-v5.html', '結算單']
   ];
+  const u = getCurrentUser();
+  const userChip = u
+    ? `<div class="user-chip"><span>👤 ${u.displayName || u.username}</span><button type="button" class="secondary sm" onclick="logoutAndSwitch()">切換</button></div>`
+    : `<div class="user-chip"><button type="button" class="success sm" onclick="showLoginOverlay()">登入</button></div>`;
   return `<div class="topbar">
     <div class="brand">
       <div class="brand-logo">KMS</div>
@@ -161,10 +261,9 @@ function renderNav(active) {
     <div class="nav-links">` +
     links.map(([href, label]) =>
       `<a href="${href}" class="${href === active ? 'active' : ''}">${label}</a>`
-    ).join('') + `</div></div>`;
+    ).join('') + `</div>${userChip}</div>`;
 }
 
-// 原有員工恢復資料（參考你 Firebase 匯出及 auditLogs 重建）
 const RECOVERY_STAFF = [
   { id:'w1', name:'Wong King Hung David 黃景鴻(組長A)', ename:'Wong King Hung David', cname:'黃景鴻(組長A)', group:'AA組', area:'PDD-東區', phone:'92066435', acctNo:'92066435', hkid:'Y144615(9)', idNo:'Y144615(9)', payCycle:'星期糧', payoutMethod:'FPS', type:'FT', roleType:'步兵', remark:'FPS:92066435 開荒牛牛.', note:'開荒牛牛' },
   { id:'w2', name:'Hui Chun Wa 許俊華(組長B)', ename:'Hui Chun Wa', cname:'許俊華(組長B)', group:'BB組', area:'PDD-東區', phone:'54270091', acctNo:'54270091', hkid:'Y261735(6)', idNo:'Y261735(6)', payCycle:'星期糧', payoutMethod:'FPS', type:'FT', roleType:'步兵', remark:'FPS:54270091', note:'大隻oppa' },
@@ -206,6 +305,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang HK","Micr
 .nav-links a{color:#e0e7ff;text-decoration:none;font-size:.82rem;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.12);transition:all .15s;font-weight:600;}
 .nav-links a:hover{background:rgba(255,255,255,.25);}
 .nav-links a.active{background:#fff;color:var(--primary);box-shadow:0 2px 8px rgba(0,0,0,.12);}
+.user-chip{display:flex;align-items:center;gap:6px;font-size:.78rem;background:rgba(255,255,255,.16);padding:5px 10px;border-radius:999px;}
 .container{max-width:1240px;margin:20px auto;padding:0 14px 60px;}
 .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:18px;box-shadow:var(--shadow);}
 .card h2{margin:0 0 14px;font-size:1.05rem;color:var(--primary);font-weight:800;border-bottom:2px solid var(--primary-soft);padding-bottom:10px;}
@@ -239,7 +339,18 @@ tbody tr:hover{background:#f8fafc;}
 #kmsToast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;z-index:1000;padding:10px 18px;border-radius:999px;font-weight:700;font-size:.85rem;transition:all .25s;color:#fff;}
 #kmsToast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 #kmsToast.ok{background:#16a34a;} #kmsToast.err{background:#dc2626;}
-@media print{.topbar,.no-print,#syncBadge,#kmsToast{display:none!important;}body{background:#fff;}.card{box-shadow:none;border:1px solid #000;}}
+#loginOverlay{position:fixed;inset:0;z-index:2000;background:rgba(15,23,42,.65);display:flex;align-items:center;justify-content:center;padding:16px;}
+.login-box{background:#fff;border-radius:16px;padding:22px 20px;max-width:420px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.35);}
+.login-brand{font-size:.78rem;font-weight:900;color:#1e3a8a;letter-spacing:1px;}
+.login-box h3{margin:6px 0 4px;color:#0f172a;font-size:1.15rem;}
+.login-sub{font-size:.8rem;color:#64748b;margin:0 0 12px;}
+.login-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.login-card{border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;box-shadow:none;color:#0f172a;}
+.login-card:hover{border-color:#3b82f6;background:#eff6ff;}
+.lc-name{font-weight:800;font-size:.84rem;color:#1e3a8a;}
+.lc-role{font-size:.72rem;color:#64748b;}
+.login-form label{font-size:.75rem;font-weight:700;color:#64748b;margin-bottom:3px;}
+@media print{.topbar,.no-print,#syncBadge,#kmsToast,#loginOverlay{display:none!important;}body{background:#fff;}.card{box-shadow:none;border:1px solid #000;}}
 `;
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -257,5 +368,9 @@ document.addEventListener('DOMContentLoaded', () => {
     setTimeout(() => {
       if (FIREBASE_ONLINE === null) { FIREBASE_ONLINE = false; updateSyncBadge(); }
     }, 3000);
+  }
+  // 非結算單頁面，未登入先自動彈登入（登入一次後所有頁共用）
+  if (!location.pathname.includes('settlement-v5') && !getCurrentUser()) {
+    showLoginOverlay();
   }
 });
