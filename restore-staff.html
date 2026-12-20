@@ -69,9 +69,7 @@ async function doRestoreStaff() {
     } else {
       const old = merged[id];
       Object.keys(item).forEach(k => {
-        if ((old[k] === undefined || old[k] === '') && item[k] !== '') {
-          old[k] = item[k];
-        }
+        if ((old[k] === undefined || old[k] === '') && item[k] !== '') old[k] = item[k];
       });
       merged[id] = old;
       updated++;
