@@ -3,103 +3,153 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>新人資料 | KMS Logistics</title>
+<title>新人入職登記 | KMS Logistics</title>
+<style>
+.hire-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+.hire-item{display:flex;flex-direction:column;gap:4px;}
+.hire-item.full{grid-column:1/-1;}
+.hire-table{width:100%;border-collapse:collapse;font-size:.84rem;}
+.hire-table th{background:#f1f5f9;color:#1e3a8a;font-weight:800;padding:9px 8px;border-bottom:2px solid #cbd5e1;white-space:nowrap;text-align:left;}
+.hire-table td{border-bottom:1px solid #e2e8f0;padding:9px 8px;vertical-align:top;}
+.status-pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:.74rem;font-weight:800;}
+.st-待約見{background:#e0e7ff;color:#3730a3;}
+.st-試工中{background:#fef3c7;color:#92400e;}
+.st-已入職{background:#dcfce7;color:#166534;}
+.st-唔留{background:#fee2e2;color:#991b1b;}
+.st-待通知{background:#f1f5f9;color:#475569;}
+</style>
 <script src="config.js"></script>
 </head>
 <body>
 <div id="navMount"></div>
 <div class="container">
   <div class="card">
-    <h2>獨立新人資料登記</h2>
-    <div class="grid-3">
-      <div><label>姓名</label><input id="nhName" placeholder="輸入姓名"></div>
-      <div><label>聯絡電話</label><input id="nhPhone" placeholder="電話號碼"></div>
-      <div><label>分配組別</label><select id="nhGroup"><option>AA組</option><option>BB組</option><option>CC組</option></select></div>
-      <div><label>糧期</label><select id="nhCycle"><option>日薪</option><option>星期糧</option><option>月薪糧</option></select></div>
-      <div><label>出糧方式</label><select id="nhPay"><option>FPS</option><option>Alipay FPS</option><option>銀行轉帳</option><option>現金</option></select></div>
-      <div><label>銀行及戶口 / 備註</label><input id="nhBank" placeholder="例如：HSBC / 備註"></div>
+    <h2>新人入職登記（重點資料）</h2>
+    <p style="font-size:.84rem;color:#64748b;margin-bottom:14px;">集中記錄入職重點：年齡、居住地、工作經驗、可返工日期、每週可返日數。</p>
+    <div class="hire-grid">
+      <div class="hire-item"><label>姓名 *</label><input id="nhName" placeholder="例如：陳大文"></div>
+      <div class="hire-item"><label>聯絡電話 *</label><input id="nhPhone" placeholder="電話號碼"></div>
+      <div class="hire-item"><label>年齡</label><input type="number" id="nhAge" placeholder="例如：25" min="16" max="80"></div>
+      <div class="hire-item"><label>居住地區 / 屋苑 *</label><input id="nhLocation" placeholder="例如：柴灣 / 興華二邨"></div>
+      <div class="hire-item"><label>可到職日期（幾時返到工）</label><input type="date" id="nhAvailableDate"></div>
+      <div class="hire-item"><label>一星期可返幾多日</label>
+        <select id="nhDaysPerWeek"><option value="1">1 日</option><option value="2">2 日</option><option value="3">3 日</option><option value="4">4 日</option><option value="5">5 日</option><option value="6">6 日</option><option value="7" selected>7 日（全職）</option></select>
+      </div>
+      <div class="hire-item"><label>應徵身份</label><select id="nhRoleType"><option value="步兵">步兵</option><option value="車手">車手</option></select></div>
+      <div class="hire-item"><label>分配組別</label><select id="nhGroup"><option>AA組</option><option>BB組</option><option>CC組</option></select></div>
+      <div class="hire-item"><label>跟進組長</label><select id="nhLeader"><option>黃景鴻 (A組)</option><option>許俊華 (B組)</option><option>黃展豪 (C組)</option></select></div>
+      <div class="hire-item"><label>糧期</label><select id="nhCycle"><option>日薪</option><option>星期糧</option><option>月薪糧</option></select></div>
+      <div class="hire-item"><label>出糧方式</label><select id="nhPay"><option>FPS</option><option>現金</option><option>銀行轉帳</option><option>Alipay FPS</option></select></div>
+      <div class="hire-item"><label>入職狀態</label>
+        <select id="nhStatus"><option value="待約見">待約見</option><option value="試工中">試工中</option><option value="已入職">已入職</option><option value="待通知">待通知</option><option value="唔留">唔留</option></select>
+      </div>
+      <div class="hire-item full"><label>工作經驗（做過咩速遞／物流／相關經驗）</label><textarea id="nhExperience" rows="2" placeholder="例如：做過 SF 派件 1 年、順豐站務、跟車送貨..."></textarea></div>
+      <div class="hire-item full"><label>備註</label><input id="nhNote" placeholder="例如：有車牌、可即時返工、朋友介紹..."></div>
     </div>
-    <div style="margin-top:14px;display:flex;gap:8px;">
-      <button class="success" onclick="saveNewHire()">儲存並同步至 staff</button>
+    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="success" onclick="saveNewHire()">儲存新人入職資料</button>
     </div>
-    <div class="status-bar" id="nhStatus"></div>
+    <div class="status-bar" id="nhStatusMsg"></div>
   </div>
 
   <div class="card">
-    <h2>新人紀錄列表</h2>
+    <h2>新人入職列表</h2>
     <div class="table-wrap">
-      <table>
-        <thead><tr><th>日期</th><th>姓名</th><th>電話</th><th>組別</th><th>糧期</th><th>出糧方式</th><th>銀行/備註</th><th>操作</th></tr></thead>
+      <table class="hire-table">
+        <thead><tr><th>登記日</th><th>姓名 / 電話</th><th>年齡</th><th>住邊</th><th>經驗</th><th>可到職</th><th>每週日數</th><th>組別/跟進</th><th>狀態</th><th>操作</th></tr></thead>
         <tbody id="nhBody"></tbody>
       </table>
     </div>
   </div>
 </div>
-
 <script>
 document.getElementById('navMount').innerHTML = renderNav('new-hire.html');
 const today = new Date().toISOString().slice(0,10);
+document.getElementById('nhAvailableDate').value = today;
 let newHires = [];
 
 async function loadNH() {
-  const data = await dbGet('staff');
-  const staff = normList(data);
-  newHires = staff.filter(s => (s.remark && s.remark.includes('新人')) || (s.note && s.note.includes('新人')));
+  newHires = normList(await dbGet('new_hires'));
   renderNH();
 }
-
 async function saveNewHire() {
   const name = document.getElementById('nhName').value.trim();
-  if (!name) return alert('請輸入新人姓名');
   const phone = document.getElementById('nhPhone').value.trim();
-  const staffRaw = await dbGet('staff');
-  const staff = normList(staffRaw);
-  if (staff.find(s => s.name === name && s.phone === phone)) {
-    return alert('此新人已登記，唔會重複加入');
-  }
+  const location = document.getElementById('nhLocation').value.trim();
+  if (!name) return alert('請輸入新人姓名');
+  if (!phone) return alert('請輸入聯絡電話');
+  if (!location) return alert('請輸入居住地區 / 屋苑');
+
   const item = {
-    id: 'w' + Date.now(),
-    date: today, name, phone,
+    id: 'nh_' + Date.now(), date: today, name, phone,
+    age: Number(document.getElementById('nhAge').value || 0),
+    location,
+    availableDate: document.getElementById('nhAvailableDate').value,
+    daysPerWeek: Number(document.getElementById('nhDaysPerWeek').value || 7),
+    roleType: document.getElementById('nhRoleType').value,
     group: document.getElementById('nhGroup').value,
+    leader: document.getElementById('nhLeader').value,
     cycle: document.getElementById('nhCycle').value,
     payCycle: document.getElementById('nhCycle').value,
     payMethod: document.getElementById('nhPay').value,
     payoutMethod: document.getElementById('nhPay').value,
-    bank: document.getElementById('nhBank').value.trim(),
-    otherBank: document.getElementById('nhBank').value.trim(),
-    area: 'PDD-東區', remark: '新人', note: '新人', type: 'FT'
+    status: document.getElementById('nhStatus').value,
+    experience: document.getElementById('nhExperience').value.trim(),
+    note: document.getElementById('nhNote').value.trim(),
+    remark: '新人', type: 'FT'
   };
-  staff.push(item);
-  const ok = await dbSet('staff', staff);
   newHires.unshift(item);
-  document.getElementById('nhName').value = '';
-  document.getElementById('nhPhone').value = '';
-  document.getElementById('nhBank').value = '';
-  document.getElementById('nhStatus').textContent = ok ? '已儲存並同步至 staff！' : '已暫存本機！';
+  await dbSet('new_hires', newHires);
+  auditLog('新人資料', `登記新人：${name}（可到職：${item.availableDate}，每週 ${item.daysPerWeek} 日，狀態：${item.status}）`);
+  ['nhName','nhPhone','nhLocation','nhExperience','nhNote','nhAge'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('nhStatusMsg').textContent = '已儲存新人入職資料！';
   renderNH();
 }
-
 function renderNH() {
-  const tbody = document.getElementById('nhBody');
-  tbody.innerHTML = newHires.map((n, i) => `
+  document.getElementById('nhBody').innerHTML = newHires.map((n, i) => `
     <tr>
-      <td>${n.date||''}</td><td>${n.name||''}</td><td>${n.phone||''}</td><td>${n.group||''}</td>
-      <td>${n.payCycle||n.cycle||''}</td><td>${n.payoutMethod||n.payMethod||''}</td><td>${n.otherBank||n.bank||''}</td>
-      <td><button class="danger sm" onclick="delNH(${i})">刪</button></td>
-    </tr>
-  `).join('');
+      <td>${n.date||''}</td>
+      <td><strong>${n.name||''}</strong><br><span style="color:#64748b;font-size:.78rem;">${n.phone||''}</span></td>
+      <td>${n.age ? n.age + ' 歲' : '—'}</td>
+      <td>${n.location||'—'}</td>
+      <td style="max-width:220px;">${n.experience || '無填寫'}</td>
+      <td>${n.availableDate||'—'}</td>
+      <td>${n.daysPerWeek ? n.daysPerWeek + ' 日/週' : '—'}</td>
+      <td>${n.group||''}<br><span style="font-size:.76rem;color:#64748b;">${n.leader||''}</span></td>
+      <td><span class="status-pill st-${n.status||'待約見'}">${n.status||'待約見'}</span></td>
+      <td>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          ${n.addedToStaff ? '<span class="badge green">已入 staff</span>' : `<button class="success sm" onclick="promoteToStaff(${i})">轉正式員工</button>`}
+          <button class="danger sm" onclick="delNH(${i})">刪</button>
+        </div>
+      </td>
+    </tr>`).join('');
 }
-
+async function promoteToStaff(i) {
+  const n = newHires[i];
+  if (!n || !confirm(`確定將「${n.name}」加入正式 staff 名單？`)) return;
+  const staffId = 'w_' + Date.now();
+  const staffItem = {
+    id: staffId, name: n.name, group: n.group, area: 'PDD-東區', phone: n.phone,
+    age: n.age, location: n.location, experience: n.experience,
+    availableDate: n.availableDate, daysPerWeek: n.daysPerWeek,
+    payCycle: n.payCycle || n.cycle || '日薪',
+    payoutMethod: n.payoutMethod || n.payMethod || 'FPS',
+    roleType: n.roleType || '步兵', type: 'FT', note: n.note || '', remark: '新人'
+  };
+  await dbUpdate('staff/' + staffId, staffItem);
+  n.addedToStaff = true; n.staffId = staffId;
+  await dbSet('new_hires', newHires);
+  auditLog('新人資料', `新人 ${n.name} 轉為正式員工 (${staffId})`);
+  renderNH();
+  alert('已加入 staff！');
+}
 async function delNH(i) {
-  const target = newHires[i];
+  if (!confirm('確定刪除此新人紀錄？')) return;
   newHires.splice(i, 1);
-  const staffRaw = await dbGet('staff');
-  let staff = normList(staffRaw);
-  staff = staff.filter(s => s.id !== target.id);
-  await dbSet('staff', staff);
+  await dbSet('new_hires', newHires);
   renderNH();
 }
-
 loadNH();
 </script>
 </body>
