@@ -61,12 +61,11 @@
 }
 @media print{
   body{background:#fff!important;}
-  .topbar,.no-print,#syncBadge,#kmsToast{display:none!important;}
+  .topbar,.no-print,#syncBadge,#kmsToast,#loginOverlay{display:none!important;}
   .container{margin:0;padding:0;max-width:none;}
   .invoice-sheet{border:none;box-shadow:none;padding:10px 14px;max-width:none;border-radius:0;}
   .row-controls,.edit-bar,.row-del,.no-print{display:none!important;}
   .inv-table input.cell-num{border:none!important;background:transparent!important;}
-}
 </style>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -74,20 +73,24 @@
 <body>
 <div id="navMount"></div>
 
-<div class="container" id="lockScreen">
-  <div class="card" style="max-width:400px;margin:60px auto;text-align:center;">
-    <h2>Admin 密碼保護</h2>
-    <p style="font-size:.85rem;color:#64748b;">此頁面僅供 Mia (Admin) 檢視及結算糧單。</p>
-    <input type="password" id="adminPwd" placeholder="輸入管理密碼（預設: 1234）" style="margin-bottom:12px;">
-    <button onclick="unlock()">解鎖進入</button>
+<!-- 無權限（組長帳號） -->
+<div class="container hidden" id="denyScreen">
+  <div class="card" style="max-width:460px;margin:60px auto;text-align:center;">
+    <h2 style="border:none;padding:0;">⛔ 只限 Mia / Sam 管理員查看</h2>
+    <p style="font-size:.86rem;color:#64748b;margin:10px 0 16px;">此頁面（服務費結算單）只供 Mia 及 Sam 專屬管理員檢視，組長帳號不能進入。</p>
+    <button class="success" onclick="logoutAndSwitch()">切換為 Mia / Sam 帳號</button>
   </div>
 </div>
 
+<!-- 主畫面 -->
 <div class="container hidden" id="mainApp">
-  <div class="no-print" style="display:flex;gap:8px;justify-content:flex-end;margin-bottom:12px;flex-wrap:wrap;">
-    <button onclick="saveSettlement()" class="success">儲存至 Firebase</button>
-    <button onclick="exportInvoiceImage()" class="secondary">匯出結算單圖片</button>
-    <button onclick="window.print()" class="secondary">列印 / 輸出 PDF</button>
+  <div class="no-print" style="display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+    <div style="font-size:.8rem;color:#64748b;" id="whoAmI"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button onclick="saveSettlement()" class="success">儲存至 Firebase</button>
+      <button onclick="exportInvoiceImage()" class="secondary">匯出結算單圖片</button>
+      <button onclick="window.print()" class="secondary">列印 / 輸出 PDF</button>
+    </div>
   </div>
 
   <div class="sheet-wrap">
@@ -190,10 +193,9 @@
 
 <script>
 document.getElementById('navMount').innerHTML = renderNav('settlement-v5.html');
+
 const today = new Date().toISOString().slice(0,10);
 const sevenDaysAgo = new Date(Date.now() - 6*86400000).toISOString().slice(0,10);
-document.getElementById('stStart').value = sevenDaysAgo;
-document.getElementById('stEnd').value = today;
 
 function fmtDateZh(d) {
   if (!d) return '';
@@ -205,10 +207,43 @@ function updatePeriodView() {
   const e = document.getElementById('stEnd').value;
   document.getElementById('periodView').textContent = `${fmtDateZh(s)}至 ${fmtDateZh(e)}`;
 }
-updatePeriodView();
 
 let staffList = [];
 let rows = [];
+
+function initPageByAuth() {
+  const u = getCurrentUser();
+  const deny = document.getElementById('denyScreen');
+  const main = document.getElementById('mainApp');
+  const nav = document.getElementById('navMount');
+
+  if (!u) {
+    deny.classList.add('hidden');
+    main.classList.add('hidden');
+    nav.classList.add('hidden');
+    showLoginOverlay('請先登入 Mia 或 Sam 管理員');
+    return;
+  }
+
+  if (!isSettlementAdmin(u)) {
+    if (nav) nav.classList.remove('hidden');
+    deny.classList.remove('hidden');
+    main.classList.add('hidden');
+    return;
+  }
+
+  if (nav) nav.classList.remove('hidden');
+  deny.classList.add('hidden');
+  main.classList.remove('hidden');
+  document.getElementById('whoAmI').textContent = `目前登入：${u.displayName || u.username}（管理員）`;
+
+  document.getElementById('stStart').value = sevenDaysAgo;
+  document.getElementById('stEnd').value = today;
+  updatePeriodView();
+  loadStaffPicker();
+  initSig('sigDriver');
+  if (!rows.length) addRow('PDD');
+}
 
 async function loadStaffPicker() {
   staffList = normList(await dbGet('staff')).filter(s => s && (s.name || s.cname || s.id));
@@ -302,7 +337,6 @@ function renderRows() {
   const tbody = document.getElementById('stBody');
   tbody.innerHTML = rows.map((r, i) => {
     let titleHtml = '', controlsHtml = '';
-
     if (r.type === 'SF') {
       titleHtml = `<div class="item-name">SF 結算 ${r.sfType || '派件'}</div>
         <div class="item-period">${formatShortDate(r.periodStart)} - ${formatShortDate(r.periodEnd)}</div>`;
@@ -367,17 +401,8 @@ function calcTotal() {
   document.getElementById('grandTotal').textContent = 'HK$' + (sub + add - ded).toFixed(2);
 }
 
-function unlock() {
-  if (document.getElementById('adminPwd').value === '1234') {
-    document.getElementById('lockScreen').classList.add('hidden');
-    document.getElementById('mainApp').classList.remove('hidden');
-    loadStaffPicker();
-    initSig('sigDriver');
-    if (!rows.length) addRow('PDD');
-  } else alert('密碼錯誤');
-}
-
 async function saveSettlement() {
+  if (!isSettlementAdmin(getCurrentUser())) return alert('只限 Mia / Sam 管理員');
   const inv = document.getElementById('invNo').value || 'INV-TEMP';
   const empName = document.getElementById('empNameView').textContent;
   const emp = staffList.find(s => (s.name||s.cname) === empName) || {};
@@ -421,6 +446,7 @@ function clearSig(id) {
   const c = document.getElementById(id);
   if (c) c.getContext('2d').clearRect(0,0,c.width,c.height);
 }
+
 async function exportInvoiceImage() {
   const target = document.getElementById('invoiceSheet');
   const inv = document.getElementById('invNo').value || 'INV';
@@ -442,6 +468,7 @@ async function exportInvoiceImage() {
 }
 
 renderRows();
+initPageByAuth();
 </script>
 </body>
 </html>
