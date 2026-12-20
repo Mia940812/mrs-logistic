@@ -4,96 +4,144 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>工單及違規紀錄 | KMS Logistics</title>
+<style>
+.filter-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.filter-tabs button{background:#e2e8f0;color:#334155;box-shadow:none;}
+.filter-tabs button.active{background:#1e3a8a;color:#fff;}
+.reason-badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:.74rem;font-weight:700;}
+.r-派錯{background:#fee2e2;color:#991b1b;}
+.r-個客誤會{background:#fef3c7;color:#92400e;}
+.r-俾人偷貨{background:#fce7f3;color:#9d174d;}
+.r-根本沒有到貨{background:#e0e7ff;color:#3730a3;}
+.r-其他{background:#f1f5f9;color:#475569;}
+</style>
 <script src="config.js"></script>
 </head>
 <body>
 <div id="navMount"></div>
 <div class="container">
   <div class="card">
-    <h2>新增工單 / 違規扣款紀錄</h2>
+    <h2>新增工單 / 違規紀錄</h2>
     <div class="grid-3">
       <div><label>日期</label><input type="date" id="wvDate"></div>
       <div><label>組別</label><select id="wvGroup"><option>AA組</option><option>BB組</option><option>CC組</option></select></div>
-      <div><label>步兵姓名</label><input id="wvName" placeholder="輸入姓名"></div>
+      <div><label>步兵姓名（下拉）</label><select id="wvName"><option value="">-- 選擇員工 --</option></select></div>
       <div><label>類型</label>
-        <select id="wvType">
-          <option>工單扣款 (F58 / $50)</option>
-          <option>派件延誤</option>
-          <option>簽收異常</option>
-          <option>未按規矩打卡</option>
-          <option>其他違規</option>
+        <select id="wvType"><option>工單扣款 (F58 / $50)</option><option>派件延誤</option><option>簽收異常</option><option>未按規矩打卡</option><option>其他違規</option></select>
+      </div>
+      <div><label>原因分類</label>
+        <select id="wvReason">
+          <option value="派錯">派錯</option>
+          <option value="個客誤會">個客誤會</option>
+          <option value="俾人偷貨">俾人偷貨</option>
+          <option value="根本沒有到貨">根本沒有到貨</option>
+          <option value="其他">其他</option>
         </select>
       </div>
-      <div><label>罰款 / 扣款金額 (HK$)</label><input type="number" step="0.5" id="wvFine" value="50"></div>
-      <div><label>處理狀態</label><select id="wvStatus"><option>待跟進</option><option>已扣款</option><option>已申訴/豁免</option></select></div>
-      <div style="grid-column: span 3;"><label>單號 / 詳情備註</label><input id="wvNote" placeholder="例如：運單號、屋苑或說明"></div>
+      <div><label>扣款金額 (HK$)</label><input type="number" step="0.5" id="wvFine" value="50"></div>
+      <div><label>處理狀態</label>
+        <select id="wvStatus"><option value="處理中">處理中</option><option value="已完成">已完成</option><option value="已申訴豁免">已申訴豁免</option></select>
+      </div>
+      <div style="grid-column: span 2;"><label>單號 / 備註</label><input id="wvNote" placeholder="輸入運單號、屋苑或詳細備註"></div>
     </div>
-    <div style="margin-top:14px;">
-      <button class="warning" onclick="addWV()">儲存紀錄</button>
-    </div>
-    <div class="status-bar" id="wvStatusBar"></div>
+    <div style="margin-top:14px;"><button class="warning" onclick="addWV()">儲存紀錄</button></div>
   </div>
 
   <div class="card">
     <h2>工單及違規列表</h2>
+    <div class="filter-tabs">
+      <button type="button" id="ft-all" class="active" onclick="setFilter('ALL', this)">全部</button>
+      <button type="button" id="ft-prog" onclick="setFilter('處理中', this)">處理中</button>
+      <button type="button" id="ft-done" onclick="setFilter('已完成', this)">已完成</button>
+      <button type="button" id="ft-ex" onclick="setFilter('已申訴豁免', this)">已申訴/豁免</button>
+    </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>日期</th><th>組別</th><th>姓名</th><th>類型</th><th>金額(HK$)</th><th>狀態</th><th>備註</th><th>操作</th></tr></thead>
+        <thead><tr><th>日期</th><th>組別</th><th>姓名</th><th>類型</th><th>原因分類</th><th>金額</th><th>狀態</th><th>備註</th><th>操作</th></tr></thead>
         <tbody id="wvBody"></tbody>
       </table>
     </div>
   </div>
 </div>
-
 <script>
 document.getElementById('navMount').innerHTML = renderNav('work_orders_violations.html');
 document.getElementById('wvDate').value = new Date().toISOString().slice(0,10);
-let list = [];
+let list = [], currentFilter = 'ALL';
 
+async function loadStaffSelect() {
+  const staff = normList(await dbGet('staff'));
+  const names = staff.map(s => s.name || s.cname).filter(Boolean);
+  document.getElementById('wvName').innerHTML = '<option value="">-- 選擇員工 --</option>' +
+    names.map(n => `<option value="${n}">${n}</option>`).join('');
+}
 async function loadWV() {
-  const data = await dbGet('workOps');
-  list = normList(data);
+  list = normList(await dbGet('workOps'));
   renderWV();
 }
-
 async function addWV() {
   const name = document.getElementById('wvName').value.trim();
-  if (!name) return alert('請輸入步兵姓名');
+  if (!name) return alert('請選擇或輸入步兵姓名');
   list.unshift({
     date: document.getElementById('wvDate').value,
     group: document.getElementById('wvGroup').value,
     name,
     type: document.getElementById('wvType').value,
+    reasonCategory: document.getElementById('wvReason').value,
     fine: Number(document.getElementById('wvFine').value || 0),
     status: document.getElementById('wvStatus').value,
     note: document.getElementById('wvNote').value.trim()
   });
-  const ok = await dbSet('workOps', list);
-  document.getElementById('wvStatusBar').textContent = ok ? '已同步！' : '已暫存本機！';
-  document.getElementById('wvName').value = '';
+  await dbSet('workOps', list);
+  auditLog('工單/違規', `新增 ${name} ${document.getElementById('wvReason').value}`);
   document.getElementById('wvNote').value = '';
   renderWV();
 }
-
-function renderWV() {
-  const tbody = document.getElementById('wvBody');
-  tbody.innerHTML = list.map((w, i) => `
-    <tr>
-      <td>${w.date||''}</td><td>${w.group||''}</td><td>${w.name||''}</td><td>${w.type||''}</td>
-      <td>$${Number(w.fine||0).toFixed(2)}</td>
-      <td><span class="badge ${w.status==='已扣款'?'green':w.status==='待跟進'?'red':'amber'}">${w.status||''}</span></td>
-      <td>${w.note||''}</td>
-      <td><button class="danger sm" onclick="delWV(${i})">刪</button></td>
-    </tr>
-  `).join('');
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-tabs button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderWV();
 }
-
+function renderWV() {
+  const filtered = list.filter(w => currentFilter === 'ALL' || (w.status || '處理中') === currentFilter);
+  const tbody = document.getElementById('wvBody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#94a3b8;padding:14px;">未有紀錄</td></tr>';
+    return;
+  }
+  tbody.innerHTML = filtered.map(w => {
+    const realIdx = list.indexOf(w);
+    const st = w.status || '處理中';
+    const rc = w.reasonCategory || '其他';
+    return `<tr>
+      <td>${w.date||''}</td><td>${w.group||''}</td><td><strong>${w.name||''}</strong></td>
+      <td>${w.type||''}</td><td><span class="reason-badge r-${rc}">${rc}</span></td>
+      <td>$${Number(w.fine||0).toFixed(2)}</td>
+      <td><span class="badge ${st==='已完成'?'green':st==='處理中'?'red':'amber'}">${st}</span></td>
+      <td>${w.note||''}</td>
+      <td>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">
+          ${st !== '已完成' ? `<button class="success sm" onclick="toggleDone(${realIdx})">標記完成</button>` : `<button class="secondary sm" onclick="toggleDone(${realIdx})">改回處理中</button>`}
+          <button class="danger sm" onclick="delWV(${realIdx})">刪</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+async function toggleDone(i) {
+  const w = list[i];
+  if (!w) return;
+  w.status = (w.status === '已完成') ? '處理中' : '已完成';
+  await dbSet('workOps', list);
+  renderWV();
+}
 async function delWV(i) {
+  if (!confirm('確定刪除此紀錄？')) return;
   list.splice(i, 1);
   await dbSet('workOps', list);
   renderWV();
 }
-
+loadStaffSelect();
 loadWV();
 </script>
 </body>
