@@ -19,7 +19,6 @@
 .menu-card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(30,58,138,.15);border-color:#93c5fd;}
 .menu-card h3{margin:0 0 6px;color:#1e3a8a;font-size:1.05rem;font-weight:800;padding-left:6px;}
 .menu-card p{margin:0;font-size:.84rem;color:var(--muted);padding-left:6px;}
-.backup-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:12px;}
 </style>
 <script src="config.js"></script>
 </head>
@@ -37,7 +36,7 @@
     </div>
   </div>
 
-  <div class="kpi-grid" id="kpiGrid">
+  <div class="kpi-grid">
     <div class="kpi"><div class="k">員工總數</div><div class="v" id="kpiStaff">—</div><div class="sub">staff</div></div>
     <div class="kpi"><div class="k">今日排更人數</div><div class="v" id="kpiRoster">—</div><div class="sub" id="kpiDate"></div></div>
     <div class="kpi"><div class="k">總派件 delivered</div><div class="v" id="kpiDelivered">—</div><div class="sub">report/zones</div></div>
@@ -64,13 +63,13 @@
   <div class="card">
     <h2>系統導航中心</h2>
     <div class="menu-grid">
-      <a class="menu-card" href="roster.html"><h3>更表系統</h3><p>每日排班、AA/BB/CC組、休假區及人員出糧資料。</p></a>
-      <a class="menu-card" href="new-hire.html"><h3>新人資料</h3><p>獨立登記新人、糧期、出糧方式及同步至人員名單。</p></a>
-      <a class="menu-card" href="daily-report.html"><h3>每日報數</h3><p>步兵報數、T3 到貨量及證明相片上傳。</p></a>
-      <a class="menu-card" href="work-progress.html"><h3>工作進度表</h3><p>圍欄／屋苑進度、積壓貨物及已派件數。</p></a>
-      <a class="menu-card" href="work_orders_violations.html"><h3>工單及違規紀錄</h3><p>記錄工單扣款、違規事項、罰款金額及跟進狀態。</p></a>
+      <a class="menu-card" href="roster.html"><h3>更表系統</h3><p>10日排班、AA/BB/CC組、步兵下拉、人員出糧紀錄。</p></a>
+      <a class="menu-card" href="new-hire.html"><h3>新人入職資料</h3><p>年齡、住邊、工作經驗、可到職日期、每週可返日數。</p></a>
+      <a class="menu-card" href="daily-report.html"><h3>每日報數</h3><p>自動帶當日排更同事、SF四項、可加臨時同事。</p></a>
+      <a class="menu-card" href="work-progress.html"><h3>工作進度表</h3><p>圍欄／屋苑進度、T3、積壓、分工。</p></a>
+      <a class="menu-card" href="work_orders_violations.html"><h3>工單及違規紀錄</h3><p>處理中／已完成、原因分類、備註。</p></a>
       <a class="menu-card" href="Claim.html"><h3>開支報銷</h3><p>油費、停車場、隧道費及單據批核。</p></a>
-      <a class="menu-card" href="settlement-v5.html"><h3>結算單</h3><p>Admin 密碼保護、明細計數、Bonus、借糧、簽署及列印。</p></a>
+      <a class="menu-card" href="settlement-v5.html"><h3>結算單</h3><p>發票式版面、SF月結、PDD/九龍重量、借糧、Mia簽名。</p></a>
     </div>
   </div>
 
@@ -96,17 +95,14 @@ async function loadDashboard() {
     dbGet('progress'), dbGet('claimRecords'), dbGet('settlementSlips'), dbGet('auditLogs')
   ]);
 
-  const staff = normList(staffRaw);
-  document.getElementById('kpiStaff').textContent = staff.length;
+  document.getElementById('kpiStaff').textContent = normList(staffRaw).length;
 
   const roster = normObj(rosterRaw);
   const todayRoster = normList(roster[today]);
   document.getElementById('kpiRoster').textContent = todayRoster.filter(r => (r.shift||'WD') !== 'Off' && r.status !== 'OFF').length;
 
   let zones = normObj(zonesRaw);
-  if (!Object.keys(zones).length) {
-    zones = normObj(await dbGet('zones'));
-  }
+  if (!Object.keys(zones).length) zones = normObj(await dbGet('zones'));
   let totDel = 0, totArr = 0, totT3 = 0;
   const zKeys = Object.keys(zones);
   document.getElementById('zoneBody').innerHTML = zKeys.length ? zKeys.map(k => {
@@ -128,8 +124,7 @@ async function loadDashboard() {
 
   const progress = normObj(progressRaw);
   const todayProgress = normList(progress[today]);
-  const backlog = todayProgress.reduce((a, r) => a + Number(r.backlogQty || 0), 0);
-  document.getElementById('kpiBacklog').textContent = backlog;
+  document.getElementById('kpiBacklog').textContent = todayProgress.reduce((a, r) => a + Number(r.backlogQty || 0), 0);
 
   const logs = normList(logsRaw).sort((a,b) => (b.ts||0)-(a.ts||0)).slice(0,8);
   document.getElementById('logBody').innerHTML = logs.length ? logs.map(l => `
@@ -137,7 +132,7 @@ async function loadDashboard() {
   `).join('') : '<tr><td colspan="4">未有紀錄</td></tr>';
 }
 
-loadDashboard();
+dbGet('staff').then(loadDashboard);
 </script>
 </body>
 </html>
